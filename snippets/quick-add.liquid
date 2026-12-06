@@ -1,0 +1,29 @@
+{%- doc -%}
+  Quick add control for product cards. Single-variant products add straight to the
+  cart (works without JavaScript); others open quick view with the full product form.
+  Sections that render cards load quick-add.js and product-form.js.
+
+  @param {product} product - The product
+{%- enddoc -%}
+{%- if product.has_only_default_variant and product.selected_or_first_available_variant.requires_selling_plan == false -%}
+  <product-form>
+    {%- form 'product', product, class: 'quick-add__form', novalidate: 'novalidate', data-product-form: '' -%}
+      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      <button type="submit" class="quick-add__button button" name="add">
+        <span>{{ 'products.card.quick_add' | t }}<span class="visually-hidden">: {{ product.title | escape }}</span></span>
+      </button>
+      <p class="quick-add__error caption" role="alert" data-form-error hidden></p>
+    {%- endform -%}
+  </product-form>
+{%- else -%}
+  <quick-add-button>
+    <button
+      type="button"
+      class="quick-add__button button"
+      data-product-url="{{ product.url }}"
+      aria-haspopup="dialog"
+    >
+      <span>{{ 'products.card.choose_options' | t }}<span class="visually-hidden">: {{ product.title | escape }}</span></span>
+    </button>
+  </quick-add-button>
+{%- endif -%}

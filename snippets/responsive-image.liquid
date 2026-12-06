@@ -1,0 +1,38 @@
+{%- doc -%}
+  Responsive image with focal point support. Only the LCP image should pass `priority: true`.
+
+  @param {image} image - The image
+  @param {string} sizes - The sizes attribute
+  @param {string} [widths] - Comma separated widths for srcset
+  @param {boolean} [priority] - Eager load with high fetch priority (LCP image only)
+  @param {string} [alt] - Alt text override; defaults to image.alt
+  @param {string} [class] - Class for the img element
+
+  @example
+  {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: true %}
+{%- enddoc -%}
+{%- liquid
+  assign widths = widths | default: '360, 540, 720, 900, 1080, 1296, 1512, 1728, 2048'
+  assign alt_text = alt | default: image.alt | escape
+  if priority
+    assign loading = 'eager'
+    assign fetchpriority = 'high'
+  else
+    assign loading = 'lazy'
+    assign fetchpriority = 'auto'
+  endif
+  assign focal = image.presentation.focal_point | default: 'center'
+  assign style = 'object-position: ' | append: focal
+-%}
+{{
+  image
+  | image_url: width: 2048
+  | image_tag:
+    widths: widths,
+    sizes: sizes,
+    loading: loading,
+    fetchpriority: fetchpriority,
+    alt: alt_text,
+    class: class,
+    style: style
+}}

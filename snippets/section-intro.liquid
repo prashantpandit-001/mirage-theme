@@ -1,0 +1,39 @@
+{%- doc -%}
+  Shared section introduction: eyebrow, heading, text and an optional text link.
+  Reads the standard intro settings: eyebrow, heading, heading_size, heading_tag,
+  text, text_size, alignment, link_label, link.
+
+  @param {object} section - The parent section
+  @param {string} [class] - Extra classes for the wrapper
+{%- enddoc -%}
+{%- liquid
+  assign s = section.settings
+  assign has_intro = false
+  if s.eyebrow != blank or s.heading != blank or s.text != blank
+    assign has_intro = true
+  endif
+  assign tag = s.heading_tag | default: 'h2'
+  assign heading_size = s.heading_size | default: 'heading-m'
+  assign text_size = s.text_size | default: 'm'
+  assign alignment = s.alignment | default: 'start'
+-%}
+{%- if has_intro or s.link_label != blank -%}
+  <div class="section-heading{% if alignment == 'center' %} section-heading--center{% endif %} {{ class }}">
+    {%- if has_intro -%}
+      <div class="section-heading__text">
+        {%- if s.eyebrow != blank -%}
+          <p class="eyebrow">{{ s.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <{{ tag }} class="{{ heading_size }}">{{ s.heading }}</{{ tag }}>
+        {%- endif -%}
+        {%- if s.text != blank -%}
+          <div class="rte text-{{ text_size }} text-muted">{{ s.text }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if s.link_label != blank and s.link != blank -%}
+      <a href="{{ s.link }}" class="button-link"><span>{{ s.link_label | escape }}</span></a>
+    {%- endif -%}
+  </div>
+{%- endif -%}

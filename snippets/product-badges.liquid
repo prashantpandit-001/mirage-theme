@@ -1,0 +1,66 @@
+{%- doc -%}
+  Product badges computed from real product data only (never simulated urgency).
+
+  @param {product} product - The product
+  @param {variant} [variant] - Variant to evaluate stock badges for; defaults to the selected or first available variant
+  @param {string} [class] - Extra class for the wrapper
+{%- enddoc -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  assign badges = ''
+
+  if product.available == false
+    assign badges = badges | append: 'sold_out,'
+  else
+    if settings.badge_show_sale and product.compare_at_price > product.price
+      assign badges = badges | append: 'sale,'
+    endif
+
+    if target.available and target.inventory_management == 'shopify' and target.inventory_quantity <= 0 and target.inventory_policy == 'continue'
+      assign badges = badges | append: 'preorder,'
+    elsif settings.badge_show_low_stock and target.inventory_management == 'shopify' and target.inventory_quantity > 0 and target.inventory_quantity <= settings.badge_low_stock_threshold
+      assign badges = badges | append: 'low_stock,'
+    endif
+
+    if settings.badge_show_new and product.published_at
+      assign now_seconds = 'now' | date: '%s' | plus: 0
+      assign published_seconds = product.published_at | date: '%s' | plus: 0
+      assign age_days = now_seconds | minus: published_seconds | divided_by: 86400
+      if age_days <= settings.badge_new_days
+        assign badges = badges | append: 'new,'
+      endif
+    endif
+  endif
+
+  assign badge_list = badges | split: ','
+-%}
+{%- if badge_list.size > 0 -%}
+  <ul class="badges {{ class }}" role="list">
+    {%- for badge in badge_list -%}
+      <li>
+        {%- case badge -%}
+          {%- when 'sold_out' -%}
+            <span class="badge badge--soft">{{ 'products.product.sold_out' | t }}</span>
+          {%- when 'sale' -%}
+            <span class="badge badge--sale">
+              {%- if settings.badge_sale_style == 'percent' -%}
+                {%- liquid
+                  assign saving = product.compare_at_price | minus: product.price | times: 100.0
+                  assign percent = saving | divided_by: product.compare_at_price | round
+                -%}
+                {{- 'products.badges.percent_off' | t: percent: percent -}}
+              {%- else -%}
+                {{- 'products.badges.sale' | t -}}
+              {%- endif -%}
+            </span>
+          {%- when 'preorder' -%}
+            <span class="badge">{{ 'products.badges.preorder' | t }}</span>
+          {%- when 'low_stock' -%}
+            <span class="badge badge--soft">{{ 'products.badges.low_stock' | t: count: target.inventory_quantity }}</span>
+          {%- when 'new' -%}
+            <span class="badge badge--soft">{{ 'products.badges.new' | t }}</span>
+        {%- endcase -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

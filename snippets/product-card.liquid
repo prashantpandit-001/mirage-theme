@@ -1,0 +1,107 @@
+{%- doc -%}
+  Product card used in grids, sliders, recommendations and search results.
+  Card style (editorial or minimal) is a theme setting.
+
+  @param {product} product - The product
+  @param {string} [sizes] - The sizes attribute for card images
+  @param {boolean} [priority] - Load the first image with high priority (first row of a top section)
+  @param {string} [heading_tag] - Tag for the product title, default h3
+{%- enddoc -%}
+{%- liquid
+  assign heading_tag = heading_tag | default: 'h3'
+  assign sizes = sizes | default: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  assign primary = product.featured_media
+  assign secondary = nil
+  if settings.card_show_secondary_image and product.media.size > 1
+    assign secondary = product.media[1]
+  endif
+  assign size_name = settings.size_option_name | downcase | strip
+  assign color_name = settings.color_option_name | downcase | strip
+  assign size_option = nil
+  assign color_option = nil
+  for option in product.options_with_values
+    assign option_name = option.name | downcase | strip
+    if option_name == size_name
+      assign size_option = option
+    elsif option_name == color_name
+      assign color_option = option
+    endif
+  endfor
+  assign quick_add = false
+  if settings.card_show_quick_add and product.available
+    assign quick_add = true
+  endif
+-%}
+<article class="card{% if secondary %} card--has-secondary{% endif %}">
+  <div class="card__media media media--shaped ratio-{{ settings.card_image_ratio }}">
+    {%- if primary -%}
+      {% render 'responsive-image',
+        image: primary.preview_image,
+        sizes: sizes,
+        widths: '240, 360, 480, 600, 720, 900, 1080',
+        priority: priority,
+        alt: product.title,
+        class: 'card__image'
+      %}
+      {%- if secondary -%}
+        {% render 'responsive-image',
+          image: secondary.preview_image,
+          sizes: sizes,
+          widths: '240, 360, 480, 600, 720, 900, 1080',
+          alt: '',
+          class: 'card__image card__image--secondary'
+        %}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+
+    {% render 'product-badges', product: product, class: 'card__badges' %}
+
+    {%- if quick_add -%}
+      <div class="card__actions">
+        {% render 'quick-add', product: product %}
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="card__info">
+    {%- if settings.card_show_vendor and product.vendor != blank -%}
+      <p class="card__vendor caption">{{ product.vendor | escape }}</p>
+    {%- endif -%}
+    <{{ heading_tag }} class="card__title">
+      <a href="{{ product.url }}" class="card__link">{{ product.title | escape }}</a>
+    </{{ heading_tag }}>
+    {% render 'price', product: product %}
+
+    {%- if settings.card_show_swatches and color_option and color_option.values.size > 1 -%}
+      <ul class="card__swatches" role="list" aria-label="{{ 'products.card.colors' | t: count: color_option.values.size }}">
+        {%- for value in color_option.values limit: 6 -%}
+          <li>
+            <span class="swatch swatch--small" {% render 'swatch-style', value: value %}>
+              <span class="visually-hidden">{{ value.name | escape }}</span>
+            </span>
+          </li>
+        {%- endfor -%}
+        {%- if color_option.values.size > 6 -%}
+          <li class="caption">+{{ color_option.values.size | minus: 6 }}</li>
+        {%- endif -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if settings.card_show_sizes and size_option -%}
+      <p class="card__sizes caption">
+        <span class="visually-hidden">{{ 'products.card.sizes' | t }}</span>
+        {%- for value in size_option.values -%}
+          <span class="card__size{% unless value.available %} is-unavailable{% endunless %}">
+            {%- if value.available -%}
+              {{ value.name | escape }}
+            {%- else -%}
+              <s>{{ value.name | escape }}</s><span class="visually-hidden"> {{ 'products.product.sold_out' | t }}</span>
+            {%- endif -%}
+          </span>
+        {%- endfor -%}
+      </p>
+    {%- endif -%}
+  </div>
+</article>

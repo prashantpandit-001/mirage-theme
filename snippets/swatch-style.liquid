@@ -1,0 +1,18 @@
+{%- doc -%}
+  Outputs a style attribute that paints a swatch from swatch.color or swatch.image.
+  Falls back to the option value name as a CSS color when no swatch is set.
+
+  @param {product_option_value} value - The option value
+{%- enddoc -%}
+{%- liquid
+  assign swatch_bg = ''
+  if value.swatch.image
+    assign swatch_url = value.swatch.image | image_url: width: 80
+    assign swatch_bg = 'url(' | append: swatch_url | append: ')'
+  elsif value.swatch.color
+    assign swatch_bg = value.swatch.color
+  else
+    assign swatch_bg = value.name | downcase | remove: ' '
+  endif
+-%}
+style="--swatch: {{ swatch_bg }};"

@@ -1,0 +1,15 @@
+{%- doc -%}
+  Previous and next buttons for a scroll-snap track. The section loads slider.js.
+
+  @param {string} track_id - Id of the scrollable track element
+{%- enddoc -%}
+<slider-controls class="slider-controls" data-track="{{ track_id }}">
+  <button type="button" class="icon-button slider-controls__button" data-slider-prev aria-controls="{{ track_id }}">
+    {% render 'icon', icon: 'chevron-left' %}
+    <span class="visually-hidden">{{ 'accessibility.previous_slide' | t }}</span>
+  </button>
+  <button type="button" class="icon-button slider-controls__button" data-slider-next aria-controls="{{ track_id }}">
+    {% render 'icon', icon: 'chevron-right' %}
+    <span class="visually-hidden">{{ 'accessibility.next_slide' | t }}</span>
+  </button>
+</slider-controls>
