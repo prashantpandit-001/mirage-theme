@@ -1,4 +1,4 @@
-# Theme Store requirements checklist — Rajputana
+# Theme Store requirements checklist — Mirage
 
 Source: https://shopify.dev/docs/storefronts/themes/store/requirements and linked pages
 (review process, listings, accessibility and performance best practices), read 2026-12-07.
@@ -176,8 +176,9 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 17.2 Lazy loading below the fold; LCP eager
 
 ## 18. Naming
-- [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Rajputana")
-- [ ] 18.2 One preset named after the theme ("Rajputana"); second preset "Udaipur"
+- [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Mirage")
+- [ ] 18.2 One preset named after the theme ("Mirage"). **Open:** presets are currently "Jaipur" and "Udaipur" by owner decision; rename one preset to "Mirage" before submission
+- [ ] 18.6 "Mirage" is already a preset name of the Sahara theme on the Theme Store; names must be unique, so confirm availability in the Partner Dashboard or choose another name **(manual)**
 - [ ] 18.3 `/listings/<preset>/templates` for each preset
 - [ ] 18.4 Preset install state matches demo store **(manual)**
 - [ ] 18.5 Name not already on the Theme Store (search found no match; confirm in Partner Dashboard) **(manual)**

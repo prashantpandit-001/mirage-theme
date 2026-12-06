@@ -1,12 +1,14 @@
-# CLAUDE.md — Rajputana theme rules
+# CLAUDE.md — Mirage theme rules
 
 These rules apply to every change in this repository. Read them before editing.
 
 ## Project
-- Shopify Online Store 2.0 theme "Rajputana", built for the Shopify Theme Store.
+- Shopify Online Store 2.0 theme "Mirage", built for the Shopify Theme Store.
 - Base: Shopify Skeleton Theme only. All other code is original.
-- Two presets that differ in structure: **Rajputana** (Jaipur art direction: bold, editorial) and **Udaipur** (calm, airy, luxurious).
-  The Theme Store requires one preset to carry the theme name, so the Jaipur direction ships as the "Rajputana" preset.
+- Two presets that differ in structure: **Jaipur** (bold, editorial) and **Udaipur** (calm, airy, luxurious).
+  Note: the Theme Store requires one preset to carry the theme name ("Mirage"); the owner chose Jaipur/Udaipur for now.
+- Dev store: `mirage-dev-jtssf8la.myshopify.com`. Preview with `shopify theme dev --store mirage-dev-jtssf8la.myshopify.com`.
+  Test pushes only with `shopify theme push --unpublished`. Never use `--live`; never overwrite the published theme.
 - Source of truth for compliance: `REQUIREMENTS-CHECKLIST.md`. Architecture: `ARCHITECTURE.md`.
 
 ## Hard rules
@@ -33,7 +35,8 @@ These rules apply to every change in this repository. Read them before editing.
 - JS files are unminified ES modules in `assets/`, mapped through the import map in `layout/theme.liquid`.
 
 ## Git
-- Branch `feature/rajputana-theme`; never commit to `main`.
+- Work directly on `main` (owner decision). Push with `git push origin main` at the end of each phase.
+- Never force-push or rewrite published history.
 - Conventional Commits (`feat:`, `fix:`, `perf:`, `a11y:`, `docs:`, `chore:`, `refactor:`, `style:`).
 - Run theme check before each commit. Push at the end of each phase.
 - Do not change git config or remotes.
