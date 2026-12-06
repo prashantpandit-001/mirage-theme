@@ -1,0 +1,127 @@
+{{ 'section-collection-list.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign layout = section.settings.layout
+  assign columns = section.settings.columns
+-%}
+
+<div
+  class="section collection-list collection-list--{{ layout }} color-{{ section.settings.color_scheme }}"
+  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
+>
+  <div class="page-width">
+    {% render 'section-intro', section: section %}
+
+    <ul class="collection-list__items" style="--columns: {{ columns }};" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign collection = block.settings.collection
+          assign image = block.settings.image | default: collection.featured_image
+          if image == blank and collection.products.first
+            assign image = collection.products.first.featured_media.preview_image
+          endif
+          assign title = block.settings.title | default: collection.title
+          if layout == 'mosaic'
+            assign sizes = '(min-width: 990px) 50vw, 100vw'
+          else
+            assign sizes = '(min-width: 990px) 22vw, 45vw'
+          endif
+        -%}
+        <li class="collection-list__item reveal" {{ block.shopify_attributes }}>
+          <a href="{{ collection.url | default: routes.collections_url }}" class="collection-tile">
+            <span class="collection-tile__media media media--zoom{% if layout == 'arches' %} media--arch{% endif %} ratio-{{ section.settings.image_ratio }}">
+              {%- if image != blank -%}
+                {% render 'responsive-image', image: image, sizes: sizes, alt: '' %}
+              {%- else -%}
+                {{ 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+            </span>
+            <span class="collection-tile__text">
+              <span class="collection-tile__title">
+                {%- if title != blank -%}
+                  {{ title | escape }}
+                {%- else -%}
+                  {{ 'sections.collection_list.placeholder_title' | t }}
+                {%- endif -%}
+              </span>
+              {%- if section.settings.show_count and collection.products_count > 0 -%}
+                <span class="collection-tile__count caption">
+                  {{- 'sections.collection_list.products_count' | t: count: collection.products_count -}}
+                </span>
+              {%- endif -%}
+            </span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.collection_list.name",
+  "class": "section-collection-list",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout",
+      "options": [
+        { "value": "arches", "label": "t:sections.collection_list.settings.layout.options__1.label" },
+        { "value": "mosaic", "label": "t:sections.collection_list.settings.layout.options__2.label" }
+      ],
+      "default": "arches"
+    },
+    { "type": "range", "id": "columns", "min": 2, "max": 6, "step": 1, "label": "t:labels.columns_desktop", "default": 4, "visible_if": "{{ section.settings.layout == 'arches' }}" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        { "value": "portrait", "label": "t:options.ratio.portrait" },
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "landscape", "label": "t:options.ratio.landscape" }
+      ],
+      "default": "portrait"
+    },
+    { "type": "checkbox", "id": "show_count", "label": "t:sections.collection_list.settings.show_count.label", "default": false },
+    { "type": "header", "content": "t:labels.header_intro" },
+    { "type": "text", "id": "eyebrow", "label": "t:labels.eyebrow" },
+    { "type": "inline_richtext", "id": "heading", "label": "t:labels.heading", "default": "Shop by collection" },
+    { "type": "select", "id": "heading_size", "label": "t:labels.heading_size", "options": [ { "value": "heading-s", "label": "t:options.size.s" }, { "value": "heading-m", "label": "t:options.size.m" }, { "value": "heading-l", "label": "t:options.size.l" }, { "value": "heading-2xl", "label": "t:options.size.xl" } ], "default": "heading-m" },
+    { "type": "select", "id": "heading_tag", "label": "t:labels.heading_tag", "options": [ { "value": "h2", "label": "t:options.heading_tag.h2" }, { "value": "h3", "label": "t:options.heading_tag.h3" }, { "value": "p", "label": "t:options.heading_tag.p" } ], "default": "h2" },
+    { "type": "richtext", "id": "text", "label": "t:labels.text" },
+    { "type": "select", "id": "text_size", "label": "t:labels.text_size", "options": [ { "value": "s", "label": "t:options.size.s" }, { "value": "m", "label": "t:options.size.m" }, { "value": "l", "label": "t:options.size.l" } ], "default": "m" },
+    { "type": "select", "id": "alignment", "label": "t:labels.content_alignment", "options": [ { "value": "start", "label": "t:options.alignment.left" }, { "value": "center", "label": "t:options.alignment.center" } ], "default": "center" },
+    { "type": "text", "id": "link_label", "label": "t:labels.link_label" },
+    { "type": "url", "id": "link", "label": "t:labels.link" },
+    { "type": "header", "content": "t:labels.header_style" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    { "type": "select", "id": "spacing_top", "label": "t:labels.spacing_top", "options": [ { "value": "0", "label": "t:options.spacing.none" }, { "value": "0.5", "label": "t:options.size.s" }, { "value": "1", "label": "t:options.size.m" }, { "value": "1.4", "label": "t:options.size.l" } ], "default": "1" },
+    { "type": "select", "id": "spacing_bottom", "label": "t:labels.spacing_bottom", "options": [ { "value": "0", "label": "t:options.spacing.none" }, { "value": "0.5", "label": "t:options.size.s" }, { "value": "1", "label": "t:options.size.m" }, { "value": "1.4", "label": "t:options.size.l" } ], "default": "1" }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "t:sections.collection_list.blocks.collection.name",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "t:sections.collection_list.blocks.collection.settings.collection.label" },
+        { "type": "image_picker", "id": "image", "label": "t:sections.collection_list.blocks.collection.settings.image.label", "info": "t:sections.collection_list.blocks.collection.settings.image.info" },
+        { "type": "text", "id": "title", "label": "t:sections.collection_list.blocks.collection.settings.title.label" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collection_list.presets.name",
+      "blocks": [
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" }
+      ]
+    }
+  ]
+}
+{% endschema %}

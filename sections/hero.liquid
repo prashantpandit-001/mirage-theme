@@ -1,0 +1,168 @@
+{{ 'section-hero.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign layout = section.settings.layout
+  assign priority = false
+  if section.index == 1
+    assign priority = true
+  endif
+-%}
+
+{%- capture hero_content -%}{% content_for 'blocks' %}{%- endcapture -%}
+
+<div
+  class="hero hero--{{ layout }} hero--{{ section.settings.height }} color-{{ section.settings.color_scheme }}"
+  style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
+>
+  {%- if layout == 'full_bleed' -%}
+    <div class="hero__media media">
+      {%- if section.settings.image != blank -%}
+        {%- if section.settings.image_mobile != blank -%}
+          <picture>
+            <source
+              media="(max-width: 749px)"
+              srcset="{{ section.settings.image_mobile | image_url: width: 750 }} 750w, {{ section.settings.image_mobile | image_url: width: 1100 }} 1100w"
+              sizes="100vw"
+              width="{{ section.settings.image_mobile.width }}"
+              height="{{ section.settings.image_mobile.height }}"
+            >
+            {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: priority %}
+          </picture>
+        {%- else -%}
+          {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: priority %}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </div>
+    <div class="hero__overlay page-width hero__overlay--{{ section.settings.content_position }}">
+      <div class="hero__content content-stack content-align-{{ section.settings.content_alignment }}">
+        {{ hero_content }}
+      </div>
+    </div>
+  {%- else -%}
+    <div class="hero__split page-width">
+      <div class="hero__content content-stack content-align-{{ section.settings.content_alignment }}">
+        {{ hero_content }}
+      </div>
+      <div class="hero__arches{% if section.settings.image_2 == blank %} hero__arches--single{% endif %}">
+        <div class="hero__arch hero__arch--main media media--arch">
+          {%- if section.settings.image != blank -%}
+            {% render 'responsive-image',
+              image: section.settings.image,
+              sizes: '(min-width: 990px) 34vw, 70vw',
+              priority: priority
+            %}
+          {%- else -%}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </div>
+        {%- if section.settings.image_2 != blank -%}
+          <div class="hero__arch hero__arch--offset media media--arch">
+            {% render 'responsive-image', image: section.settings.image_2, sizes: '(min-width: 990px) 20vw, 40vw' %}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.hero.name",
+  "class": "section-hero",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.hero.settings.layout.label",
+      "options": [
+        { "value": "arch_split", "label": "t:sections.hero.settings.layout.options__1.label" },
+        { "value": "full_bleed", "label": "t:sections.hero.settings.layout.options__2.label" }
+      ],
+      "default": "arch_split"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image",
+      "info": "t:sections.hero.settings.image.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "t:sections.hero.settings.image_2.label",
+      "visible_if": "{{ section.settings.layout == 'arch_split' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "t:sections.hero.settings.image_mobile.label",
+      "visible_if": "{{ section.settings.layout == 'full_bleed' }}"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:sections.hero.settings.height.label",
+      "options": [
+        { "value": "medium", "label": "t:options.height.medium" },
+        { "value": "large", "label": "t:options.height.large" },
+        { "value": "full", "label": "t:options.height.full" }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.hero.settings.content_position.label",
+      "options": [
+        { "value": "bottom_start", "label": "t:sections.hero.settings.content_position.options__1.label" },
+        { "value": "center", "label": "t:sections.hero.settings.content_position.options__2.label" },
+        { "value": "bottom_center", "label": "t:sections.hero.settings.content_position.options__3.label" }
+      ],
+      "default": "bottom_start",
+      "visible_if": "{{ section.settings.layout == 'full_bleed' }}"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        { "value": "start", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.hero.settings.overlay_opacity.label",
+      "default": 30,
+      "visible_if": "{{ section.settings.layout == 'full_bleed' }}"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.hero.presets.name",
+      "blocks": {
+        "eyebrow": { "type": "text", "settings": { "text": "<p>New season</p>", "style": "eyebrow", "size": "s" } },
+        "heading": { "type": "heading", "settings": { "heading": "Dressed in the colors of the old city", "size": "heading-2xl", "tag": "h2" } },
+        "text": { "type": "text", "settings": { "text": "<p>Hand-finished pieces cut from cottons, silks and linens.</p>", "style": "body", "size": "l" } },
+        "button": { "type": "button", "settings": { "label": "Shop the collection", "link": "shopify://collections/all", "style": "primary" } }
+      },
+      "block_order": ["eyebrow", "heading", "text", "button"]
+    }
+  ]
+}
+{% endschema %}

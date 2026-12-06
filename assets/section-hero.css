@@ -1,0 +1,179 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+/* ----- Full bleed (Udaipur) ----- */
+.hero--full_bleed {
+  display: grid;
+  min-height: var(--hero-height);
+  --hero-height: 70svh;
+}
+
+.hero--full_bleed.hero--large {
+  --hero-height: 85svh;
+}
+
+.hero--full_bleed.hero--full {
+  --hero-height: calc(100svh - var(--header-height, 0px));
+}
+
+.hero--full_bleed > * {
+  grid-area: 1 / 1;
+}
+
+.hero__media {
+  height: 100%;
+  min-height: var(--hero-height);
+}
+
+.hero__media img,
+.hero__media picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero--full_bleed .hero__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / var(--overlay)), rgb(0 0 0 / calc(var(--overlay) * 0.4)) 60%, transparent);
+}
+
+.hero__overlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  color: #fff;
+  --color-accent: #fff;
+  --color-muted: rgb(255 255 255 / 0.85);
+}
+
+.hero__overlay--bottom_start {
+  align-items: end;
+  justify-content: start;
+}
+
+.hero__overlay--center {
+  align-items: center;
+  justify-content: center;
+}
+
+.hero__overlay--bottom_center {
+  align-items: end;
+  justify-content: center;
+}
+
+.hero__overlay .hero__content {
+  max-width: 40rem;
+}
+
+.hero__overlay .button {
+  --button-bg: #fff;
+  --button-fg: #111;
+  --button-border: #fff;
+}
+
+.hero__overlay .button--secondary {
+  --button-bg: transparent;
+  --button-fg: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero--full_bleed .hero__media img {
+    animation: hero-settle calc(var(--motion-duration) * 4) var(--motion-ease) both;
+  }
+
+  .hero--full_bleed .hero__content {
+    animation: fade-in calc(var(--motion-duration) * 2) var(--motion-ease) both;
+    animation-delay: var(--motion-duration);
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.03);
+  }
+}
+
+/* ----- Arch split (Jaipur) ----- */
+.hero--arch_split {
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.hero__split {
+  display: grid;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+@media (min-width: 990px) {
+  .hero__split {
+    grid-template-columns: 5fr 6fr;
+    gap: 4rem;
+  }
+
+  .hero--full.hero--arch_split .hero__split {
+    min-height: calc(100svh - var(--header-height, 0px) - 9rem);
+  }
+}
+
+.hero__arches {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  align-items: end;
+  gap: 1rem;
+}
+
+.hero__arches--single {
+  grid-template-columns: minmax(0, 28rem);
+  justify-content: center;
+}
+
+.hero__arch {
+  --ratio: 3 / 4.4;
+}
+
+.hero--medium .hero__arch {
+  --ratio: 4 / 5;
+}
+
+.hero__arch--offset {
+  --ratio: 3 / 4.6;
+  margin-block-end: 15%;
+}
+
+.hero__arches::before {
+  content: '';
+  position: absolute;
+  inset: auto -0.5rem -1rem auto;
+  width: 45%;
+  height: 0.75rem;
+  background-color: var(--color-decorative);
+  -webkit-mask: var(--divider-motif) center / auto 100% repeat-x;
+  mask: var(--divider-motif) center / auto 100% repeat-x;
+}
+
+.hero--arch_split .hero__content {
+  max-width: 34rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only the secondary image animates, so the LCP image paints immediately. */
+  .hero--arch_split .hero__arch--offset {
+    animation: hero-rise calc(var(--motion-duration) * 2.5) var(--motion-ease) both;
+    animation-delay: calc(var(--motion-duration) * 0.6);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-distance) * 2));
+  }
+}
