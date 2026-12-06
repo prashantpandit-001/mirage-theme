@@ -1,0 +1,228 @@
+{{ 'section-image-with-text.css' | asset_url | stylesheet_tag }}
+
+{%- capture content -%}{% content_for 'blocks' %}{%- endcapture -%}
+
+<div
+  class="section image-with-text image-with-text--{{ section.settings.layout }} image-with-text--{{ section.settings.composition }} color-{{ section.settings.color_scheme }}"
+  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
+>
+  <div class="page-width image-with-text__grid">
+    <div class="image-with-text__media media media--shaped media--zoom ratio-{{ section.settings.image_ratio }}">
+      {%- if section.settings.image != blank -%}
+        {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 990px) 50vw, 100vw' %}
+      {%- else -%}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </div>
+    {%- if section.settings.image_2 != blank and section.settings.composition == 'layered' -%}
+      <div class="image-with-text__inset media ratio-portrait">
+        {% render 'responsive-image', image: section.settings.image_2, sizes: '(min-width: 990px) 18vw, 40vw' %}
+      </div>
+    {%- endif -%}
+    <div class="image-with-text__content content-stack content-align-{{ section.settings.content_alignment }}">
+      {{ content }}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.image_with_text.name",
+  "class": "section-image-with-text",
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    },
+    {
+      "type": "select",
+      "id": "composition",
+      "label": "t:sections.image_with_text.settings.composition.label",
+      "options": [
+        {
+          "value": "balanced",
+          "label": "t:sections.image_with_text.settings.composition.options__1.label"
+        },
+        {
+          "value": "offset",
+          "label": "t:sections.image_with_text.settings.composition.options__2.label"
+        },
+        {
+          "value": "layered",
+          "label": "t:sections.image_with_text.settings.composition.options__3.label"
+        }
+      ],
+      "default": "offset"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "t:sections.image_with_text.settings.image_2.label",
+      "visible_if": "{{ section.settings.composition == 'layered' }}"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout",
+      "options": [
+        {
+          "value": "image_start",
+          "label": "t:options.media_position.start"
+        },
+        {
+          "value": "image_end",
+          "label": "t:options.media_position.end"
+        }
+      ],
+      "default": "image_start"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "t:options.ratio.portrait"
+        },
+        {
+          "value": "square",
+          "label": "t:options.ratio.square"
+        },
+        {
+          "value": "landscape",
+          "label": "t:options.ratio.landscape"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_with_text.presets.name",
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our atelier</p>",
+            "style": "eyebrow",
+            "size": "s"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made slowly, by hand",
+            "size": "heading-l",
+            "tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Tell the story behind your pieces: the makers, the materials and the care that goes into every detail.</p>",
+            "style": "muted",
+            "size": "m"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Read our story",
+            "style": "link"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    }
+  ]
+}
+{% endschema %}

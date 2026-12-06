@@ -1,0 +1,15 @@
+.rich-text__inner {
+  margin-inline: auto;
+}
+
+.rich-text__inner--narrow {
+  max-width: 44rem;
+}
+
+.rich-text__inner--wide {
+  max-width: 64rem;
+}
+
+.rich-text__inner.content-align-start {
+  margin-inline: 0;
+}

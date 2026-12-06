@@ -1,0 +1,50 @@
+/* Image with text: three compositions on the 12-column grid. */
+.image-with-text__grid {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.image-with-text__inset {
+  display: none;
+}
+
+@media (min-width: 990px) {
+  .image-with-text__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .image-with-text__media,
+  .image-with-text__content,
+  .image-with-text__inset {
+    grid-row: 1;
+  }
+
+  /* Balanced: half and half. */
+  .image-with-text--balanced .image-with-text__media { grid-column: 1 / span 6; }
+  .image-with-text--balanced .image-with-text__content { grid-column: 8 / span 5; }
+  .image-with-text--balanced.image-with-text--image_end .image-with-text__media { grid-column: 7 / span 6; }
+  .image-with-text--balanced.image-with-text--image_end .image-with-text__content { grid-column: 1 / span 5; }
+
+  /* Offset: large image, narrow copy pushed off the axis. */
+  .image-with-text--offset .image-with-text__media { grid-column: 1 / span 7; }
+  .image-with-text--offset .image-with-text__content { grid-column: 9 / span 4; align-self: end; }
+  .image-with-text--offset.image-with-text--image_end .image-with-text__media { grid-column: 6 / span 7; }
+  .image-with-text--offset.image-with-text--image_end .image-with-text__content { grid-column: 1 / span 4; }
+
+  /* Layered: a second, smaller image overlaps the first. */
+  .image-with-text--layered .image-with-text__media { grid-column: 1 / span 6; }
+  .image-with-text--layered .image-with-text__inset {
+    display: block;
+    grid-column: 6 / span 2;
+    align-self: end;
+    margin-block-end: -10%;
+    z-index: 1;
+    box-shadow: 0 0 0 0.5rem var(--color-background);
+  }
+  .image-with-text--layered .image-with-text__content { grid-column: 9 / span 4; }
+  .image-with-text--layered.image-with-text--image_end .image-with-text__media { grid-column: 7 / span 6; }
+  .image-with-text--layered.image-with-text--image_end .image-with-text__inset { grid-column: 6 / span 2; }
+  .image-with-text--layered.image-with-text--image_end .image-with-text__content { grid-column: 1 / span 4; }
+}
