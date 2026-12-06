@@ -1,0 +1,206 @@
+.lookbook__grid {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+@media (min-width: 990px) {
+  .lookbook__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .lookbook__media {
+    grid-column: 1 / span 7;
+  }
+
+  .lookbook__content {
+    grid-column: 9 / span 4;
+  }
+
+  .lookbook--image_end .lookbook__media {
+    grid-column: 6 / span 7;
+    grid-row: 1;
+  }
+
+  .lookbook--image_end .lookbook__content {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+  }
+}
+
+/* The media wrapper must not clip hotspot focus rings. */
+.lookbook__media {
+  overflow: visible;
+}
+
+.lookbook__media > img,
+.lookbook__media > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.shape-arch .lookbook__media {
+  -webkit-mask: none;
+  mask: none;
+}
+
+.lookbook__hotspot {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-foreground);
+  transform: translate(-50%, -50%);
+}
+
+[dir='rtl'] .lookbook__hotspot {
+  transform: translate(50%, -50%);
+}
+
+.lookbook__hotspot::before {
+  content: '';
+  position: absolute;
+  inset: 0.4rem;
+  border-radius: 50%;
+  background: rgb(var(--color-background-rgb) / 0.92);
+  box-shadow: 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.15);
+  transition: transform var(--hover-duration) var(--motion-ease);
+}
+
+.lookbook__hotspot:hover::before {
+  transform: scale(1.12);
+}
+
+.lookbook__hotspot-index {
+  position: relative;
+  font-size: var(--text-xs);
+  font-weight: var(--font-body-weight-medium);
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lookbook__hotspot::after {
+    content: '';
+    position: absolute;
+    inset: 0.4rem;
+    border-radius: 50%;
+    border: 1px solid rgb(var(--color-background-rgb) / 0.9);
+    animation: hotspot-pulse 2.4s var(--motion-ease) infinite;
+  }
+}
+
+@keyframes hotspot-pulse {
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* Popover: bottom sheet by default, anchored to the hotspot where supported. */
+.lookbook__popover {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  width: auto;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 1rem 3rem 1rem 1rem;
+  border: 1px solid var(--color-border);
+}
+
+.lookbook__popover:popover-open {
+  animation: fade-in var(--motion-duration) var(--motion-ease);
+}
+
+@supports (position-anchor: --a) {
+  @media (min-width: 750px) {
+    .lookbook__popover {
+      inset: auto;
+      top: anchor(bottom);
+      left: anchor(center);
+      width: 20rem;
+      margin: 0.75rem 0 0;
+      translate: -50% 0;
+      position-try-fallbacks: flip-block;
+    }
+  }
+}
+
+.lookbook__popover-card {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.lookbook__popover-info {
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--text-s);
+}
+
+.lookbook__popover-title {
+  text-decoration: none;
+}
+
+.lookbook__popover-close {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.25rem;
+}
+
+.lookbook__popover-close .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Product list */
+.lookbook__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.lookbook__item {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.5rem 1rem;
+  align-items: start;
+  padding-block: 1.25rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.lookbook__item-index {
+  font-family: var(--font-heading-family);
+  font-size: var(--text-l);
+  line-height: 1;
+  color: var(--color-muted);
+}
+
+.lookbook__item-info {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.lookbook__item-title {
+  justify-self: start;
+  font-size: var(--text-m);
+}
+
+.lookbook__item-action {
+  grid-column: 2;
+}
+
+.lookbook__item-action .quick-add__button {
+  width: auto;
+  min-height: 2.5rem;
+  --button-bg: transparent;
+  --button-border: var(--color-input-border);
+}

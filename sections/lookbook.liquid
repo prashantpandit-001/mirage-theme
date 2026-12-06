@@ -1,0 +1,160 @@
+{{ 'section-lookbook.css' | asset_url | stylesheet_tag }}
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
+<script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  assign hotspots = section.blocks | where: 'type', 'hotspot'
+-%}
+
+<div
+  class="section lookbook lookbook--{{ section.settings.layout }} color-{{ section.settings.color_scheme }}"
+  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
+>
+  <div class="page-width lookbook__grid">
+    <div class="lookbook__media media media--shaped ratio-{{ section.settings.image_ratio }}">
+      {%- if section.settings.image != blank -%}
+        {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 990px) 58vw, 100vw' %}
+      {%- else -%}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+
+      {%- for block in hotspots -%}
+        {%- liquid
+          assign product = block.settings.product
+          assign popover_id = 'Hotspot-' | append: block.id
+          assign anchor = '--hotspot-' | append: forloop.index | append: '-' | append: section.index
+        -%}
+        <button
+          type="button"
+          class="lookbook__hotspot"
+          popovertarget="{{ popover_id }}"
+          style="--x: {{ block.settings.position_x }}%; --y: {{ block.settings.position_y }}%; anchor-name: {{ anchor }};"
+          {{ block.shopify_attributes }}
+        >
+          <span class="lookbook__hotspot-index" aria-hidden="true">{{ forloop.index }}</span>
+          <span class="visually-hidden">
+            {%- if product != blank -%}
+              {{ 'sections.lookbook.view_product' | t: title: product.title }}
+            {%- else -%}
+              {{ 'sections.lookbook.view_item' | t: number: forloop.index }}
+            {%- endif -%}
+          </span>
+        </button>
+        <div id="{{ popover_id }}" class="lookbook__popover color-{{ section.settings.color_scheme }}" popover style="position-anchor: {{ anchor }};">
+          {%- if product != blank -%}
+            <div class="lookbook__popover-card">
+              <span class="media ratio-portrait">
+                {%- if product.featured_media -%}
+                  {% render 'responsive-image', image: product.featured_media.preview_image, sizes: '7rem', widths: '160, 240, 320', alt: '' %}
+                {%- endif -%}
+              </span>
+              <div class="lookbook__popover-info">
+                <a href="{{ product.url }}" class="lookbook__popover-title">{{ product.title | escape }}</a>
+                {% render 'price', product: product %}
+              </div>
+            </div>
+          {%- else -%}
+            <p class="caption">{{ 'sections.lookbook.empty_hotspot' | t }}</p>
+          {%- endif -%}
+          <button type="button" class="icon-button lookbook__popover-close" popovertarget="{{ popover_id }}" popovertargetaction="hide">
+            {% render 'icon', icon: 'close' %}
+            <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+          </button>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <div class="lookbook__content">
+      {% render 'section-intro', section: section %}
+
+      {%- if hotspots.size > 0 -%}
+        <ol class="lookbook__list" role="list">
+          {%- for block in hotspots -%}
+            {%- assign product = block.settings.product -%}
+            <li class="lookbook__item">
+              <span class="lookbook__item-index" aria-hidden="true">{{ forloop.index }}</span>
+              <div class="lookbook__item-info">
+                {%- if product != blank -%}
+                  <a href="{{ product.url }}" class="lookbook__item-title underline-grow">{{ product.title | escape }}</a>
+                  {% render 'price', product: product %}
+                {%- else -%}
+                  <span class="lookbook__item-title">{{ 'sections.lookbook.placeholder_product' | t }}</span>
+                  <div class="price"><span class="price__current">{{ 4500 | money }}</span></div>
+                {%- endif -%}
+              </div>
+              {%- if product != blank and product.available -%}
+                <div class="lookbook__item-action">{% render 'quick-add', product: product %}</div>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.lookbook.name",
+  "class": "section-lookbook",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:labels.image", "info": "t:sections.lookbook.settings.image.info" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout",
+      "options": [
+        { "value": "image_start", "label": "t:options.media_position.start" },
+        { "value": "image_end", "label": "t:options.media_position.end" }
+      ],
+      "default": "image_start"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        { "value": "portrait", "label": "t:options.ratio.portrait" },
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "landscape", "label": "t:options.ratio.landscape" }
+      ],
+      "default": "portrait"
+    },
+    { "type": "header", "content": "t:labels.header_intro" },
+    { "type": "text", "id": "eyebrow", "label": "t:labels.eyebrow", "default": "Shop the look" },
+    { "type": "inline_richtext", "id": "heading", "label": "t:labels.heading", "default": "Styled for long summer evenings" },
+    { "type": "select", "id": "heading_size", "label": "t:labels.heading_size", "options": [ { "value": "heading-s", "label": "t:options.size.s" }, { "value": "heading-m", "label": "t:options.size.m" }, { "value": "heading-l", "label": "t:options.size.l" }, { "value": "heading-2xl", "label": "t:options.size.xl" } ], "default": "heading-m" },
+    { "type": "select", "id": "heading_tag", "label": "t:labels.heading_tag", "options": [ { "value": "h2", "label": "t:options.heading_tag.h2" }, { "value": "h3", "label": "t:options.heading_tag.h3" }, { "value": "p", "label": "t:options.heading_tag.p" } ], "default": "h2" },
+    { "type": "richtext", "id": "text", "label": "t:labels.text" },
+    { "type": "select", "id": "text_size", "label": "t:labels.text_size", "options": [ { "value": "s", "label": "t:options.size.s" }, { "value": "m", "label": "t:options.size.m" }, { "value": "l", "label": "t:options.size.l" } ], "default": "m" },
+    { "type": "select", "id": "alignment", "label": "t:labels.content_alignment", "options": [ { "value": "start", "label": "t:options.alignment.left" }, { "value": "center", "label": "t:options.alignment.center" } ], "default": "start" },
+    { "type": "header", "content": "t:labels.header_style" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-2" },
+    { "type": "select", "id": "spacing_top", "label": "t:labels.spacing_top", "options": [ { "value": "0", "label": "t:options.spacing.none" }, { "value": "0.5", "label": "t:options.size.s" }, { "value": "1", "label": "t:options.size.m" }, { "value": "1.4", "label": "t:options.size.l" } ], "default": "1" },
+    { "type": "select", "id": "spacing_bottom", "label": "t:labels.spacing_bottom", "options": [ { "value": "0", "label": "t:options.spacing.none" }, { "value": "0.5", "label": "t:options.size.s" }, { "value": "1", "label": "t:options.size.m" }, { "value": "1.4", "label": "t:options.size.l" } ], "default": "1" }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "t:sections.lookbook.blocks.hotspot.name",
+      "settings": [
+        { "type": "product", "id": "product", "label": "t:sections.lookbook.blocks.hotspot.settings.product.label" },
+        { "type": "range", "id": "position_x", "min": 0, "max": 100, "step": 1, "unit": "%", "label": "t:sections.lookbook.blocks.hotspot.settings.position_x.label", "default": 50 },
+        { "type": "range", "id": "position_y", "min": 0, "max": 100, "step": 1, "unit": "%", "label": "t:sections.lookbook.blocks.hotspot.settings.position_y.label", "default": 50 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.lookbook.presets.name",
+      "blocks": [
+        { "type": "hotspot", "settings": { "position_x": 42, "position_y": 30 } },
+        { "type": "hotspot", "settings": { "position_x": 58, "position_y": 58 } },
+        { "type": "hotspot", "settings": { "position_x": 46, "position_y": 86 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

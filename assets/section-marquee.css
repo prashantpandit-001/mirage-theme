@@ -1,0 +1,99 @@
+/* Scrolling text band. CSS only; a checkbox pauses it and reduced motion stops it. */
+.marquee {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-block: 1px solid var(--color-border);
+  padding-block: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.marquee__viewport {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.marquee__track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: marquee-scroll var(--marquee-speed, 45s) linear infinite;
+}
+
+.marquee__item {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  letter-spacing: var(--heading-letter-spacing);
+  line-height: var(--line-height-tight);
+  text-transform: var(--heading-text-transform);
+}
+
+.marquee--s .marquee__item { font-size: var(--text-l); }
+.marquee--m .marquee__item { font-size: var(--heading-s); }
+.marquee--l .marquee__item { font-size: var(--heading-m); }
+
+.marquee__item a {
+  text-decoration: none;
+}
+
+.marquee__separator {
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-inline: 1.25em;
+  background: var(--color-decorative);
+  transform: rotate(45deg);
+}
+
+.marquee__pause {
+  position: absolute;
+  inset-inline-end: var(--page-margin);
+  background: var(--color-background);
+}
+
+.marquee__icon-play,
+.marquee__pause-input:checked + .marquee__pause .marquee__icon-pause {
+  display: none;
+}
+
+.marquee__pause-input:checked + .marquee__pause .marquee__icon-play {
+  display: inline-flex;
+}
+
+.marquee:has(.marquee__pause-input:checked) .marquee__track,
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+.marquee__pause-input:focus-visible + .marquee__pause {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+}
+
+@keyframes marquee-scroll {
+  to { transform: translateX(-100%); }
+}
+
+[dir='rtl'] .marquee__track {
+  animation-name: marquee-scroll-rtl;
+}
+
+@keyframes marquee-scroll-rtl {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track { animation: none; }
+  .marquee__track[aria-hidden='true'],
+  .marquee__pause { display: none; }
+  .marquee__viewport { justify-content: center; }
+}
