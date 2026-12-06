@@ -37,3 +37,6 @@ build/
 release/
 *.zip
 *.map
+
+# Private research material (never committed)
+reference/

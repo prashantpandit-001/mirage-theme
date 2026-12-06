@@ -10,7 +10,7 @@
         "announcement-3": { "type": "announcement", "settings": { "text": "New arrivals every week", "link": "" } }
       },
       "block_order": ["announcement-1", "announcement-2", "announcement-3"],
-      "settings": { "mode": "marquee", "speed": 40, "color_scheme": "scheme-3" }
+      "settings": { "mode": "marquee", "speed": 40, "color_scheme": "scheme-2" }
     },
     "header": {
       "type": "header",

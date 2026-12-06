@@ -4,7 +4,7 @@
 {%- enddoc -%}
 <dialog id="SearchModal" class="modal search-modal" aria-labelledby="SearchModalTitle">
   <div class="dialog__header">
-    <h2 id="SearchModalTitle" class="h5">{{ 'templates.search.title' | t }}</h2>
+    <h2 id="SearchModalTitle" class="dialog__title">{{ 'templates.search.title' | t }}</h2>
     <button type="button" class="icon-button" data-dialog-close>
       {% render 'icon', icon: 'close' %}
       <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>

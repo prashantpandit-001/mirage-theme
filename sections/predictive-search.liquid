@@ -12,7 +12,7 @@
       {%- if resources.queries.size > 0 or resources.collections.size > 0 or resources.pages.size > 0 or resources.articles.size > 0 -%}
         <div class="predictive-search__group">
           {%- if resources.queries.size > 0 -%}
-            <h3 class="h6 predictive-search__heading" role="presentation">{{ 'templates.search.suggestions' | t }}</h3>
+            <h3 class="label predictive-search__heading" role="presentation">{{ 'templates.search.suggestions' | t }}</h3>
             <ul class="predictive-search__list" role="group">
               {%- for query in resources.queries -%}
                 {%- assign option_index = option_index | plus: 1 -%}
@@ -25,7 +25,7 @@
             </ul>
           {%- endif -%}
           {%- if resources.collections.size > 0 -%}
-            <h3 class="h6 predictive-search__heading" role="presentation">{{ 'templates.search.collections' | t }}</h3>
+            <h3 class="label predictive-search__heading" role="presentation">{{ 'templates.search.collections' | t }}</h3>
             <ul class="predictive-search__list" role="group">
               {%- for item in resources.collections -%}
                 {%- assign option_index = option_index | plus: 1 -%}
@@ -38,7 +38,7 @@
             </ul>
           {%- endif -%}
           {%- if resources.pages.size > 0 or resources.articles.size > 0 -%}
-            <h3 class="h6 predictive-search__heading" role="presentation">{{ 'templates.search.pages' | t }}</h3>
+            <h3 class="label predictive-search__heading" role="presentation">{{ 'templates.search.pages' | t }}</h3>
             <ul class="predictive-search__list" role="group">
               {%- for item in resources.pages -%}
                 {%- assign option_index = option_index | plus: 1 -%}
@@ -63,7 +63,7 @@
 
       {%- if resources.products.size > 0 -%}
         <div class="predictive-search__group predictive-search__group--products">
-          <h3 class="h6 predictive-search__heading" role="presentation">{{ 'templates.search.products' | t }}</h3>
+          <h3 class="label predictive-search__heading" role="presentation">{{ 'templates.search.products' | t }}</h3>
           <ul class="predictive-search__products" role="group">
             {%- for product in resources.products -%}
               {%- assign option_index = option_index | plus: 1 -%}
@@ -107,8 +107,7 @@
       class="predictive-search__all button-link"
       tabindex="-1"
     >
-      {{- 'templates.search.search_for' | t: terms: predictive_search.terms -}}
-      {% render 'icon', icon: 'arrow-right' %}
+      <span>{{- 'templates.search.search_for' | t: terms: predictive_search.terms -}}</span>
     </a>
   {%- endif -%}
 </div>

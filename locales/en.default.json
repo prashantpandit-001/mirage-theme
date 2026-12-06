@@ -71,7 +71,8 @@
     "play": "Play",
     "pause_announcements": "Pause announcements",
     "new_window": "(opens in a new window)",
-    "unit_price_separator": "per"
+    "unit_price_separator": "per",
+    "quick_view": "Quick view"
   },
   "sections": {
     "announcement": {
@@ -120,6 +121,19 @@
       "added_to_cart": "Added to cart",
       "sold_out": "Sold out",
       "unavailable": "Unavailable"
+    },
+    "badges": {
+      "sale": "Sale",
+      "percent_off": "{{ percent }}% off",
+      "preorder": "Pre-order",
+      "low_stock": "Only {{ count }} left",
+      "new": "New"
+    },
+    "card": {
+      "quick_add": "Quick add",
+      "choose_options": "Choose options",
+      "colors": "Available in {{ count }} colors",
+      "sizes": "Sizes in stock:"
     }
   },
   "templates": {

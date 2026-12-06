@@ -108,8 +108,7 @@
                         {%- if link.url != '#' -%}
                           <li class="mega__column mega__column--all">
                             <a href="{{ link.url }}" class="button-link">
-                              {{- 'sections.header.view_all' | t: title: link.title -}}
-                              {% render 'icon', icon: 'arrow-right' %}
+                              <span>{{- 'sections.header.view_all' | t: title: link.title -}}</span>
                             </a>
                           </li>
                         {%- endif -%}
@@ -213,7 +212,7 @@
 
 <dialog id="MenuDrawer" class="drawer drawer--start menu-drawer color-{{ section.settings.menu_color_scheme }}" aria-labelledby="MenuDrawerTitle">
   <div class="dialog__header">
-    <h2 id="MenuDrawerTitle" class="h5">{{ 'sections.header.menu' | t }}</h2>
+    <h2 id="MenuDrawerTitle" class="dialog__title">{{ 'sections.header.menu' | t }}</h2>
     <button type="button" class="icon-button" data-dialog-close data-dialog-focus>
       {% render 'icon', icon: 'close' %}
       <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>

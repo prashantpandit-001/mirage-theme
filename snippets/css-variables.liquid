@@ -1,9 +1,28 @@
 {%- doc -%}
-  Renders font faces, global design tokens and color scheme variables.
+  Renders font faces and every global design token as CSS custom properties:
+  fluid type scale, spacing, motion and color schemes. Only the body face is
+  preloaded (theme.liquid); other faces download on first use.
 {%- enddoc -%}
 {%- liquid
+  # ---------- Fonts ----------
   assign heading_font = settings.type_heading_font
+  assign heading_weighted = heading_font | font_modify: 'weight', settings.heading_weight
+  if heading_weighted
+    assign heading_font = heading_weighted
+  endif
+
   assign body_font = settings.type_body_font
+  assign body_weighted = body_font | font_modify: 'weight', settings.body_weight
+  if body_weighted
+    assign body_font = body_weighted
+  endif
+
+  assign accent_font = heading_font
+  if settings.use_accent_font
+    assign accent_font = settings.type_accent_font
+  endif
+
+  assign body_font_medium = body_font | font_modify: 'weight', '+100'
   assign body_font_bold = body_font | font_modify: 'weight', 'bold'
   assign body_font_italic = body_font | font_modify: 'style', 'italic'
   assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
@@ -11,20 +30,61 @@
   assign heading_font_italic = heading_font | font_modify: 'style', 'italic'
   assign heading_font_bold_italic = heading_font_bold | font_modify: 'style', 'italic'
 
+  assign body_weight_medium = body_font.weight | plus: 100
+  if body_font_medium
+    assign body_weight_medium = body_font_medium.weight
+  endif
+
+  # ---------- Type scale ----------
+  assign base = settings.body_size | times: 1.0
+  assign ratio = settings.type_scale | times: 1.0
+  assign heading_factor = settings.heading_scale | divided_by: 100.0
+  assign mobile = settings.mobile_text_scale | divided_by: 100.0
+  assign r2 = ratio | times: ratio
+  assign r3 = r2 | times: ratio
+  assign r4 = r3 | times: ratio
+  assign r5 = r4 | times: ratio
+  assign r6 = r5 | times: ratio
+
+  # name : desktop size : mobile shrink factor
+  assign size_xs = base | divided_by: r2 | at_least: 11
+  assign size_s = base | divided_by: ratio | at_least: 12
+  assign size_l = base | times: ratio
+  assign h_s = base | times: r2 | times: heading_factor
+  assign h_m = base | times: r3 | times: heading_factor
+  assign h_l = base | times: r4 | times: heading_factor
+  assign h_xl = base | times: r5 | times: heading_factor
+  assign h_2xl = base | times: r6 | times: heading_factor
+
+  capture scale_tokens
+    echo 'text-xs:' | append: size_xs | append: ':1,'
+    echo 'text-s:' | append: size_s | append: ':1,'
+    echo 'text-m:' | append: base | append: ':1,'
+    echo 'text-l:' | append: size_l | append: ':0.95,'
+    echo 'heading-s:' | append: h_s | append: ':0.85,'
+    echo 'heading-m:' | append: h_m | append: ':0.76,'
+    echo 'heading-l:' | append: h_l | append: ':0.68,'
+    echo 'heading-xl:' | append: h_xl | append: ':0.6,'
+    echo 'heading-2xl:' | append: h_2xl | append: ':0.52'
+  endcapture
+  assign scale_list = scale_tokens | strip | split: ','
+
+  # ---------- Motion ----------
   case settings.motion_style
     when 'slow'
-      assign motion_duration = '900ms'
-      assign motion_distance = '0px'
+      assign motion_duration = '700ms'
+      assign motion_distance = '12px'
     when 'none'
       assign motion_duration = '0ms'
       assign motion_distance = '0px'
     else
-      assign motion_duration = '350ms'
-      assign motion_distance = '16px'
+      assign motion_duration = '400ms'
+      assign motion_distance = '20px'
   endcase
 -%}
 {% style %}
   {{ body_font | font_face: font_display: 'swap' }}
+  {{ body_font_medium | font_face: font_display: 'swap' }}
   {{ body_font_bold | font_face: font_display: 'swap' }}
   {{ body_font_italic | font_face: font_display: 'swap' }}
   {{ body_font_bold_italic | font_face: font_display: 'swap' }}
@@ -32,24 +92,49 @@
   {{ heading_font_bold | font_face: font_display: 'swap' }}
   {{ heading_font_italic | font_face: font_display: 'swap' }}
   {{ heading_font_bold_italic | font_face: font_display: 'swap' }}
+  {%- if settings.use_accent_font %}
+    {{ accent_font | font_face: font_display: 'swap' }}
+  {%- endif %}
 
   :root {
     --font-body-family: {{ body_font.family }}, {{ body_font.fallback_families }};
     --font-body-style: {{ body_font.style }};
     --font-body-weight: {{ body_font.weight }};
-    --font-body-weight-bold: {{ body_font.weight | plus: 300 | at_most: 900 }};
-    --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+    --font-body-weight-medium: {{ body_weight_medium }};
+    --font-body-weight-bold: {{ body_font_bold.weight | default: 700 }};
     --font-heading-family: {{ heading_font.family }}, {{ heading_font.fallback_families }};
     --font-heading-style: {{ heading_font.style }};
     --font-heading-weight: {{ heading_font.weight }};
-    --font-heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+    --font-accent-family: {{ accent_font.family }}, {{ accent_font.fallback_families }};
+    --font-accent-style: {{ accent_font.style }};
+    --font-accent-weight: {{ accent_font.weight }};
+
+    {%- for token in scale_list %}
+      {%- liquid
+        assign parts = token | split: ':'
+        assign max_size = parts[1] | times: 1.0
+        assign shrink = parts[2] | times: 1.0
+        assign min_size = max_size | times: mobile | times: shrink | at_least: 11
+        if min_size > max_size
+          assign min_size = max_size
+        endif
+        assign slope = max_size | minus: min_size | divided_by: 1065.0
+      %}
+    --{{ parts[0] }}: clamp({{ min_size | round: 2 }}px, calc({{ min_size | round: 2 }}px + {{ slope | round: 5 }} * (100vw - 375px)), {{ max_size | round: 2 }}px);
+    {%- endfor %}
+
+    --line-height-heading: {{ settings.heading_line_height | divided_by: 100.0 }};
+    --line-height-body: {{ settings.body_line_height | divided_by: 100.0 }};
+    --line-height-tight: 1.25;
+    --heading-letter-spacing: {{ settings.heading_letter_spacing | divided_by: 100.0 }}em;
     --heading-text-transform: {{ settings.heading_case }};
-    --heading-letter-spacing: {{ settings.heading_spacing }};
+    --label-letter-spacing: {{ settings.label_letter_spacing | divided_by: 100.0 }}em;
+    --label-text-transform: {{ settings.label_case }};
 
     --page-width: {{ settings.page_width }};
-    --page-margin: {{ settings.page_margin }}px;
-    --section-space: {{ settings.section_spacing }}px;
-    --grid-gap: {{ settings.grid_gap }}px;
+    --page-margin: clamp(16px, 4vw, {{ settings.page_margin | at_least: 16 }}px);
+    --section-space: clamp(48px, 8vw, {{ settings.section_spacing }}px);
+    --grid-gap: clamp(12px, 2vw, {{ settings.grid_gap }}px);
     --radius-button: {{ settings.button_radius }}px;
     --radius-input: {{ settings.input_radius }}px;
     --logo-width: {{ settings.logo_width }}px;
@@ -57,7 +142,8 @@
 
     --motion-duration: {{ motion_duration }};
     --motion-distance: {{ motion_distance }};
-    --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --hover-duration: 450ms;
     --arch-mask: url('{{ 'mask-arch.svg' | asset_url }}');
     --divider-motif: url('{{ 'motif-block-print.svg' | asset_url }}');
   }
@@ -79,10 +165,12 @@
       --color-button-text: {{ scheme.settings.button_label }};
       --color-secondary-button-text: {{ scheme.settings.secondary_button_label }};
       --color-border: {{ scheme.settings.border }};
+      --color-input-border: {{ scheme.settings.muted }};
+      --color-decorative: {{ scheme.settings.decorative }};
       --color-badge: {{ scheme.settings.badge }};
       --color-badge-text: {{ scheme.settings.badge_label }};
-      --color-surface: {{ fg | color_mix: bg, 6 }};
-      --color-shadow: rgb({{ fg.red }} {{ fg.green }} {{ fg.blue }} / 0.16);
+      --color-surface: {{ fg | color_mix: bg, 4 }};
+      --color-overlay: rgb({{ fg.red }} {{ fg.green }} {{ fg.blue }} / 0.32);
     }
   {%- endfor %}
 {% endstyle %}

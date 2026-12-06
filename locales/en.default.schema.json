@@ -55,13 +55,23 @@
     "subheading": "Subheading",
     "image": "Image",
     "show_country_selector": "Show country/region selector",
-    "show_language_selector": "Show language selector"
+    "show_language_selector": "Show language selector",
+    "heading_size": "Heading size",
+    "heading_tag": "Heading tag",
+    "heading_tag_info": "Choose the level that fits the page outline. Use one H1 per page.",
+    "text_size": "Text size",
+    "content_alignment": "Content alignment",
+    "description": "Description",
+    "button_label": "Button label",
+    "spacing_top": "Top spacing",
+    "spacing_bottom": "Bottom spacing"
   },
   "options": {
     "alignment": {
       "left": "Left",
       "center": "Center",
-      "right": "Right"
+      "right": "Right",
+      "start": "Start"
     },
     "direction": {
       "horizontal": "Horizontal",
@@ -73,12 +83,29 @@
     },
     "size": {
       "large": "Large",
-      "small": "Small"
+      "small": "Small",
+      "s": "Small",
+      "m": "Medium",
+      "l": "Large",
+      "xl": "Extra large"
     },
     "text_style": {
       "title": "Title",
       "subtitle": "Subtitle",
       "normal": "Normal text"
+    },
+    "heading_tag": {
+      "h1": "H1",
+      "h2": "H2",
+      "h3": "H3",
+      "p": "Paragraph"
+    },
+    "height": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "full": "Full screen",
+      "adapt": "Adapt to image"
     }
   },
   "settings_schema": {
@@ -111,11 +138,12 @@
           "label": "Text"
         },
         "muted": {
-          "label": "Secondary text"
+          "label": "Secondary text",
+          "info": "Also used for form field borders, so keep it at 4.5:1 or higher."
         },
         "accent": {
           "label": "Accent",
-          "info": "Used for links and highlights."
+          "info": "Links, eyebrow text and highlights. Needs 4.5:1 contrast with the background."
         },
         "button": {
           "label": "Primary button"
@@ -127,8 +155,8 @@
           "label": "Secondary button label"
         },
         "border": {
-          "label": "Borders",
-          "info": "Used for input borders and dividers."
+          "label": "Lines",
+          "info": "Thin dividers and card outlines. Decorative only."
         },
         "badge": {
           "label": "Badge background"
@@ -139,6 +167,10 @@
         "background_gradient": {
           "label": "Background gradient",
           "info": "Replaces the background color where gradients are supported."
+        },
+        "decorative": {
+          "label": "Soft accent",
+          "info": "Decorative shapes and patterns only. Never used for text."
         }
       }
     },
@@ -148,20 +180,34 @@
         "header_headings": {
           "content": "Headings"
         },
-        "header_body": {
-          "content": "Body text"
-        },
         "type_heading_font": {
           "label": "Heading font"
         },
-        "type_body_font": {
-          "label": "Body font"
+        "heading_weight": {
+          "label": "Heading weight",
+          "info": "Falls back to the font's own weight when a weight isn't available.",
+          "options__1": {
+            "label": "Light"
+          },
+          "options__2": {
+            "label": "Regular"
+          },
+          "options__3": {
+            "label": "Medium"
+          },
+          "options__4": {
+            "label": "Semibold"
+          }
         },
         "heading_scale": {
           "label": "Heading size"
         },
-        "body_scale": {
-          "label": "Body text size"
+        "heading_line_height": {
+          "label": "Heading line height"
+        },
+        "heading_letter_spacing": {
+          "label": "Heading letter spacing",
+          "info": "In hundredths of an em."
         },
         "heading_case": {
           "label": "Heading capitalization",
@@ -172,17 +218,77 @@
             "label": "Uppercase"
           }
         },
-        "heading_spacing": {
-          "label": "Heading letter spacing",
+        "header_body": {
+          "content": "Body text"
+        },
+        "type_body_font": {
+          "label": "Body font"
+        },
+        "body_weight": {
+          "label": "Body weight",
+          "info": "Falls back to the font's own weight when a weight isn't available.",
           "options__1": {
-            "label": "Tight"
+            "label": "Light"
           },
           "options__2": {
-            "label": "Normal"
+            "label": "Regular"
           },
           "options__3": {
-            "label": "Wide"
+            "label": "Medium"
           }
+        },
+        "body_size": {
+          "label": "Base text size"
+        },
+        "body_line_height": {
+          "label": "Body line height"
+        },
+        "header_scale": {
+          "content": "Type scale"
+        },
+        "type_scale": {
+          "label": "Scale ratio",
+          "info": "How much each heading size steps up from the one below it.",
+          "options__1": {
+            "label": "Subtle (1.125)"
+          },
+          "options__2": {
+            "label": "Balanced (1.2)"
+          },
+          "options__3": {
+            "label": "Dramatic (1.333)"
+          }
+        },
+        "mobile_text_scale": {
+          "label": "Text size on mobile",
+          "info": "Scales headings and body text on small screens."
+        },
+        "header_labels": {
+          "content": "Labels and buttons"
+        },
+        "label_case": {
+          "label": "Label capitalization",
+          "info": "Applies to buttons, navigation and small labels.",
+          "options__1": {
+            "label": "Uppercase"
+          },
+          "options__2": {
+            "label": "As written"
+          }
+        },
+        "label_letter_spacing": {
+          "label": "Label letter spacing",
+          "info": "In hundredths of an em."
+        },
+        "header_accent": {
+          "content": "Accent font"
+        },
+        "use_accent_font": {
+          "label": "Use an accent font",
+          "info": "Used for quotes and marquee text. Uses the heading font when off."
+        },
+        "type_accent_font": {
+          "label": "Accent font"
         }
       }
     },
@@ -205,7 +311,8 @@
           "label": "Page margin"
         },
         "section_spacing": {
-          "label": "Space between sections"
+          "label": "Space between sections on desktop",
+          "info": "Mobile spacing scales down automatically."
         },
         "grid_gap": {
           "label": "Grid spacing"
@@ -551,6 +658,101 @@
     },
     "predictive_search": {
       "name": "Search suggestions"
+    },
+    "hero": {
+      "name": "Hero",
+      "settings": {
+        "layout": {
+          "label": "Layout",
+          "options__1": {
+            "label": "Arched images beside text"
+          },
+          "options__2": {
+            "label": "Full-width image with text overlay"
+          }
+        },
+        "image": {
+          "info": "2400 x 1600px .jpg recommended"
+        },
+        "image_2": {
+          "label": "Second image"
+        },
+        "image_mobile": {
+          "label": "Mobile image"
+        },
+        "height": {
+          "label": "Height"
+        },
+        "content_position": {
+          "label": "Content position",
+          "options__1": {
+            "label": "Bottom start"
+          },
+          "options__2": {
+            "label": "Center"
+          },
+          "options__3": {
+            "label": "Bottom center"
+          }
+        },
+        "overlay_opacity": {
+          "label": "Image overlay"
+        }
+      },
+      "presets": {
+        "name": "Hero"
+      }
+    }
+  },
+  "blocks": {
+    "heading": {
+      "name": "Heading"
+    },
+    "text": {
+      "name": "Text",
+      "settings": {
+        "style": {
+          "label": "Style",
+          "options__1": {
+            "label": "Body"
+          },
+          "options__2": {
+            "label": "Muted"
+          },
+          "options__3": {
+            "label": "Eyebrow"
+          }
+        }
+      }
+    },
+    "button": {
+      "name": "Button",
+      "settings": {
+        "label": {
+          "label": "Button label"
+        },
+        "style": {
+          "label": "Style",
+          "options__1": {
+            "label": "Primary"
+          },
+          "options__2": {
+            "label": "Secondary"
+          },
+          "options__3": {
+            "label": "Text link with arrow"
+          }
+        }
+      }
+    },
+    "custom_liquid": {
+      "name": "Custom Liquid",
+      "settings": {
+        "custom_liquid": {
+          "label": "Liquid code",
+          "info": "Add app snippets or other code to create advanced customizations."
+        }
+      }
     }
   }
 }

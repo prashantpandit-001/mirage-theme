@@ -14,7 +14,7 @@
       "settings": {
         "layout": "columns",
         "show_motif_band": true,
-        "color_scheme": "scheme-3",
+        "color_scheme": "scheme-2",
         "show_country_selector": true,
         "show_language_selector": true,
         "show_payment_icons": true,

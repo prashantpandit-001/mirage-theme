@@ -24,6 +24,24 @@ These rules apply to every change in this repository. Read them before editing.
 8. Settings copy: sentence case, American English, no ampersands, Theme Store terminology
    (heading, subheading, slideshow, home page, signup, main menu, footer menu, social media icons).
 
+## Design direction (premium pastel)
+- Elegant, calm, photography-first. Restraint: fewer elements, more space, better type.
+- Pastels are for backgrounds and surfaces only. Text is deep; CTAs use the rich accent.
+  Never light text on pastel; never pastel for small text. Decorative colors never carry text.
+- Every text/background pair in every color scheme must pass 4.5:1 (3:1 for large text and
+  input borders). Input borders use the scheme's muted color.
+- 1px dividers, no heavy shadows, no emojis, 1.5px-stroke icons, 300-500ms hovers,
+  image zoom max 1.03, underline-grow links, 4:5 product imagery, 12-column grid, 1360px max width.
+- Typography is fully token driven: never hard-code font-size, font-family or line-height.
+  Use `--text-xs|s|m|l`, `--heading-s|m|l|xl|2xl`, `--line-height-*`, `--label-*` from
+  `snippets/css-variables.liquid`. Sections with text expose heading size (S/M/L/XL),
+  text size (S/M/L), alignment and heading tag.
+
+## Research material
+- `reference/` holds private market research. It is git-ignored and Shopify-ignored.
+  Never commit it, never copy code, markup, naming or layouts from other themes, and never
+  name other themes or their authors in theme files, docs or commit messages.
+
 ## Code conventions
 - CSS: native CSS only (no Sass). Global tokens in `snippets/css-variables.liquid`; base styles in `assets/base.css`;
   component/section CSS in `assets/<name>.css`, loaded by the section that renders it.

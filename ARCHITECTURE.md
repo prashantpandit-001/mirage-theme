@@ -54,37 +54,39 @@ Art direction is driven by theme settings, not by duplicated code:
 - LCP: first section's first image is eager and high priority; everything else lazy; all images carry width/height.
 - Header and announcement bar reserve height through CSS variables; no CLS from injected banners.
 
-## 5. Design tokens
+## 5. Design tokens (premium pastel)
 
-### Jaipur preset
-| Token | Value | Use |
-| --- | --- | --- |
-| Cream | `#FBF3E8` | Background |
-| Deep maroon ink | `#3A1418` | Text (14.8:1 on cream) |
-| Terracotta | `#9A3B26` | Buttons, links (6.3:1 on cream) |
-| Rose | `#F4D6CF` | Alt background |
-| Maroon | `#5A1A22` | Inverse background |
-| Saffron | `#F2B544` | Accent on maroon (7.1:1) |
-| Heading font | Playfair Display 600 (`playfair_display_n6`) | Display serif |
-| Body font | DM Sans 400 (`dm_sans_n4`) | Clean sans |
-| Media | Arch mask | Jharokha windows |
-| Grid | 4 columns, 16px gap | Dense |
-| Motion | 0.35s | Lively |
+All values are color-scheme or theme settings, so merchants can change them.
 
-### Udaipur preset
-| Token | Value | Use |
-| --- | --- | --- |
-| Marble | `#F7F6F2` | Background |
-| Charcoal | `#2B2B2E` | Text (13:1) |
-| Indigo | `#1F2A44` | Buttons, inverse background |
-| Lake teal | `#1E4D57` | Alt inverse background |
-| Soft gold | `#C9A96E` | Accent on indigo (6.4:1); decorative only on light |
-| Sand | `#EDE6D8` | Alt light background |
-| Heading font | Cormorant 400 (`cormorant_n4`) | Thin, luxurious |
-| Body font | Jost 300 (`jost_n3`) | Thin geometric |
-| Media | Square, full bleed | |
-| Grid | 3 columns, 32px gap, asymmetric splits | Airy |
-| Motion | 0.9s fades | Slow |
+### Jaipur — soft rose, warm
+| Scheme | Background | Text | Muted | Accent / CTA | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 Ivory | `#FBF6F1` | `#3A2A2C` (12.6:1) | `#6E5B5D` (5.9:1) | `#9E4A56`, white label 5.9:1 | Default |
+| 2 Blush | `#F4DCD6` | `#3A2A2C` | `#6E5B5D` (4.8:1) | `#8A3D49` (5.6:1) | Surface |
+| 3 Peach | `#F6D5B8` | `#3A2A2C` | `#644F52` (5.4:1) | `#8A3D49` (5.3:1) | Surface |
+| 4 Deep rose | `#9E4A56` | `#FFFFFF` | `#F8E9E6` | white button, rose label | Inverse |
+| 5 Plum | `#3A2A2C` | `#FBF6F1` | `#D9C9C5` | dusty pink accent (7.5:1) | Inverse |
+
+Lines `#E6D3CC` and dusty pink `#E8B4B8` are decorative only.
+Type: Bodoni Moda 400 headings, DM Sans 400/500 body, scale 1.333, arch media, block-print dividers, 2px corners.
+
+### Udaipur — soft lake, cool
+| Scheme | Background | Text | Muted | Accent / CTA | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 Pearl | `#FAF9F7` | `#2B3440` (12.0:1) | `#5D6773` (5.5:1) | `#2F4858`, white label 9.6:1 | Default |
+| 2 Mist | `#DCE8EE` | `#2B3440` | `#4E5864` (5.8:1) | `#2F4858` (7.7:1) | Surface |
+| 3 Sage | `#D5E0D3` | `#2B3440` | `#4E5864` (5.3:1) | `#2F4858` (7.1:1) | Surface |
+| 4 Lavender | `#E4DDEF` | `#2B3440` | `#4E5864` (5.5:1) | `#2F4858` (7.3:1) | Surface |
+| 5 Lake | `#2F4858` | `#FFFFFF` | `#D6DEE4` | champagne accent (4.8:1) | Inverse |
+
+Lines `#DDE3E6` and champagne `#C9B58A` are decorative only.
+Type: Cormorant 300 headings, Jost 400/500 body, Cormorant italic accent, scale 1.2 at 125%, square media, hairline dividers, 0px corners, slow fades.
+
+### Typography tokens
+`--text-xs|s|m|l` and `--heading-s|m|l|xl|2xl` are computed in Liquid from base size x ratio^n,
+then output as `clamp(mobile, fluid, desktop)` between 375px and 1440px viewports.
+Other tokens: `--line-height-heading|body|tight`, `--heading-letter-spacing`,
+`--label-letter-spacing`, `--label-text-transform`, `--font-heading|body|accent-*`.
 
 ## 6. Structural differences between presets
 

@@ -205,3 +205,25 @@ Page, blog, article, search, 404, gift card, password
 - [ ] P.8 Fashion features: swatches, size buttons with sold-out state, size guide modal, sticky mobile ATC, quick add, quick view, lookbook hotspots, recently viewed, free-shipping bar, pre-order message, badges (sale/new/low stock), size-and-fit and care accordions
 - [ ] P.9 Structured data: Product, BreadcrumbList, Organization, WebSite
 - [ ] P.10 RTL support
+
+## Quality guards (avoid common weaknesses in competing themes)
+- [ ] Q.1 One JS architecture only (ES modules + custom elements); no bundled or duplicated frameworks
+- [ ] Q.2 No CSS or JS source maps shipped
+- [ ] Q.3 Reduced-motion handled globally and per animation
+- [ ] Q.4 Color schemes everywhere (no single global palette)
+- [ ] Q.5 Lightweight demo home page (no section overload; LCP image only eager)
+- [ ] Q.6 Selling plan (subscription) picker on the product form and quick view
+- [ ] Q.7 No hard-coded `/products/`, `/collections/` or `/cart` paths; always `routes.*` or object `.url` (Markets locale prefixes)
+- [ ] Q.8 BreadcrumbList, Organization and WebSite structured data
+- [ ] Q.9 `settings_schema.json` valid JSON with every range default on a step (verified by a store push)
+- [ ] Q.10 All base templates present, including customers/* and page.contact
+- [ ] Q.11 No countdowns or time-limited claims in demo content
+
+## Opportunities (Mirage differentiators)
+- [ ] O.1 Size and fit guidance: size guide modal from a page, fit notes block, size buttons with sold-out state
+- [ ] O.2 Shop the look: lookbook hotspots that add a full outfit
+- [ ] O.3 Stock-aware messaging from real inventory only (low stock, pre-order)
+- [ ] O.4 Rich color-scheme controls (soft accent, input border, badge colors per scheme)
+- [ ] O.5 Better mobile navigation (drawer with nested disclosure, utilities and localization)
+- [ ] O.6 Merchant-editable typography system (scale ratio, sizes, line heights, label styling)
+- [x] O.7 Wishlist: **skipped** — the Theme Store bans app-like features such as wishlists

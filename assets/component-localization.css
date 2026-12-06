@@ -1,3 +1,4 @@
+/* Country/region and language selectors (popover disclosure, no script). */
 .localization {
   display: flex;
   flex-wrap: wrap;
@@ -11,24 +12,36 @@
 .disclosure__button {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   min-height: 2.75rem;
-  padding-inline: 0.75rem;
-  border: 1px solid var(--color-border);
+  padding-inline: 1rem;
+  border: 1px solid var(--color-input-border);
   border-radius: var(--radius-input);
-  font-size: 0.875rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
   cursor: pointer;
   list-style: none;
   white-space: nowrap;
+  transition: border-color var(--hover-duration) var(--motion-ease);
+}
+
+.disclosure__button:hover {
+  border-color: var(--color-foreground);
 }
 
 .disclosure__button::-webkit-details-marker {
   display: none;
 }
 
+.disclosure__button .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
 .disclosure__button .icon--chevron-down {
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  transition: transform var(--hover-duration) var(--motion-ease);
 }
 
 .disclosure[open] .icon--chevron-down {
@@ -49,12 +62,11 @@
   max-width: min(22rem, 100vw - 2rem);
   max-height: 18rem;
   overflow-y: auto;
-  padding: 0.35rem;
+  padding: 0.5rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-input);
   background: var(--color-background);
   color: var(--color-foreground);
-  box-shadow: 0 12px 24px -12px var(--color-shadow);
 }
 
 .header .disclosure__panel {
@@ -66,7 +78,6 @@
   position: static;
   margin-block-start: 0.25rem;
   max-width: none;
-  box-shadow: none;
 }
 
 .disclosure__list {
@@ -82,8 +93,10 @@
   padding: 0.5rem 0.75rem;
   border: 0;
   background: none;
+  font-size: var(--text-s);
   text-align: start;
   white-space: nowrap;
+  transition: background-color var(--hover-duration) var(--motion-ease);
 }
 
 .disclosure__option:hover {
@@ -91,7 +104,7 @@
 }
 
 .disclosure__option[aria-current='true'] {
-  font-weight: var(--font-body-weight-bold);
   text-decoration: underline;
-  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
