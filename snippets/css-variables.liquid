@@ -69,6 +69,7 @@
     -%}
     .color-{{ scheme.id }}{% if forloop.first %}, :root{% endif %} {
       --color-background: {{ bg }};
+      --color-background-gradient: {% if scheme.settings.background_gradient != blank %}{{ scheme.settings.background_gradient }}{% else %}{{ bg }}{% endif %};
       --color-background-rgb: {{ bg.red }} {{ bg.green }} {{ bg.blue }};
       --color-foreground: {{ fg }};
       --color-foreground-rgb: {{ fg.red }} {{ fg.green }} {{ fg.blue }};

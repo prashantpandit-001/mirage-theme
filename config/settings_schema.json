@@ -58,6 +58,12 @@
             "default": "#FBF3E8"
           },
           {
+            "type": "color_background",
+            "id": "background_gradient",
+            "label": "t:settings_schema.colors.settings.background_gradient.label",
+            "info": "t:settings_schema.colors.settings.background_gradient.info"
+          },
+          {
             "type": "color",
             "id": "foreground",
             "label": "t:settings_schema.colors.settings.foreground.label",
@@ -118,7 +124,7 @@
           "text": "foreground",
           "background": {
             "solid": "background",
-            "gradient": "background"
+            "gradient": "background_gradient"
           },
           "links": "accent",
           "icons": "foreground",
