@@ -1,25 +1,27 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "type": "footer",
-  "name": "t:general.footer",
+  "name": "t:sections.footer.name",
   "sections": {
     "footer": {
       "type": "footer",
+      "blocks": {
+        "newsletter": { "type": "newsletter", "settings": { "heading": "Join the list", "text": "<p>New collections and stories, a few times a month.</p>" } },
+        "menu": { "type": "menu", "settings": { "heading": "Shop", "menu": "footer" } },
+        "text": { "type": "text", "settings": { "heading": "About the store", "text": "<p>Share your story, your craft and what makes your pieces special.</p>" } },
+        "social": { "type": "social", "settings": { "heading": "Follow us" } }
+      },
+      "block_order": ["newsletter", "menu", "text", "social"],
       "settings": {
-        "menu": "",
-        "show_payment_icons": true
+        "layout": "columns",
+        "show_motif_band": true,
+        "color_scheme": "scheme-3",
+        "show_country_selector": true,
+        "show_language_selector": true,
+        "show_payment_icons": true,
+        "policy_links": true,
+        "show_follow_on_shop": true
       }
     }
   },
-  "order": [
-    "footer"
-  ]
+  "order": ["footer"]
 }

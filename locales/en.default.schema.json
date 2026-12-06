@@ -1,4 +1,86 @@
 {
+  "general": {
+    "404": "Not found",
+    "article": "Article",
+    "block": "Block",
+    "blog": "Blog",
+    "cart": "Cart",
+    "collection": "Collection",
+    "collections": "Collections",
+    "collection_card": "Collection card",
+    "collections_grid": "Collections grid",
+    "colors": "Colors",
+    "column": "Column",
+    "content": "Content",
+    "custom_section": "Custom section",
+    "fonts": "Fonts",
+    "footer": "Footer",
+    "group": "Group",
+    "header": "Header",
+    "layout": "Layout",
+    "main": "Main",
+    "page": "Page",
+    "password": "Password",
+    "primary": "Primary",
+    "product": "Product",
+    "row": "Row",
+    "search": "Search",
+    "secondary": "Secondary",
+    "section": "Section",
+    "settings": "Settings",
+    "sidebar": "Sidebar",
+    "text": "Text",
+    "theme": "Theme",
+    "typography": "Typography"
+  },
+  "labels": {
+    "alignment": "Alignment",
+    "background": "Background",
+    "foreground": "Foreground",
+    "grid_gap": "Grid spacing",
+    "grid_item_width": "Grid item width",
+    "input_corner_radius": "Input corner radius",
+    "layout_direction": "Layout direction",
+    "menu": "Menu",
+    "padding": "Padding",
+    "page_margin": "Page margin",
+    "page_width": "Page width",
+    "show_payment_icons": "Show payment icons",
+    "text_style": "Text style",
+    "text": "Text",
+    "color_scheme": "Color scheme",
+    "colors": "Colors",
+    "link": "Link",
+    "heading": "Heading",
+    "subheading": "Subheading",
+    "image": "Image",
+    "show_country_selector": "Show country/region selector",
+    "show_language_selector": "Show language selector"
+  },
+  "options": {
+    "alignment": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right"
+    },
+    "direction": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "page_width": {
+      "narrow": "Narrow",
+      "wide": "Wide"
+    },
+    "size": {
+      "large": "Large",
+      "small": "Small"
+    },
+    "text_style": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "normal": "Normal text"
+    }
+  },
   "settings_schema": {
     "logo": {
       "name": "Logo and favicon",
@@ -7,8 +89,12 @@
           "label": "Logo",
           "info": "Works with landscape and portrait logos. .png or .svg recommended."
         },
-        "logo_width": { "label": "Logo width on desktop" },
-        "logo_width_mobile": { "label": "Logo width on mobile" },
+        "logo_width": {
+          "label": "Logo width on desktop"
+        },
+        "logo_width_mobile": {
+          "label": "Logo width on mobile"
+        },
         "favicon": {
           "label": "Favicon",
           "info": "32 x 32px .png recommended"
@@ -18,37 +104,85 @@
     "colors": {
       "name": "Colors",
       "settings": {
-        "background": { "label": "Background" },
-        "foreground": { "label": "Text" },
-        "muted": { "label": "Secondary text" },
-        "accent": { "label": "Accent", "info": "Used for links and highlights." },
-        "button": { "label": "Primary button" },
-        "button_label": { "label": "Primary button label" },
-        "secondary_button_label": { "label": "Secondary button label" },
-        "border": { "label": "Borders", "info": "Used for input borders and dividers." },
-        "badge": { "label": "Badge background" },
-        "badge_label": { "label": "Badge text" }
+        "background": {
+          "label": "Background"
+        },
+        "foreground": {
+          "label": "Text"
+        },
+        "muted": {
+          "label": "Secondary text"
+        },
+        "accent": {
+          "label": "Accent",
+          "info": "Used for links and highlights."
+        },
+        "button": {
+          "label": "Primary button"
+        },
+        "button_label": {
+          "label": "Primary button label"
+        },
+        "secondary_button_label": {
+          "label": "Secondary button label"
+        },
+        "border": {
+          "label": "Borders",
+          "info": "Used for input borders and dividers."
+        },
+        "badge": {
+          "label": "Badge background"
+        },
+        "badge_label": {
+          "label": "Badge text"
+        },
+        "background_gradient": {
+          "label": "Background gradient",
+          "info": "Replaces the background color where gradients are supported."
+        }
       }
     },
     "typography": {
       "name": "Typography",
       "settings": {
-        "header_headings": { "content": "Headings" },
-        "header_body": { "content": "Body text" },
-        "type_heading_font": { "label": "Heading font" },
-        "type_body_font": { "label": "Body font" },
-        "heading_scale": { "label": "Heading size" },
-        "body_scale": { "label": "Body text size" },
+        "header_headings": {
+          "content": "Headings"
+        },
+        "header_body": {
+          "content": "Body text"
+        },
+        "type_heading_font": {
+          "label": "Heading font"
+        },
+        "type_body_font": {
+          "label": "Body font"
+        },
+        "heading_scale": {
+          "label": "Heading size"
+        },
+        "body_scale": {
+          "label": "Body text size"
+        },
         "heading_case": {
           "label": "Heading capitalization",
-          "options__1": { "label": "As written" },
-          "options__2": { "label": "Uppercase" }
+          "options__1": {
+            "label": "As written"
+          },
+          "options__2": {
+            "label": "Uppercase"
+          }
         },
         "heading_spacing": {
           "label": "Heading letter spacing",
-          "options__1": { "label": "Tight" },
-          "options__2": { "label": "Normal" },
-          "options__3": { "label": "Wide" }
+          "options__1": {
+            "label": "Tight"
+          },
+          "options__2": {
+            "label": "Normal"
+          },
+          "options__3": {
+            "label": "Wide"
+          }
         }
       }
     },
@@ -57,40 +191,74 @@
       "settings": {
         "page_width": {
           "label": "Page width",
-          "options__1": { "label": "Narrow" },
-          "options__2": { "label": "Normal" },
-          "options__3": { "label": "Wide" }
+          "options__1": {
+            "label": "Narrow"
+          },
+          "options__2": {
+            "label": "Normal"
+          },
+          "options__3": {
+            "label": "Wide"
+          }
         },
-        "page_margin": { "label": "Page margin" },
-        "section_spacing": { "label": "Space between sections" },
-        "grid_gap": { "label": "Grid spacing" }
+        "page_margin": {
+          "label": "Page margin"
+        },
+        "section_spacing": {
+          "label": "Space between sections"
+        },
+        "grid_gap": {
+          "label": "Grid spacing"
+        }
       }
     },
     "art_direction": {
       "name": "Art direction",
       "settings": {
-        "paragraph": { "content": "These settings shape the look of media, dividers and motion across the store." },
+        "paragraph": {
+          "content": "These settings shape the look of media, dividers and motion across the store."
+        },
         "media_shape": {
           "label": "Media shape",
           "info": "Arch frames images like a palace window.",
-          "options__1": { "label": "Arch" },
-          "options__2": { "label": "Rounded" },
-          "options__3": { "label": "Square" }
+          "options__1": {
+            "label": "Arch"
+          },
+          "options__2": {
+            "label": "Rounded"
+          },
+          "options__3": {
+            "label": "Square"
+          }
         },
         "divider_style": {
           "label": "Divider style",
-          "options__1": { "label": "Block print pattern" },
-          "options__2": { "label": "Hairline" }
+          "options__1": {
+            "label": "Block print pattern"
+          },
+          "options__2": {
+            "label": "Hairline"
+          }
         },
         "motion_style": {
           "label": "Motion",
           "info": "Motion is turned off for visitors who prefer reduced motion.",
-          "options__1": { "label": "Lively" },
-          "options__2": { "label": "Slow fade" },
-          "options__3": { "label": "None" }
+          "options__1": {
+            "label": "Lively"
+          },
+          "options__2": {
+            "label": "Slow fade"
+          },
+          "options__3": {
+            "label": "None"
+          }
         },
-        "button_radius": { "label": "Button corner radius" },
-        "input_radius": { "label": "Input corner radius" }
+        "button_radius": {
+          "label": "Button corner radius"
+        },
+        "input_radius": {
+          "label": "Input corner radius"
+        }
       }
     },
     "product_cards": {
@@ -99,19 +267,37 @@
         "card_style": {
           "label": "Card style",
           "info": "Editorial overlays badges and quick add on the image. Minimal places details below the image.",
-          "options__1": { "label": "Editorial" },
-          "options__2": { "label": "Minimal" }
+          "options__1": {
+            "label": "Editorial"
+          },
+          "options__2": {
+            "label": "Minimal"
+          }
         },
         "card_image_ratio": {
           "label": "Image ratio",
-          "options__1": { "label": "Portrait" },
-          "options__2": { "label": "Tall" },
-          "options__3": { "label": "Square" }
+          "options__1": {
+            "label": "Portrait"
+          },
+          "options__2": {
+            "label": "Tall"
+          },
+          "options__3": {
+            "label": "Square"
+          }
         },
-        "card_show_secondary_image": { "label": "Show second image on hover" },
-        "card_show_quick_add": { "label": "Show quick add" },
-        "card_show_vendor": { "label": "Show vendor" },
-        "card_show_swatches": { "label": "Show color swatches" },
+        "card_show_secondary_image": {
+          "label": "Show second image on hover"
+        },
+        "card_show_quick_add": {
+          "label": "Show quick add"
+        },
+        "card_show_vendor": {
+          "label": "Show vendor"
+        },
+        "card_show_swatches": {
+          "label": "Show color swatches"
+        },
         "card_show_sizes": {
           "label": "Show available sizes on hover",
           "info": "Lists in-stock sizes when the card is hovered or focused."
@@ -120,25 +306,39 @@
           "label": "Size option name",
           "info": "Matches the product option used for sizes, size guides and size buttons."
         },
-        "color_option_name": { "label": "Color option name" }
+        "color_option_name": {
+          "label": "Color option name"
+        }
       }
     },
     "badges": {
       "name": "Badges",
       "settings": {
-        "badge_show_sale": { "label": "Show sale badge" },
+        "badge_show_sale": {
+          "label": "Show sale badge"
+        },
         "badge_sale_style": {
           "label": "Sale badge text",
-          "options__1": { "label": "Sale" },
-          "options__2": { "label": "Percentage off" }
+          "options__1": {
+            "label": "Sale"
+          },
+          "options__2": {
+            "label": "Percentage off"
+          }
         },
-        "badge_show_new": { "label": "Show new badge" },
-        "badge_new_days": { "label": "Products count as new for" },
+        "badge_show_new": {
+          "label": "Show new badge"
+        },
+        "badge_new_days": {
+          "label": "Products count as new for"
+        },
         "badge_show_low_stock": {
           "label": "Show low stock badge",
           "info": "Uses real inventory. Requires inventory tracking."
         },
-        "badge_low_stock_threshold": { "label": "Low stock threshold" }
+        "badge_low_stock_threshold": {
+          "label": "Low stock threshold"
+        }
       }
     },
     "cart": {
@@ -146,10 +346,16 @@
       "settings": {
         "cart_type": {
           "label": "Cart type",
-          "options__1": { "label": "Drawer" },
-          "options__2": { "label": "Page" }
+          "options__1": {
+            "label": "Drawer"
+          },
+          "options__2": {
+            "label": "Page"
+          }
         },
-        "cart_show_notes": { "label": "Show cart notes" },
+        "cart_show_notes": {
+          "label": "Show cart notes"
+        },
         "free_shipping_threshold": {
           "label": "Free shipping threshold",
           "info": "In your store currency. Set to 0 to hide the progress bar."
@@ -159,8 +365,12 @@
     "search": {
       "name": "Search behavior",
       "settings": {
-        "predictive_search_enabled": { "label": "Enable search suggestions" },
-        "predictive_search_show_price": { "label": "Show product prices in suggestions" }
+        "predictive_search_enabled": {
+          "label": "Enable search suggestions"
+        },
+        "predictive_search_show_price": {
+          "label": "Show product prices in suggestions"
+        }
       }
     },
     "currency": {
@@ -175,16 +385,172 @@
     "social_media": {
       "name": "Social media",
       "settings": {
-        "header": { "content": "Social media accounts" },
-        "social_instagram_link": { "label": "Instagram" },
-        "social_facebook_link": { "label": "Facebook" },
-        "social_pinterest_link": { "label": "Pinterest" },
-        "social_tiktok_link": { "label": "TikTok" },
-        "social_x_link": { "label": "X" },
-        "social_youtube_link": { "label": "YouTube" },
-        "social_threads_link": { "label": "Threads" },
-        "social_snapchat_link": { "label": "Snapchat" }
+        "header": {
+          "content": "Social media accounts"
+        },
+        "social_instagram_link": {
+          "label": "Instagram"
+        },
+        "social_facebook_link": {
+          "label": "Facebook"
+        },
+        "social_pinterest_link": {
+          "label": "Pinterest"
+        },
+        "social_tiktok_link": {
+          "label": "TikTok"
+        },
+        "social_x_link": {
+          "label": "X"
+        },
+        "social_youtube_link": {
+          "label": "YouTube"
+        },
+        "social_threads_link": {
+          "label": "Threads"
+        },
+        "social_snapchat_link": {
+          "label": "Snapchat"
+        }
       }
+    }
+  },
+  "sections": {
+    "announcement_bar": {
+      "name": "Announcement bar",
+      "settings": {
+        "mode": {
+          "label": "Style",
+          "options__1": {
+            "label": "Scrolling marquee"
+          },
+          "options__2": {
+            "label": "Static"
+          }
+        },
+        "speed": {
+          "label": "Scroll duration",
+          "info": "Time for one full loop. Higher is slower."
+        }
+      },
+      "blocks": {
+        "announcement": {
+          "name": "Announcement"
+        }
+      },
+      "presets": {
+        "name": "Announcement bar"
+      }
+    },
+    "header": {
+      "name": "Header",
+      "settings": {
+        "layout": {
+          "label": "Layout",
+          "info": "Centered shows a mega menu below the logo. Left aligned keeps a few links inline and opens the full menu in a drawer.",
+          "options__1": {
+            "label": "Centered logo with mega menu"
+          },
+          "options__2": {
+            "label": "Left aligned logo with menu drawer"
+          }
+        },
+        "menu": {
+          "label": "Main menu"
+        },
+        "customer_account_menu": {
+          "label": "Customer account menu"
+        },
+        "sticky": {
+          "label": "Enable sticky header"
+        },
+        "show_search": {
+          "label": "Show search"
+        },
+        "header_localization": {
+          "content": "Country/region and language",
+          "info": "Add countries in Markets settings and languages in Languages settings."
+        },
+        "menu_color_scheme": {
+          "label": "Menu and drawer color scheme"
+        }
+      },
+      "blocks": {
+        "mega_tile": {
+          "name": "Mega menu image",
+          "settings": {
+            "paragraph": {
+              "content": "Shows an image tile inside the mega menu of a main menu item. Requires the centered layout."
+            },
+            "menu_item": {
+              "label": "Main menu item",
+              "info": "Enter the menu item name exactly as it appears, for example Women."
+            }
+          }
+        }
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "settings": {
+        "layout": {
+          "label": "Layout",
+          "options__1": {
+            "label": "Columns"
+          },
+          "options__2": {
+            "label": "Centered"
+          }
+        },
+        "show_motif_band": {
+          "label": "Show block print band"
+        },
+        "header_bottom": {
+          "content": "Bottom bar"
+        },
+        "show_payment_icons": {
+          "label": "Show payment icons"
+        },
+        "policy_links": {
+          "label": "Show policy links"
+        },
+        "show_follow_on_shop": {
+          "label": "Show Follow on Shop",
+          "info": "Customers can follow your store on the Shop app. Requires Shop Pay."
+        }
+      },
+      "blocks": {
+        "menu": {
+          "name": "Menu",
+          "settings": {
+            "menu": {
+              "label": "Footer menu"
+            }
+          }
+        },
+        "text": {
+          "name": "Text"
+        },
+        "newsletter": {
+          "name": "Email signup",
+          "settings": {
+            "paragraph": {
+              "content": "Subscribers are added to your customer list with marketing accepted."
+            }
+          }
+        },
+        "social": {
+          "name": "Social media icons",
+          "settings": {
+            "paragraph": {
+              "content": "Add social media accounts in theme settings."
+            }
+          }
+        }
+      }
+    },
+    "predictive_search": {
+      "name": "Search suggestions"
     }
   }
 }

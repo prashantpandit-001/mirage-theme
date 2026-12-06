@@ -1,0 +1,147 @@
+.footer {
+  padding-block-end: 2rem;
+  font-size: 0.925rem;
+}
+
+.footer a {
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.footer__band {
+  height: 1.5rem;
+  margin-block-end: 3.5rem;
+  background-color: var(--color-accent);
+  -webkit-mask: var(--divider-motif) center / auto 100% repeat-x;
+  mask: var(--divider-motif) center / auto 100% repeat-x;
+}
+
+.footer:not(:has(.footer__band)) {
+  padding-block-start: 4rem;
+}
+
+.footer__blocks {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  padding-block-end: 3rem;
+}
+
+.footer__block--newsletter {
+  grid-column: span 2;
+}
+
+@media (max-width: 749px) {
+  .footer__block--newsletter {
+    grid-column: auto;
+  }
+}
+
+.footer__heading {
+  margin-block-end: 1rem;
+  font-size: 1.15rem;
+}
+
+.footer__menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__menu a {
+  display: inline-block;
+  padding-block: 0.35rem;
+}
+
+.footer__text {
+  margin-block-end: 1rem;
+  color: var(--color-muted);
+}
+
+.footer__bottom {
+  display: grid;
+  gap: 1.5rem;
+  padding-block-start: 2rem;
+  border-block-start: 1px solid rgb(var(--color-foreground-rgb) / 0.15);
+}
+
+@media (min-width: 990px) {
+  .footer--columns .footer__bottom {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+}
+
+.footer__legal {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.footer__policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__policies a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+.footer__powered a {
+  color: inherit;
+}
+
+.footer__payment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__payment-icon {
+  width: 2.4rem;
+  height: auto;
+}
+
+.footer__follow:empty {
+  display: none;
+}
+
+/* Centered, minimal footer used by the Udaipur preset. */
+.footer--centered .footer__blocks {
+  justify-items: center;
+  text-align: center;
+  grid-template-columns: minmax(0, 36rem);
+  justify-content: center;
+}
+
+.footer--centered .footer__block--newsletter {
+  grid-column: auto;
+  width: 100%;
+}
+
+.footer--centered .footer__bottom,
+.footer--centered .footer__legal {
+  justify-items: center;
+  text-align: center;
+}
+
+.footer--centered .footer__policies,
+.footer--centered .footer__payment-list,
+.footer--centered .social-icons {
+  justify-content: center;
+}
+
+.footer .disclosure__panel {
+  inset-block: auto calc(100% + 0.25rem);
+}

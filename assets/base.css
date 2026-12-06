@@ -90,7 +90,7 @@ table {
 
 /* ---------- Color schemes ---------- */
 [class*='color-scheme'] {
-  background-color: var(--color-background);
+  background: var(--color-background-gradient, var(--color-background));
   color: var(--color-foreground);
 }
 
@@ -788,4 +788,45 @@ a {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- Newsletter form (footer, newsletter section) ---------- */
+.newsletter-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.newsletter-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.newsletter-form__field {
+  flex: 1 1 14rem;
+}
+
+.newsletter-form__button {
+  flex: 0 0 auto;
+}
+
+.section-footer .newsletter-form .field__label,
+.text-center .newsletter-form {
+  margin-inline: auto;
+}
+
+/* ---------- Social media icons ---------- */
+.social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 0 -0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+[dir='rtl'] .social-icons {
+  margin: 0 -0.6rem 0 0;
 }
