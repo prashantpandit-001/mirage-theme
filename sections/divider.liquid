@@ -1,0 +1,106 @@
+<div
+  class="section divider-section color-{{ section.settings.color_scheme }}"
+  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
+>
+  <div class="{% if section.settings.full_width %}divider-section--full{% else %}page-width{% endif %}">
+    {%- if section.settings.style == 'motif' -%}
+      <span class="divider divider--motif" aria-hidden="true"></span>
+    {%- else -%}
+      <hr class="divider">
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.divider.name",
+  "class": "section-divider",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:sections.divider.settings.style.label",
+      "options": [
+        {
+          "value": "line",
+          "label": "t:sections.divider.settings.style.options__1.label"
+        },
+        {
+          "value": "motif",
+          "label": "t:sections.divider.settings.style.options__2.label"
+        }
+      ],
+      "default": "motif"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sections.divider.settings.full_width.label",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "0.5"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "0.5"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.divider.presets.name"
+    }
+  ]
+}
+{% endschema %}
