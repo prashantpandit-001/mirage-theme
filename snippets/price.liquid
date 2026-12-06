@@ -1,0 +1,75 @@
+{%- doc -%}
+  Renders a price with sale, range and unit price support.
+
+  @param {product} product - The product
+  @param {variant} [variant] - Variant to price (product page). Omit for product-level pricing (cards).
+  @param {boolean} [compact] - Smaller output without unit price
+  @param {string} [id] - Optional id for live updates
+{%- enddoc -%}
+{%- liquid
+  if variant
+    assign target = variant
+    assign price = variant.price
+    assign compare_at = variant.compare_at_price
+    assign varies = false
+  else
+    assign target = product.selected_or_first_available_variant
+    assign price = product.price_min
+    assign compare_at = product.compare_at_price_min
+    assign varies = product.price_varies
+    if product.compare_at_price_max > product.price_min
+      assign compare_at = product.compare_at_price_max
+    endif
+  endif
+
+  assign on_sale = false
+  if compare_at > price
+    assign on_sale = true
+  endif
+
+  if settings.currency_code_enabled
+    assign price_formatted = price | money_with_currency
+    assign compare_formatted = compare_at | money_with_currency
+  else
+    assign price_formatted = price | money
+    assign compare_formatted = compare_at | money
+  endif
+-%}
+<div class="price{% if on_sale %} price--on-sale{% endif %}{% if compact %} price--compact{% endif %}" {% if id %}id="{{ id }}"{% endif %}>
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.price.sale_price' | t }}</span>
+  {%- else -%}
+    <span class="visually-hidden">{{ 'products.price.regular_price' | t }}</span>
+  {%- endif -%}
+  <span class="price__current">
+    {%- if varies -%}
+      {{- 'products.price.from_price_html' | t: price: price_formatted -}}
+    {%- else -%}
+      {{- price_formatted -}}
+    {%- endif -%}
+  </span>
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.price.regular_price' | t }}</span>
+    <s class="price__compare">{{ compare_formatted }}</s>
+  {%- endif -%}
+  {%- if target.unit_price_measurement and compact != true -%}
+    <span class="price__unit">
+      <span class="visually-hidden">{{ 'products.price.unit_price' | t }}</span>
+      {{- target.unit_price | money -}}
+      <span aria-hidden="true">/</span>
+      <span class="visually-hidden">&nbsp;{{ 'accessibility.unit_price_separator' | t }}&nbsp;</span>
+      {%- if target.unit_price_measurement.reference_value != 1 -%}
+        {{- target.unit_price_measurement.reference_value -}}
+      {%- endif -%}
+      {{- target.unit_price_measurement.reference_unit -}}
+    </span>
+  {%- elsif target.unit_price_measurement and compact -%}
+    <span class="price__unit">
+      {{- target.unit_price | money }}/
+      {%- if target.unit_price_measurement.reference_value != 1 -%}
+        {{- target.unit_price_measurement.reference_value -}}
+      {%- endif -%}
+      {{- target.unit_price_measurement.reference_unit -}}
+    </span>
+  {%- endif -%}
+</div>
