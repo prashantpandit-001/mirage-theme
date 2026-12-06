@@ -1,5 +1,4 @@
-# OS generated files #
-######################
+# OS files
 .DS_Store
 .DS_Store?
 ._*
@@ -7,11 +6,34 @@
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Dependencies
 node_modules/
 
-# Shopify CLI files
-.shopify/
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
 
-## Release files
-release
+# Shopify CLI
+.shopify/
+shopify.theme.toml
+
+# Logs and reports
+*.log
+npm-debug.log*
+lighthouse-reports/
+.lighthouseci/
+
+# Build and release output
+dist/
+build/
+release/
 *.zip
+*.map

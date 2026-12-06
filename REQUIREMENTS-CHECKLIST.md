@@ -1,0 +1,206 @@
+# Theme Store requirements checklist — Rajputana
+
+Source: https://shopify.dev/docs/storefronts/themes/store/requirements and linked pages
+(review process, listings, accessibility and performance best practices), read 2026-12-07.
+An item is ticked only after it has been verified in code. Items marked **(manual)** cannot be
+completed in the codebase and are the merchant/partner's responsibility.
+
+## 1. Exclusivity
+- [ ] 1.1 No designer credits, developer links or affiliate links in theme files
+- [ ] 1.2 Theme distributed only via the Theme Store **(manual)**
+
+## 2. Uniqueness
+- [ ] 2.1 Built only on Skeleton Theme; no code from Dawn, Horizon or other themes
+- [ ] 2.2 Distinct art direction that cannot be reproduced through settings in another theme
+- [ ] 2.3 Presets differ in structure (header, card, product page, collection, home order)
+
+## 3. Design and UX
+- [ ] 3.1 Distinct art direction for a specific merchant type (fashion/clothing)
+- [ ] 3.2 Logical grid, consistent spacing, clear hierarchy
+- [ ] 3.3 Layout stays balanced with varying content lengths and image counts
+- [ ] 3.4 Limited, complementary font pairing used consistently
+- [ ] 3.5 Buttons, links and forms styled consistently
+- [ ] 3.6 Settings are clear, grouped and have opinionated defaults
+- [ ] 3.7 Smooth path: home → discovery → product → cart → checkout
+- [ ] 3.8 Demo stores use real copy, no placeholder text **(manual)**
+
+## 4. Features
+- [ ] 4.1 Sections everywhere (JSON templates)
+- [ ] 4.2 Item- and order-level discounts shown in cart (page and drawer)
+- [ ] 4.3 Accelerated checkout buttons on product and cart, enabled by default, unmodified colors
+- [ ] 4.4 Faceted filtering on collection and search (availability, price, type, vendor, variant options)
+- [ ] 4.5 Gift card template (gift_card.liquid)
+- [ ] 4.6 Image focal points supported (`image.presentation.focal_point` / image_tag)
+- [ ] 4.7 Social sharing image uses `page_image`
+- [ ] 4.8 Country/region (currency) selector following country-language UX guidelines
+- [ ] 4.9 Language selector following the same guidelines
+- [ ] 4.10 Multi-level (nested) menus
+- [ ] 4.11 Newsletter signup form
+- [ ] 4.12 Pickup availability on the product page
+- [ ] 4.13 Related product recommendations section
+- [ ] 4.14 Complementary product recommendations
+- [ ] 4.15 Rich media (3D models, video, YouTube/Vimeo) in product template, featured product and quick view
+- [ ] 4.16 Search template plus predictive search
+- [ ] 4.17 Selling plans on product form and shown in cart
+- [ ] 4.18 Shop Pay Installments banner (`payment_terms`) on product page
+- [ ] 4.19 Unit pricing on collection, product and cart
+- [ ] 4.20 Variant images shown when a variant is selected
+- [ ] 4.21 Follow on Shop button (`login_button`), unmodified colors
+- [ ] 4.22 `<shopify-account>` component in desktop and mobile header
+
+## 5. Templates, sections and blocks
+- [ ] 5.1 Required templates: 404, article, blog, cart, collection, index, list-collections, page, page.contact, password, product, search (JSON) + gift_card.liquid + customers/*
+- [ ] 5.2 Custom Liquid section (liquid setting) available on all templates
+- [ ] 5.3 Header and footer rendered in section groups
+- [ ] 5.4 Main product elements are individual blocks
+- [ ] 5.5 App blocks (`@app`) in main product and featured product sections
+- [ ] 5.6 Custom Liquid blocks wherever an app block makes sense
+- [ ] 5.7 No config/markets.json
+- [ ] 5.8 Every section has presets and sensible defaults; no broken empty state
+
+## 6. Lighthouse
+- [ ] 6.1 Average performance ≥ 60 (home, product, collection; mobile and desktop) — target 90+ mobile
+- [ ] 6.2 Average accessibility ≥ 90 (home, product, collection; mobile and desktop)
+
+## 7. Pages
+Layout
+- [ ] 7.1 Payment icons use `shop.enabled_payment_types` + `payment_type_svg_tag`, full color
+- [ ] 7.2 `<html lang>` set from `request.locale.iso_code`
+- [ ] 7.3 Home links use `routes.root_url`, never `href="/"`
+- [ ] 7.4 `content_for_header` not modified or parsed
+
+Product page
+- [ ] 7.5 Title (not truncated), price, unit price, compare-at price, description, option names/values
+- [ ] 7.6 All product media shown; mixed aspect ratios do not break layout
+- [ ] 7.7 Variant image shown on variant selection
+- [ ] 7.8 `cart.taxes_included` tax notice
+- [ ] 7.9 Separate option selectors, quantity selector, ATC disabled when sold out, price/compare/sold-out update on change, first available variant by default
+- [ ] 7.10 Gift card recipient form (`form.email`, `form.name`, `form.message`, `send_on`)
+- [ ] 7.11 Swatches using `swatch.color` / `swatch.image`
+
+Collection page
+- [ ] 7.12 Title, description, image
+- [ ] 7.13 Grid: title (linked, not truncated), price, image, unit price; mixed ratios OK
+- [ ] 7.14 Sale badge / compare-at; `price_varies` range
+- [ ] 7.15 Sorting
+- [ ] 7.16 Empty collection message
+- [ ] 7.17 Pagination
+
+Collection list page
+- [ ] 7.18 Title, featured image with fallback to first product image, pagination
+
+Cart page
+- [ ] 7.19 Line item title, unit price, image, final price, quantity, options
+- [ ] 7.20 Total price and `cart.taxes_included`
+- [ ] 7.21 Checkout button submits the cart form
+- [ ] 7.22 Quantity change refreshes all line items and totals
+- [ ] 7.23 Empty cart message
+- [ ] 7.24 Cart notes, selling plans, automatic discounts, accelerated checkout
+
+Page, blog, article, search, 404, gift card, password
+- [ ] 7.25 Page shows title and content; contact template (page.contact)
+- [ ] 7.26 Blog: title, article title (linked), image, `excerpt_or_content`, pagination
+- [ ] 7.27 Article: title, comments, `published_at`, paginated comments, all success/error messages
+- [ ] 7.28 Search: no-results message, multiple object types, `object_type`, pagination
+- [ ] 7.29 404: message plus search or home link
+- [ ] 7.30 Gift card: Apple Wallet, code, QR code ≥ 120px, logo or shop name
+- [ ] 7.31 Password: logo or shop name, `shop.password_message`, password form
+
+## 8. Consistency and functionality
+- [ ] 8.1 Rich text (h1–h6, blockquote, ul, ol) styled consistently everywhere (`.rte`)
+- [ ] 8.2 Scripts hosted on Shopify
+- [ ] 8.3 No JS interfering with the theme editor/admin
+- [ ] 8.4 Links to Shopify domains include `rel="nofollow"`
+- [ ] 8.5 No hard-coded http/https asset URLs
+- [ ] 8.6 No app-dependent or app-like features (no wishlist, no Instagram feed)
+- [ ] 8.7 No fake urgency (countdowns, stock, viewer counts)
+
+## 9. Browser compatibility
+- [ ] 9.1 Modern evergreen browsers, mobile Safari/Chrome/Samsung, in-app webviews (manual test) **(manual)**
+- [ ] 9.2 Mobile responsive
+
+## 10. Assets
+- [ ] 10.1 No Sass
+- [ ] 10.2 No minified CSS/JS files
+
+## 11. SEO
+- [ ] 11.1 Title, meta description, canonical
+- [ ] 11.2 Product rich snippets (structured data)
+- [ ] 11.3 No robots.txt.liquid
+
+## 12. Accessibility
+- [ ] 12.1 Fully keyboard accessible, including dropdown navigation
+- [ ] 12.2 Visible focus state
+- [ ] 12.3 Alt attributes on all images
+- [ ] 12.4 Unique input IDs and matching labels
+- [ ] 12.5 Valid HTML
+- [ ] 12.6 Contrast 4.5:1 text, 3:1 large text and UI (both presets)
+- [ ] 12.7 Focus order follows DOM
+- [ ] 12.8 Touch targets ≥ 24px (44px for primary controls)
+- [ ] 12.9 Headings visually distinct
+- [ ] 12.10 Skip link; main has `tabindex="-1"`; no positive tabindex; no autofocus
+- [ ] 12.11 Dialogs: focus moved in, trapped, Esc closes, focus restored
+- [ ] 12.12 `aria-live` for cart and variant changes
+- [ ] 12.13 No autoplay with sound; moving content can be paused; reduced motion honored
+- [ ] 12.14 Pinch zoom not disabled
+
+## 13. Social media
+- [ ] 13.1 Social media icon set
+- [ ] 13.2 Open Graph and Twitter card tags
+- [ ] 13.3 Social URL setting placeholders left empty
+
+## 14. Settings
+- [ ] 14.1 Clearly named, not deeply nested
+- [ ] 14.2 Sentence case, American English, no ampersands, Theme Store terminology
+- [ ] 14.3 Defaults demonstrate usage; no Lorem Ipsum
+- [ ] 14.4 Favicon setting
+- [ ] 14.5 Logo works with landscape and portrait ratios
+- [ ] 14.6 Every setting has a label
+- [ ] 14.7 Header menu default `main-menu`; footer menu default `footer`
+- [ ] 14.8 Resource defaults reference resources that always exist
+- [ ] 14.9 Only standard metaobject definitions
+- [ ] 14.10 `theme_info` present
+- [ ] 14.11 Editor changes visible in preview (`shopify:section:load` handling)
+
+## 15. Font picker
+- [ ] 15.1 All fonts via `font_picker`
+- [ ] 15.2 Default fonts available in the library
+- [ ] 15.3 Bold, italic and bold-italic loaded with `font_modify`
+
+## 16. Color system
+- [ ] 16.1 At least 4 color settings
+- [ ] 16.2 Every background has a matching foreground
+
+## 17. Responsive images
+- [ ] 17.1 Responsive `srcset`/`sizes` everywhere
+- [ ] 17.2 Lazy loading below the fold; LCP eager
+
+## 18. Naming
+- [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Rajputana")
+- [ ] 18.2 One preset named after the theme ("Rajputana"); second preset "Udaipur"
+- [ ] 18.3 `/listings/<preset>/templates` for each preset
+- [ ] 18.4 Preset install state matches demo store **(manual)**
+- [ ] 18.5 Name not already on the Theme Store (search found no match; confirm in Partner Dashboard) **(manual)**
+
+## 19–22. Submission, demo stores, documentation, support
+- [ ] 19.1 Version number and release notes (CHANGELOG.md)
+- [ ] 20.1 One demo store per preset, client transfer stores, test payments **(manual)**
+- [ ] 20.2 Licensed, original demo photos; no text baked into images **(manual)**
+- [ ] 21.1 Documentation with FAQ (README.md seeds it; publish publicly) **(manual hosting)**
+- [ ] 21.2 Public support contact form with required fields **(manual)**
+- [ ] 22.1 Support within 2 business days **(manual)**
+- [ ] L.1 Screenshots per preset: desktop 2000×2496 (or 1000×1248), mobile 750×1334 **(manual)**
+- [ ] L.2 Three key highlights per preset (1600×1200 images) **(manual)**
+- [ ] L.3 Tagline ≤ 70 chars, industry, catalog size, feature tags **(manual)**
+
+## Project-specific (brief)
+- [ ] P.1 `shopify theme check`: 0 errors, 0 warnings
+- [ ] P.2 All storefront text in locales; all editor text via `t:` keys
+- [ ] P.3 < 50 KB JS on first load
+- [ ] P.4 Section CSS loaded only when the section renders
+- [ ] P.5 Only LCP image eager + `fetchpriority="high"`
+- [ ] P.6 Only primary font preloaded; `font_display: swap`
+- [ ] P.7 CSS-only animations (transform/opacity) and reduced-motion support
+- [ ] P.8 Fashion features: swatches, size buttons with sold-out state, size guide modal, sticky mobile ATC, quick add, quick view, lookbook hotspots, recently viewed, free-shipping bar, pre-order message, badges (sale/new/low stock), size-and-fit and care accordions
+- [ ] P.9 Structured data: Product, BreadcrumbList, Organization, WebSite
+- [ ] P.10 RTL support
