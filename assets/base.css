@@ -1065,3 +1065,14 @@ a:focus-visible > .media--zoom img {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Slider controls ---------- */
+.slider-controls {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.slider-controls__button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

@@ -1,0 +1,57 @@
+{%- doc -%}
+  Button theme block. Renders nothing until a label is set.
+{%- enddoc -%}
+{%- if block.settings.label != blank -%}
+  {%- liquid
+    case block.settings.style
+      when 'secondary'
+        assign button_class = 'button button--secondary'
+      when 'link'
+        assign button_class = 'button-link'
+      else
+        assign button_class = 'button'
+    endcase
+  -%}
+  {%- if block.settings.link != blank -%}
+    <a href="{{ block.settings.link }}" class="{{ button_class }}" {{ block.shopify_attributes }}>
+      {{- block.settings.label | escape -}}
+    </a>
+  {%- else -%}
+    <a role="link" aria-disabled="true" class="{{ button_class }}" {{ block.shopify_attributes }}>
+      {{- block.settings.label | escape -}}
+    </a>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.button.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:blocks.button.settings.label.label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:labels.link"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:blocks.button.settings.style.label",
+      "options": [
+        { "value": "primary", "label": "t:blocks.button.settings.style.options__1.label" },
+        { "value": "secondary", "label": "t:blocks.button.settings.style.options__2.label" },
+        { "value": "link", "label": "t:blocks.button.settings.style.options__3.label" }
+      ],
+      "default": "primary"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.button.name" }
+  ]
+}
+{% endschema %}

@@ -64,7 +64,15 @@
     "description": "Description",
     "button_label": "Button label",
     "spacing_top": "Top spacing",
-    "spacing_bottom": "Bottom spacing"
+    "spacing_bottom": "Bottom spacing",
+    "columns_desktop": "Columns on desktop",
+    "columns_mobile": "Columns on mobile",
+    "eyebrow": "Eyebrow",
+    "header_intro": "Introduction",
+    "header_style": "Style",
+    "image_ratio": "Image ratio",
+    "layout": "Layout",
+    "link_label": "Link label"
   },
   "options": {
     "alignment": {
@@ -106,6 +114,27 @@
       "large": "Large",
       "full": "Full screen",
       "adapt": "Adapt to image"
+    },
+    "columns": {
+      "one": "One",
+      "two": "Two"
+    },
+    "layout": {
+      "grid": "Grid",
+      "carousel": "Carousel"
+    },
+    "media_position": {
+      "start": "Image first",
+      "end": "Image last"
+    },
+    "ratio": {
+      "portrait": "Portrait",
+      "square": "Square",
+      "landscape": "Landscape",
+      "wide": "Wide"
+    },
+    "spacing": {
+      "none": "None"
     }
   },
   "settings_schema": {
@@ -701,6 +730,288 @@
       },
       "presets": {
         "name": "Hero"
+      }
+    },
+    "collection_list": {
+      "name": "Collection list",
+      "settings": {
+        "layout": {
+          "options__1": {
+            "label": "Arches"
+          },
+          "options__2": {
+            "label": "Mosaic"
+          }
+        },
+        "show_count": {
+          "label": "Show product count"
+        }
+      },
+      "blocks": {
+        "collection": {
+          "name": "Collection",
+          "settings": {
+            "collection": {
+              "label": "Collection"
+            },
+            "image": {
+              "label": "Image",
+              "info": "Defaults to the collection image"
+            },
+            "title": {
+              "label": "Title"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Collection list"
+      }
+    },
+    "featured_collection": {
+      "name": "Featured collection",
+      "settings": {
+        "collection": {
+          "label": "Collection"
+        },
+        "products_to_show": {
+          "label": "Products to show"
+        },
+        "show_view_all": {
+          "label": "Show view all button"
+        }
+      },
+      "presets": {
+        "name": "Featured collection"
+      }
+    },
+    "lookbook": {
+      "name": "Lookbook",
+      "settings": {
+        "image": {
+          "info": "Place a hotspot on each product in the photo"
+        }
+      },
+      "blocks": {
+        "hotspot": {
+          "name": "Hotspot",
+          "settings": {
+            "product": {
+              "label": "Product"
+            },
+            "position_x": {
+              "label": "Horizontal position"
+            },
+            "position_y": {
+              "label": "Vertical position"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Lookbook"
+      }
+    },
+    "marquee": {
+      "name": "Scrolling text",
+      "settings": {
+        "speed": {
+          "label": "Scroll duration"
+        }
+      },
+      "blocks": {
+        "item": {
+          "name": "Text"
+        }
+      },
+      "presets": {
+        "name": "Scrolling text"
+      }
+    },
+    "testimonials": {
+      "name": "Testimonials",
+      "settings": {
+        "paragraph": {
+          "content": "Only share real quotes from customers who gave permission."
+        },
+        "layout": {
+          "options__1": {
+            "label": "One at a time"
+          },
+          "options__2": {
+            "label": "Columns"
+          }
+        },
+        "quote_size": {
+          "label": "Quote size"
+        }
+      },
+      "blocks": {
+        "testimonial": {
+          "name": "Testimonial",
+          "settings": {
+            "quote": {
+              "label": "Quote"
+            },
+            "author": {
+              "label": "Author"
+            },
+            "detail": {
+              "label": "Detail",
+              "info": "For example, a city or the product purchased"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Testimonials"
+      }
+    },
+    "image_with_text": {
+      "name": "Image with text",
+      "settings": {
+        "composition": {
+          "label": "Composition",
+          "options__1": {
+            "label": "Balanced"
+          },
+          "options__2": {
+            "label": "Offset"
+          },
+          "options__3": {
+            "label": "Layered"
+          }
+        },
+        "image_2": {
+          "label": "Second image"
+        }
+      },
+      "presets": {
+        "name": "Image with text"
+      }
+    },
+    "rich_text": {
+      "name": "Rich text",
+      "settings": {
+        "width": {
+          "label": "Content width"
+        }
+      },
+      "presets": {
+        "name": "Rich text"
+      }
+    },
+    "video": {
+      "name": "Video",
+      "settings": {
+        "video": {
+          "label": "Video"
+        },
+        "video_url": {
+          "label": "Video URL",
+          "info": "Used when no video is uploaded. Accepts YouTube or Vimeo links."
+        },
+        "cover_image": {
+          "label": "Cover image"
+        },
+        "description": {
+          "label": "Video description",
+          "info": "Describes the video for screen readers"
+        },
+        "full_width": {
+          "label": "Full width"
+        }
+      },
+      "presets": {
+        "name": "Video"
+      }
+    },
+    "multicolumn": {
+      "name": "Multicolumn",
+      "settings": {
+        "style": {
+          "label": "Column style",
+          "options__1": {
+            "label": "Plain"
+          },
+          "options__2": {
+            "label": "Numbered"
+          },
+          "options__3": {
+            "label": "Divided"
+          }
+        },
+        "title_size": {
+          "label": "Column heading size"
+        },
+        "column_alignment": {
+          "label": "Column alignment"
+        }
+      },
+      "blocks": {
+        "column": {
+          "name": "Column"
+        }
+      },
+      "presets": {
+        "name": "Multicolumn"
+      }
+    },
+    "newsletter": {
+      "name": "Email signup",
+      "settings": {
+        "paragraph": {
+          "content": "Subscribers are added to your customer list with accepted marketing."
+        },
+        "layout": {
+          "options__1": {
+            "label": "Stacked"
+          },
+          "options__2": {
+            "label": "Split"
+          }
+        },
+        "show_motif": {
+          "label": "Show decorative divider"
+        }
+      },
+      "presets": {
+        "name": "Email signup"
+      }
+    },
+    "custom_liquid": {
+      "name": "Custom Liquid",
+      "settings": {
+        "custom_liquid": {
+          "label": "Custom Liquid",
+          "info": "Add app snippets or other code to create advanced customizations."
+        },
+        "full_width": {
+          "label": "Full width"
+        }
+      },
+      "presets": {
+        "name": "Custom Liquid"
+      }
+    },
+    "divider": {
+      "name": "Divider",
+      "settings": {
+        "style": {
+          "label": "Style",
+          "options__1": {
+            "label": "Line"
+          },
+          "options__2": {
+            "label": "Motif"
+          }
+        },
+        "full_width": {
+          "label": "Full width"
+        }
+      },
+      "presets": {
+        "name": "Divider"
       }
     }
   },

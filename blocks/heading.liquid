@@ -1,0 +1,51 @@
+{%- doc -%}
+  Heading theme block with selectable size and semantic level.
+{%- enddoc -%}
+{%- liquid
+  assign tag = block.settings.tag
+-%}
+<{{ tag }} class="block-heading {{ block.settings.size }}" {{ block.shopify_attributes }}>
+  {{- block.settings.heading -}}
+</{{ tag }}>
+
+{% schema %}
+{
+  "name": "t:blocks.heading.name",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Tell your story"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:labels.heading_size",
+      "options": [
+        { "value": "heading-s", "label": "t:options.size.s" },
+        { "value": "heading-m", "label": "t:options.size.m" },
+        { "value": "heading-l", "label": "t:options.size.l" },
+        { "value": "heading-2xl", "label": "t:options.size.xl" }
+      ],
+      "default": "heading-l"
+    },
+    {
+      "type": "select",
+      "id": "tag",
+      "label": "t:labels.heading_tag",
+      "info": "t:labels.heading_tag_info",
+      "options": [
+        { "value": "h1", "label": "t:options.heading_tag.h1" },
+        { "value": "h2", "label": "t:options.heading_tag.h2" },
+        { "value": "h3", "label": "t:options.heading_tag.h3" },
+        { "value": "p", "label": "t:options.heading_tag.p" }
+      ],
+      "default": "h2"
+    }
+  ],
+  "presets": [
+    { "name": "t:blocks.heading.name" }
+  ]
+}
+{% endschema %}

@@ -72,7 +72,10 @@
     "pause_announcements": "Pause announcements",
     "new_window": "(opens in a new window)",
     "unit_price_separator": "per",
-    "quick_view": "Quick view"
+    "quick_view": "Quick view",
+    "next_slide": "Next slide",
+    "previous_slide": "Previous slide",
+    "pause_marquee": "Pause scrolling text"
   },
   "sections": {
     "announcement": {
@@ -88,6 +91,29 @@
     },
     "footer": {
       "payment_methods": "Payment methods"
+    },
+    "collection_list": {
+      "placeholder_title": "Collection title",
+      "products_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      }
+    },
+    "featured_collection": {
+      "placeholder_title": "Product title",
+      "view_all": "View all"
+    },
+    "lookbook": {
+      "empty_hotspot": "Choose a product for this hotspot.",
+      "placeholder_product": "Product title",
+      "view_item": "View item {{ number }}",
+      "view_product": "View {{ title }}"
+    },
+    "testimonials": {
+      "label": "Testimonials"
+    },
+    "video": {
+      "play": "Play video: {{ title }}"
     }
   },
   "localization": {
