@@ -1,76 +1,190 @@
 {
-  "general": {
-    "404": "Not found",
-    "article": "Article",
-    "block": "Block",
-    "blog": "Blog",
-    "cart": "Cart",
-    "collection": "Collection",
-    "collections": "Collections",
-    "collection_card": "Collection card",
-    "collections_grid": "Collections grid",
-    "colors": "Colors",
-    "column": "Column",
-    "content": "Content",
-    "custom_section": "Custom section",
-    "fonts": "Fonts",
-    "footer": "Footer",
-    "group": "Group",
-    "header": "Header",
-    "layout": "Layout",
-    "main": "Main",
-    "page": "Page",
-    "password": "Password",
-    "primary": "Primary",
-    "product": "Product",
-    "row": "Row",
-    "search": "Search",
-    "secondary": "Secondary",
-    "section": "Section",
-    "settings": "Settings",
-    "sidebar": "Sidebar",
-    "text": "Text",
-    "theme": "Theme",
-    "typography": "Typography"
-  },
-  "labels": {
-    "alignment": "Alignment",
-    "background": "Background",
-    "foreground": "Foreground",
-    "grid_gap": "Grid spacing",
-    "grid_item_width": "Grid item width",
-    "input_corner_radius": "Input corner radius",
-    "layout_direction": "Layout direction",
-    "menu": "Menu",
-    "padding": "Padding",
-    "page_margin": "Page margin",
-    "page_width": "Page width",
-    "show_payment_icons": "Show payment icons",
-    "text_style": "Text style",
-    "text": "Text"
-  },
-  "options": {
-    "alignment": {
-      "left": "Left",
-      "center": "Center",
-      "right": "Right"
+  "settings_schema": {
+    "logo": {
+      "name": "Logo and favicon",
+      "settings": {
+        "logo": {
+          "label": "Logo",
+          "info": "Works with landscape and portrait logos. .png or .svg recommended."
+        },
+        "logo_width": { "label": "Logo width on desktop" },
+        "logo_width_mobile": { "label": "Logo width on mobile" },
+        "favicon": {
+          "label": "Favicon",
+          "info": "32 x 32px .png recommended"
+        }
+      }
     },
-    "direction": {
-      "horizontal": "Horizontal",
-      "vertical": "Vertical"
+    "colors": {
+      "name": "Colors",
+      "settings": {
+        "background": { "label": "Background" },
+        "foreground": { "label": "Text" },
+        "muted": { "label": "Secondary text" },
+        "accent": { "label": "Accent", "info": "Used for links and highlights." },
+        "button": { "label": "Primary button" },
+        "button_label": { "label": "Primary button label" },
+        "secondary_button_label": { "label": "Secondary button label" },
+        "border": { "label": "Borders", "info": "Used for input borders and dividers." },
+        "badge": { "label": "Badge background" },
+        "badge_label": { "label": "Badge text" }
+      }
     },
-    "page_width": {
-      "narrow": "Narrow",
-      "wide": "Wide"
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "header_headings": { "content": "Headings" },
+        "header_body": { "content": "Body text" },
+        "type_heading_font": { "label": "Heading font" },
+        "type_body_font": { "label": "Body font" },
+        "heading_scale": { "label": "Heading size" },
+        "body_scale": { "label": "Body text size" },
+        "heading_case": {
+          "label": "Heading capitalization",
+          "options__1": { "label": "As written" },
+          "options__2": { "label": "Uppercase" }
+        },
+        "heading_spacing": {
+          "label": "Heading letter spacing",
+          "options__1": { "label": "Tight" },
+          "options__2": { "label": "Normal" },
+          "options__3": { "label": "Wide" }
+        }
+      }
     },
-    "size": {
-      "large": "Large",
-      "small": "Small"
+    "layout": {
+      "name": "Layout",
+      "settings": {
+        "page_width": {
+          "label": "Page width",
+          "options__1": { "label": "Narrow" },
+          "options__2": { "label": "Normal" },
+          "options__3": { "label": "Wide" }
+        },
+        "page_margin": { "label": "Page margin" },
+        "section_spacing": { "label": "Space between sections" },
+        "grid_gap": { "label": "Grid spacing" }
+      }
     },
-    "text_style": {
-      "title": "Title",
-      "subtitle": "Subtitle",
-      "normal": "Normal text"
+    "art_direction": {
+      "name": "Art direction",
+      "settings": {
+        "paragraph": { "content": "These settings shape the look of media, dividers and motion across the store." },
+        "media_shape": {
+          "label": "Media shape",
+          "info": "Arch frames images like a palace window.",
+          "options__1": { "label": "Arch" },
+          "options__2": { "label": "Rounded" },
+          "options__3": { "label": "Square" }
+        },
+        "divider_style": {
+          "label": "Divider style",
+          "options__1": { "label": "Block print pattern" },
+          "options__2": { "label": "Hairline" }
+        },
+        "motion_style": {
+          "label": "Motion",
+          "info": "Motion is turned off for visitors who prefer reduced motion.",
+          "options__1": { "label": "Lively" },
+          "options__2": { "label": "Slow fade" },
+          "options__3": { "label": "None" }
+        },
+        "button_radius": { "label": "Button corner radius" },
+        "input_radius": { "label": "Input corner radius" }
+      }
     },
+    "product_cards": {
+      "name": "Product cards",
+      "settings": {
+        "card_style": {
+          "label": "Card style",
+          "info": "Editorial overlays badges and quick add on the image. Minimal places details below the image.",
+          "options__1": { "label": "Editorial" },
+          "options__2": { "label": "Minimal" }
+        },
+        "card_image_ratio": {
+          "label": "Image ratio",
+          "options__1": { "label": "Portrait" },
+          "options__2": { "label": "Tall" },
+          "options__3": { "label": "Square" }
+        },
+        "card_show_secondary_image": { "label": "Show second image on hover" },
+        "card_show_quick_add": { "label": "Show quick add" },
+        "card_show_vendor": { "label": "Show vendor" },
+        "card_show_swatches": { "label": "Show color swatches" },
+        "card_show_sizes": {
+          "label": "Show available sizes on hover",
+          "info": "Lists in-stock sizes when the card is hovered or focused."
+        },
+        "size_option_name": {
+          "label": "Size option name",
+          "info": "Matches the product option used for sizes, size guides and size buttons."
+        },
+        "color_option_name": { "label": "Color option name" }
+      }
+    },
+    "badges": {
+      "name": "Badges",
+      "settings": {
+        "badge_show_sale": { "label": "Show sale badge" },
+        "badge_sale_style": {
+          "label": "Sale badge text",
+          "options__1": { "label": "Sale" },
+          "options__2": { "label": "Percentage off" }
+        },
+        "badge_show_new": { "label": "Show new badge" },
+        "badge_new_days": { "label": "Products count as new for" },
+        "badge_show_low_stock": {
+          "label": "Show low stock badge",
+          "info": "Uses real inventory. Requires inventory tracking."
+        },
+        "badge_low_stock_threshold": { "label": "Low stock threshold" }
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "settings": {
+        "cart_type": {
+          "label": "Cart type",
+          "options__1": { "label": "Drawer" },
+          "options__2": { "label": "Page" }
+        },
+        "cart_show_notes": { "label": "Show cart notes" },
+        "free_shipping_threshold": {
+          "label": "Free shipping threshold",
+          "info": "In your store currency. Set to 0 to hide the progress bar."
+        }
+      }
+    },
+    "search": {
+      "name": "Search behavior",
+      "settings": {
+        "predictive_search_enabled": { "label": "Enable search suggestions" },
+        "predictive_search_show_price": { "label": "Show product prices in suggestions" }
+      }
+    },
+    "currency": {
+      "name": "Currency format",
+      "settings": {
+        "currency_code_enabled": {
+          "label": "Show currency codes",
+          "info": "Cart and checkout prices always show currency codes."
+        }
+      }
+    },
+    "social_media": {
+      "name": "Social media",
+      "settings": {
+        "header": { "content": "Social media accounts" },
+        "social_instagram_link": { "label": "Instagram" },
+        "social_facebook_link": { "label": "Facebook" },
+        "social_pinterest_link": { "label": "Pinterest" },
+        "social_tiktok_link": { "label": "TikTok" },
+        "social_x_link": { "label": "X" },
+        "social_youtube_link": { "label": "YouTube" },
+        "social_threads_link": { "label": "Threads" },
+        "social_snapchat_link": { "label": "Snapchat" }
+      }
+    }
   }
 }

@@ -1,0 +1,85 @@
+{%- doc -%}
+  Renders an inline, decorative SVG icon. Icons inherit `currentColor`.
+
+  @param {string} icon - Icon name
+  @param {string} [class] - Extra class names
+
+  @example
+  {% render 'icon', icon: 'search' %}
+{%- enddoc -%}
+<svg
+  class="icon icon--{{ icon }} {{ class }}"
+  aria-hidden="true"
+  focusable="false"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {%- case icon -%}
+    {%- when 'search' -%}
+      <circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>
+    {%- when 'cart' -%}
+      <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>
+    {%- when 'account' -%}
+      <circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.4-5 8-5s6.5 1.5 8 5"/>
+    {%- when 'menu' -%}
+      <path d="M3 7h18M3 12h18M3 17h12"/>
+    {%- when 'close' -%}
+      <path d="m6 6 12 12M18 6 6 18"/>
+    {%- when 'chevron-down' -%}
+      <path d="m6 9 6 6 6-6"/>
+    {%- when 'chevron-right' -%}
+      <path d="m9 6 6 6-6 6"/>
+    {%- when 'chevron-left' -%}
+      <path d="m15 6-6 6 6 6"/>
+    {%- when 'arrow-right' -%}
+      <path d="M4 12h16m-6-6 6 6-6 6"/>
+    {%- when 'plus' -%}
+      <path d="M12 5v14M5 12h14"/>
+    {%- when 'minus' -%}
+      <path d="M5 12h14"/>
+    {%- when 'play' -%}
+      <path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>
+    {%- when 'pause' -%}
+      <path d="M8 5v14M16 5v14" stroke-width="2.5"/>
+    {%- when 'check' -%}
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    {%- when 'ruler' -%}
+      <path d="M3 15 15 3l6 6L9 21z"/><path d="m7 11 2 2m1-5 2 2m1-5 2 2"/>
+    {%- when 'truck' -%}
+      <path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>
+    {%- when 'store' -%}
+      <path d="M4 9h16l-1-4H5zM5 9v11h14V9M10 20v-5h4v5"/>
+    {%- when 'globe' -%}
+      <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3z"/>
+    {%- when 'share' -%}
+      <circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4m-7.6 6.8 7.6 4.4"/>
+    {%- when 'filter' -%}
+      <path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>
+    {%- when 'grid' -%}
+      <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>
+    {%- when 'error' -%}
+      <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.2v.3"/>
+    {%- when 'instagram' -%}
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/>
+    {%- when 'facebook' -%}
+      <path d="M14 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5H17V4.4a21 21 0 0 0-2.4-.1c-2.4 0-4 1.4-4 4.1v2.1H8v3h2.6V21"/>
+    {%- when 'pinterest' -%}
+      <circle cx="12" cy="12" r="9"/><path d="M10.2 20.6 12 13m-.6 2.6c.6.7 1.5 1 2.4 1 2.6 0 4.2-2.3 4.2-5.1 0-2.9-2.4-4.9-5.4-4.9-3.3 0-5.2 2.3-5.2 4.7 0 1.2.5 2.4 1.4 2.8"/>
+    {%- when 'tiktok' -%}
+      <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2.2 4.3 5 4.5"/>
+    {%- when 'x' -%}
+      <path d="m4 4 16 16M20 4l-6.7 6.7M10.7 13.3 4 20"/>
+    {%- when 'youtube' -%}
+      <rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.2 5 2.8-5 2.8z" fill="currentColor"/>
+    {%- when 'threads' -%}
+      <path d="M16.8 11.2c-.4-2.7-2.1-4-4.6-4-2.9 0-4.7 2.2-4.7 5 0 3.2 1.9 5.1 5 5.1 2.6 0 4.3-1.4 4.3-3.4 0-2.1-1.8-3-4-3-1.9 0-3 .9-3 2.1 0 1.1.9 1.8 2.1 1.8 2.5 0 3.5-2.3 3.1-5.6"/><circle cx="12" cy="12" r="9.5"/>
+    {%- when 'snapchat' -%}
+      <path d="M12 3.5c2.8 0 4.6 2 4.6 4.8v2.3l1.9-.5c.5 0 .8.6.3.9l-2 1c.6 1.8 2 3.1 3.7 3.5-.3.8-1.6 1-2.6 1.2-.2.6-.2 1.1-.6 1.1-.7 0-1.6-.4-2.8 0-1 .4-1.4 1.7-2.5 1.7S10.5 18.2 9.5 17.8c-1.2-.4-2.1 0-2.8 0-.4 0-.4-.5-.6-1.1-1-.2-2.3-.4-2.6-1.2 1.7-.4 3.1-1.7 3.7-3.5l-2-1c-.5-.3-.2-.9.3-.9l1.9.5V8.3c0-2.8 1.8-4.8 4.6-4.8z"/>
+  {%- endcase -%}
+</svg>

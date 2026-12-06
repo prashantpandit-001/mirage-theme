@@ -1,0 +1,126 @@
+/**
+ * Shared helpers for Mirage theme modules.
+ * Imported through the import map as `@theme/utils`.
+ */
+
+/** Theme config rendered by layout/theme.liquid. */
+export const config = window.Theme || { routes: {}, strings: {}, settings: {} };
+
+/**
+ * Returns a debounced version of `fn`.
+ * @param {Function} fn
+ * @param {number} wait
+ */
+export function debounce(fn, wait = 250) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), wait);
+  };
+}
+
+/**
+ * Parses an HTML string into a document fragment root.
+ * @param {string} html
+ * @returns {Document}
+ */
+export function parseHTML(html) {
+  return new DOMParser().parseFromString(html, 'text/html');
+}
+
+/**
+ * Fetches a single section through the Section Rendering API.
+ * @param {string} url - Page URL that provides the section context.
+ * @param {string} sectionId
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<Document>}
+ */
+export async function fetchSection(url, sectionId, signal) {
+  const target = new URL(url, window.location.origin);
+  target.searchParams.set('section_id', sectionId);
+  const response = await fetch(target, { signal });
+  if (!response.ok) throw new Error(`Section request failed: ${response.status}`);
+  return parseHTML(await response.text());
+}
+
+/**
+ * Replaces the inner content of `selector` in the live DOM with the same selector from `doc`.
+ * @param {Document} doc
+ * @param {string} selector
+ */
+export function swapContent(doc, selector) {
+  const source = doc.querySelector(selector);
+  const target = document.querySelector(selector);
+  if (source && target) target.innerHTML = source.innerHTML;
+}
+
+/**
+ * Announces a message to screen readers through the global polite live region.
+ * @param {string} message
+ */
+export function announce(message) {
+  const region = document.getElementById('A11yLiveRegion');
+  if (!region || !message) return;
+  region.textContent = '';
+  window.setTimeout(() => {
+    region.textContent = message;
+  }, 100);
+}
+
+/**
+ * Formats a string from window.Theme.strings, replacing {{ key }} tokens.
+ * @param {string} key
+ * @param {Record<string, string|number>} [values]
+ */
+export function t(key, values = {}) {
+  const template = config.strings?.[key] ?? '';
+  return template.replace(/{{\s*(\w+)\s*}}/g, (_, name) => String(values[name] ?? ''));
+}
+
+/**
+ * Posts JSON to a Shopify Ajax endpoint and returns the parsed body.
+ * Throws an Error carrying the store's description on failure.
+ * @param {string} url
+ * @param {object|FormData} body
+ */
+export async function postJSON(url, body) {
+  const isForm = body instanceof FormData;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: isForm ? { Accept: 'application/json' } : { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: isForm ? body : JSON.stringify(body),
+  });
+  const data = await response.json();
+  if (!response.ok || data.status) {
+    const error = new Error(data.description || data.message || t('error_generic'));
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+
+/**
+ * Runs `callback` once `element` approaches the viewport.
+ * @param {Element} element
+ * @param {Function} callback
+ * @param {string} [rootMargin]
+ */
+export function whenVisible(element, callback, rootMargin = '200px 0px') {
+  if (!('IntersectionObserver' in window)) {
+    callback();
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        callback();
+      }
+    },
+    { rootMargin }
+  );
+  observer.observe(element);
+}
+
+/** True when the visitor prefers reduced motion. */
+export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

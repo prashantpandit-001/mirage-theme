@@ -1,23 +1,88 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+{%- liquid
+  assign rtl_locales = 'ar,he,fa,ur,ps,yi,ku' | split: ','
+  assign text_direction = 'ltr'
+  if rtl_locales contains request.locale.iso_code
+    assign text_direction = 'rtl'
+  endif
+-%}
+<html
+  lang="{{ request.locale.iso_code }}"
+  dir="{{ text_direction }}"
+  class="shape-{{ settings.media_shape }} divider-{{ settings.divider_style | replace: '_', '-' }} card-{{ settings.card_style }}"
+>
   <head>
-    {% # Inlined CSS Variables %}
-    {% render 'css-variables' %}
+    {%- render 'meta-tags' -%}
 
-    {% # Load and preload the critical CSS %}
-    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- endif -%}
 
-    {% # Social, title, etc. %}
-    {% render 'meta-tags' %}
+    {%- unless settings.type_body_font.system? -%}
+      {{- settings.type_body_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' -}}
+    {%- endunless -%}
+
+    {%- render 'css-variables' -%}
+    {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
+
+    <script type="importmap">
+      {
+        "imports": {
+          "@theme/utils": "{{ 'utils.js' | asset_url }}",
+          "@theme/theme": "{{ 'theme.js' | asset_url }}"
+        }
+      }
+    </script>
+
+    <script>
+      window.Theme = {
+        routes: {
+          root: {{ routes.root_url | json }},
+          cart: {{ routes.cart_url | json }},
+          cartAdd: {{ routes.cart_add_url | json }},
+          cartChange: {{ routes.cart_change_url | json }},
+          cartUpdate: {{ routes.cart_update_url | json }},
+          search: {{ routes.search_url | json }},
+          predictiveSearch: {{ routes.predictive_search_url | json }},
+          recommendations: {{ routes.product_recommendations_url | json }}
+        },
+        settings: {
+          cartType: {{ settings.cart_type | json }}
+        },
+        strings: {
+          cart_count: {{ 'accessibility.cart_count' | t | json }},
+          added_to_cart: {{ 'products.product.added_to_cart' | t | json }},
+          error_generic: {{ 'general.error_generic' | t | json }},
+          sold_out: {{ 'products.product.sold_out' | t | json }},
+          unavailable: {{ 'products.product.unavailable' | t | json }},
+          add_to_cart: {{ 'products.product.add_to_cart' | t | json }},
+          loading: {{ 'accessibility.loading' | t | json }},
+          results_count: {{ 'templates.search.results_count' | t | json }},
+          filters_updated: {{ 'accessibility.filters_updated' | t | json }},
+          variant_updated: {{ 'accessibility.variant_updated' | t | json }},
+          pause: {{ 'accessibility.pause' | t | json }},
+          play: {{ 'accessibility.play' | t | json }}
+        }
+      };
+    </script>
+    <script src="{{ 'theme.js' | asset_url }}" type="module"></script>
 
     {{ content_for_header }}
   </head>
 
-  <body>
+  <body class="template-{{ template.name | handle }}">
+    <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+
     {% sections 'header-group' %}
 
-    {{ content_for_layout }}
+    <main id="MainContent" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
 
     {% sections 'footer-group' %}
+
+    <div id="A11yLiveRegion" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    {%- render 'structured-data' -%}
   </body>
 </html>

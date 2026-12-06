@@ -1,0 +1,16 @@
+{%- doc -%}
+  Search dialog opened from the header. Works as a plain search form; when search
+  suggestions are enabled, <predictive-search> enhances it with live results.
+{%- enddoc -%}
+<dialog id="SearchModal" class="modal search-modal" aria-labelledby="SearchModalTitle">
+  <div class="dialog__header">
+    <h2 id="SearchModalTitle" class="h5">{{ 'templates.search.title' | t }}</h2>
+    <button type="button" class="icon-button" data-dialog-close>
+      {% render 'icon', icon: 'close' %}
+      <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+    </button>
+  </div>
+  <div class="dialog__body">
+    {% render 'search-form', id: 'SearchModalInput', predictive: settings.predictive_search_enabled %}
+  </div>
+</dialog>

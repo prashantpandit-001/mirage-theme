@@ -1,0 +1,126 @@
+{{ 'section-announcement.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign announcements = section.blocks | where: 'type', 'announcement'
+  assign mode = section.settings.mode
+-%}
+
+{%- if announcements.size > 0 -%}
+  <aside
+    class="announcement color-{{ section.settings.color_scheme }} announcement--{{ mode }}"
+    aria-label="{{ 'sections.announcement.label' | t }}"
+    style="--marquee-speed: {{ section.settings.speed }}s;"
+  >
+    {%- if mode == 'marquee' -%}
+      <div class="announcement__marquee">
+        {%- for copy in (1..2) -%}
+          <ul class="announcement__track" {% if forloop.last %}aria-hidden="true"{% endif %}>
+            {%- for i in (1..3) -%}
+              {%- for block in announcements -%}
+                <li class="announcement__item" {% if forloop.parentloop.first and forloop.parentloop.parentloop.first %}{{ block.shopify_attributes }}{% endif %}>
+                  {%- if block.settings.link != blank -%}
+                    <a href="{{ block.settings.link }}" {% if forloop.parentloop.parentloop.last or forloop.parentloop.index > 1 %}tabindex="-1"{% endif %}>
+                      {{- block.settings.text | escape -}}
+                    </a>
+                  {%- else -%}
+                    <span>{{ block.settings.text | escape }}</span>
+                  {%- endif -%}
+                  <span class="announcement__separator" aria-hidden="true"></span>
+                </li>
+              {%- endfor -%}
+            {%- endfor -%}
+          </ul>
+        {%- endfor -%}
+      </div>
+      <div class="announcement__toggle">
+        <input type="checkbox" id="AnnouncementPause-{{ section.id }}" class="visually-hidden announcement__pause-input">
+        <label for="AnnouncementPause-{{ section.id }}" class="icon-button announcement__pause">
+          <span class="announcement__icon-pause">{% render 'icon', icon: 'pause' %}</span>
+          <span class="announcement__icon-play">{% render 'icon', icon: 'play' %}</span>
+          <span class="visually-hidden">{{ 'accessibility.pause_announcements' | t }}</span>
+        </label>
+      </div>
+    {%- else -%}
+      <ul class="announcement__static page-width">
+        {%- for block in announcements -%}
+          <li class="announcement__item" {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
+            {%- else -%}
+              <span>{{ block.settings.text | escape }}</span>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </aside>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.announcement_bar.name",
+  "class": "section-announcement",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "t:sections.announcement_bar.settings.mode.label",
+      "options": [
+        { "value": "marquee", "label": "t:sections.announcement_bar.settings.mode.options__1.label" },
+        { "value": "static", "label": "t:sections.announcement_bar.settings.mode.options__2.label" }
+      ],
+      "default": "marquee"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 20,
+      "max": 80,
+      "step": 5,
+      "unit": "s",
+      "label": "t:sections.announcement_bar.settings.speed.label",
+      "info": "t:sections.announcement_bar.settings.speed.info",
+      "default": 40,
+      "visible_if": "{{ section.settings.mode == 'marquee' }}"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "t:sections.announcement_bar.blocks.announcement.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "Free shipping on orders over $150"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.announcement_bar.presets.name",
+      "blocks": [
+        { "type": "announcement", "settings": { "text": "Free shipping on orders over $150" } },
+        { "type": "announcement", "settings": { "text": "Easy 30-day returns" } }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  }
+}
+{% endschema %}

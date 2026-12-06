@@ -1,0 +1,106 @@
+{%- doc -%}
+  Outputs JSON-LD structured data: Organization and WebSite on the home page,
+  Product on product pages, and BreadcrumbList on product, collection, page and article pages.
+{%- enddoc -%}
+{%- if request.page_type == 'index' -%}
+  {%- liquid
+    assign same_as = ''
+    assign social_keys = 'instagram,facebook,pinterest,tiktok,x,youtube,threads,snapchat' | split: ','
+    for key in social_keys
+      assign setting_id = 'social_' | append: key | append: '_link'
+      assign social_url = settings[setting_id]
+      if social_url != blank
+        assign same_as = same_as | append: social_url | append: '|'
+      endif
+    endfor
+    assign same_as_list = same_as | split: '|'
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": {{ shop.name | json }},
+      "url": {{ request.origin | append: routes.root_url | json }}
+      {%- if settings.logo -%}
+        ,"logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}
+      {%- endif -%}
+      {%- if same_as_list.size > 0 -%}
+        ,"sameAs": {{ same_as_list | json }}
+      {%- endif %}
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "url": {{ request.origin | append: routes.root_url | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ request.origin | append: routes.search_url | append: '?q={search_term_string}' | json }},
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+{%- endif -%}
+
+{%- if request.page_type == 'product' -%}
+  <script type="application/ld+json">
+    {{ product | structured_data }}
+  </script>
+{%- endif -%}
+
+{%- liquid
+  assign crumb_name = blank
+  assign parent_name = blank
+  case request.page_type
+    when 'product'
+      assign crumb_name = product.title
+      assign crumb_url = product.url
+      if collection
+        assign parent_name = collection.title
+        assign parent_url = collection.url
+      endif
+    when 'collection'
+      assign crumb_name = collection.title
+      assign crumb_url = collection.url
+    when 'page'
+      assign crumb_name = page.title
+      assign crumb_url = page.url
+    when 'article'
+      assign crumb_name = article.title
+      assign crumb_url = article.url
+      assign parent_name = blog.title
+      assign parent_url = blog.url
+  endcase
+-%}
+{%- if crumb_name != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": {{ 'general.breadcrumbs.home' | t | json }},
+          "item": {{ request.origin | append: routes.root_url | json }}
+        },
+        {%- if parent_name != blank -%}
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": {{ parent_name | json }},
+            "item": {{ request.origin | append: parent_url | json }}
+          },
+        {%- endif -%}
+        {
+          "@type": "ListItem",
+          "position": {% if parent_name != blank %}3{% else %}2{% endif %},
+          "name": {{ crumb_name | json }},
+          "item": {{ request.origin | append: crumb_url | json }}
+        }
+      ]
+    }
+  </script>
+{%- endif -%}

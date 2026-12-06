@@ -1,0 +1,53 @@
+{%- doc -%}
+  Search form with optional predictive search (combobox pattern).
+
+  @param {string} id - Unique id for the input
+  @param {boolean} [predictive] - Enable search suggestions
+{%- enddoc -%}
+{{ 'component-search.css' | asset_url | stylesheet_tag }}
+{%- if predictive -%}
+  <script src="{{ 'predictive-search.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{%- capture form_markup -%}
+  <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+    <div class="search-form__field">
+      <label for="{{ id }}" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
+      <input
+        type="search"
+        id="{{ id }}"
+        name="q"
+        class="input search-form__input"
+        value="{{ search.terms | escape }}"
+        placeholder="{{ 'templates.search.placeholder' | t }}"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        data-dialog-focus
+        {% if predictive %}
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="{{ id }}-results"
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          data-predictive-input
+        {% endif %}
+      >
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="submit" class="icon-button search-form__submit">
+        {% render 'icon', icon: 'search' %}
+        <span class="visually-hidden">{{ 'templates.search.submit' | t }}</span>
+      </button>
+    </div>
+    {%- if predictive -%}
+      <div id="{{ id }}-results" class="predictive-search" data-predictive-results hidden></div>
+      <span class="visually-hidden" role="status" aria-live="polite" data-predictive-status></span>
+    {%- endif -%}
+  </form>
+{%- endcapture -%}
+
+{%- if predictive -%}
+  <predictive-search>{{ form_markup }}</predictive-search>
+{%- else -%}
+  {{ form_markup }}
+{%- endif -%}

@@ -1,0 +1,111 @@
+.search-modal {
+  margin-block-start: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 90svh;
+}
+
+.search-modal .dialog__body {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+}
+
+.search-form__field {
+  position: relative;
+}
+
+.search-form__input {
+  padding-inline-end: 3.25rem;
+  font-size: 1.05rem;
+}
+
+.search-form__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-form__submit {
+  position: absolute;
+  inset-block: 0.125rem;
+  inset-inline-end: 0.125rem;
+}
+
+.predictive-search {
+  margin-block-start: 1.25rem;
+}
+
+predictive-search[aria-busy='true'] .search-form__submit {
+  opacity: 0.5;
+}
+
+.predictive-search__grid {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+}
+
+@media (min-width: 750px) {
+  .predictive-search__grid:has(.predictive-search__group + .predictive-search__group) {
+    grid-template-columns: minmax(12rem, 1fr) 2fr;
+  }
+}
+
+.predictive-search__heading {
+  margin-block: 0 0.5rem;
+  color: var(--color-muted);
+}
+
+.predictive-search__heading:not(:first-child) {
+  margin-block-start: 1.25rem;
+}
+
+.predictive-search__list,
+.predictive-search__products {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.predictive-search__option {
+  display: block;
+  padding: 0.5rem 0.25rem;
+  text-decoration: none;
+}
+
+.predictive-search__option mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--font-body-weight-bold);
+}
+
+.predictive-search__products {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.predictive-search__product {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.35rem;
+  text-decoration: none;
+}
+
+.predictive-search__product-title {
+  display: block;
+  margin-block-end: 0.25rem;
+}
+
+[role='option'][aria-selected='true'] {
+  background: var(--color-surface);
+  outline: 2px solid var(--color-foreground);
+  outline-offset: -2px;
+}
+
+.predictive-search__all {
+  margin-block-start: 1.5rem;
+  min-height: 2.75rem;
+}
+
+.predictive-search__empty {
+  color: var(--color-muted);
+}

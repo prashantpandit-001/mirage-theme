@@ -1,0 +1,79 @@
+{%- doc -%}
+  Country/region and language selectors. Each option is a submit button in a
+  disclosure popover, so no script is needed and nothing changes until a visitor
+  chooses an option.
+
+  @param {string} id - Unique form id
+  @param {boolean} [show_country] - Show the country/region selector
+  @param {boolean} [show_language] - Show the language selector
+  @param {boolean} [compact] - Compact styling for the header
+{%- enddoc -%}
+{{ 'component-localization.css' | asset_url | stylesheet_tag }}
+
+{%- form 'localization', id: id, class: 'localization' -%}
+  {%- if show_country and localization.available_countries.size > 1 -%}
+    <details class="disclosure{% if compact %} disclosure--compact{% endif %}">
+      <summary class="disclosure__button">
+        <span class="visually-hidden">{{ 'localization.country_label' | t }}</span>
+        {%- if compact -%}{% render 'icon', icon: 'globe' %}{%- endif -%}
+        <span>
+          {{- localization.country.name }} ({{ localization.country.currency.iso_code }}
+          {{ localization.country.currency.symbol -}}
+          )
+        </span>
+        {% render 'icon', icon: 'chevron-down' %}
+      </summary>
+      <div class="disclosure__panel">
+        <ul class="disclosure__list" role="list">
+          {%- for country in localization.available_countries -%}
+            <li>
+              <button
+                type="submit"
+                class="disclosure__option"
+                name="country_code"
+                value="{{ country.iso_code }}"
+                {% if country.iso_code == localization.country.iso_code %}
+                  aria-current="true"
+                {% endif %}
+              >
+                {{- country.name }} ({{ country.currency.iso_code }}
+                {{ country.currency.symbol -}}
+                )
+              </button>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </details>
+  {%- endif -%}
+
+  {%- if show_language and localization.available_languages.size > 1 -%}
+    <details class="disclosure{% if compact %} disclosure--compact{% endif %}">
+      <summary class="disclosure__button">
+        <span class="visually-hidden">{{ 'localization.language_label' | t }}</span>
+        <span>{{ localization.language.endonym_name | capitalize }}</span>
+        {% render 'icon', icon: 'chevron-down' %}
+      </summary>
+      <div class="disclosure__panel">
+        <ul class="disclosure__list" role="list">
+          {%- for language in localization.available_languages -%}
+            <li>
+              <button
+                type="submit"
+                class="disclosure__option"
+                name="language_code"
+                value="{{ language.iso_code }}"
+                lang="{{ language.iso_code }}"
+                {% if language.iso_code == localization.language.iso_code %}
+                  aria-current="true"
+                {% endif %}
+              >
+                {{- language.endonym_name | capitalize -}}
+              </button>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </details>
+  {%- endif -%}
+{%- endform -%}

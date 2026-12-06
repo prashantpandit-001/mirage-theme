@@ -1,0 +1,131 @@
+.announcement {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  overflow: hidden;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.announcement a {
+  text-decoration: none;
+}
+
+.announcement a:hover {
+  text-decoration: underline;
+}
+
+.announcement__marquee {
+  display: flex;
+  width: max-content;
+}
+
+.announcement__track {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: marquee var(--marquee-speed, 40s) linear infinite;
+}
+
+.announcement__item {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.announcement__separator {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: 2rem;
+  background-color: currentColor;
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+.announcement__toggle {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.25rem;
+  background: linear-gradient(to right, transparent, var(--color-background) 30%);
+}
+
+.announcement__pause .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.announcement__icon-play,
+.announcement:has(.announcement__pause-input:checked) .announcement__icon-pause {
+  display: none;
+}
+
+.announcement:has(.announcement__pause-input:checked) .announcement__icon-play {
+  display: block;
+}
+
+.announcement__pause-input:focus-visible + .announcement__pause {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.announcement:has(.announcement__pause-input:checked) .announcement__track,
+.announcement:hover .announcement__track,
+.announcement:focus-within .announcement__track {
+  animation-play-state: paused;
+}
+
+.announcement__static {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 2.5rem;
+  padding-block: 0.6rem;
+  list-style: none;
+  text-align: center;
+}
+
+@media (max-width: 749px) {
+  .announcement__static .announcement__item:not(:first-child) {
+    display: none;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+[dir='rtl'] .announcement__track {
+  animation-name: marquee-rtl;
+}
+
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement__track {
+    animation: none;
+  }
+
+  .announcement__track[aria-hidden='true'],
+  .announcement__toggle {
+    display: none;
+  }
+
+  .announcement__marquee {
+    width: 100%;
+    overflow-x: auto;
+  }
+}

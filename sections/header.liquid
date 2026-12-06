@@ -1,66 +1,425 @@
-<header>
-  <h2 class="header__title">
-    {{ shop.name | link_to: routes.root_url }}
-  </h2>
+{{ 'section-header.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'header.js' | asset_url }}" type="module"></script>
 
-  <div class="header__menu">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
+{%- liquid
+  assign layout = section.settings.layout
+  assign menu = section.settings.menu
+  assign tiles = section.blocks | where: 'type', 'mega_tile'
+  assign show_localization = false
+  if section.settings.show_country_selector and localization.available_countries.size > 1
+    assign show_localization = true
+  endif
+  if section.settings.show_language_selector and localization.available_languages.size > 1
+    assign show_localization = true
+  endif
+-%}
+
+<header-bar
+  class="header header--{{ layout }} color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} header--sticky{% endif %}"
+>
+  <div class="header__inner page-width">
+    <button
+      type="button"
+      class="icon-button header__menu-button"
+      data-dialog-open="MenuDrawer"
+      aria-haspopup="dialog"
+    >
+      {% render 'icon', icon: 'menu' %}
+      <span class="visually-hidden">{{ 'sections.header.menu' | t }}</span>
+    </button>
+
+    {%- if layout == 'center_mega' and section.settings.show_search -%}
+      <button
+        type="button"
+        class="icon-button header__search header__search--start"
+        data-dialog-open="SearchModal"
+        aria-haspopup="dialog"
+      >
+        {% render 'icon', icon: 'search' %}
+        <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
+      </button>
+    {%- endif -%}
+
+    {%- if request.page_type == 'index' -%}<h1 class="header__logo">{%- else -%}<div class="header__logo">{%- endif -%}
+      <a href="{{ routes.root_url }}" class="header__logo-link">
+        {%- if settings.logo != blank -%}
+          {{
+            settings.logo
+            | image_url: width: 600
+            | image_tag:
+              widths: '120, 180, 240, 300, 360, 450, 600',
+              sizes: '(min-width: 750px) var(--logo-width), var(--logo-width-mobile)',
+              loading: 'eager',
+              alt: shop.name,
+              class: 'header__logo-image'
+          }}
+        {%- else -%}
+          <span class="header__wordmark">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+    {%- if request.page_type == 'index' -%}</h1>{%- else -%}</div>{%- endif -%}
+
+    {%- if menu.links.size > 0 -%}
+      <nav class="header__nav" aria-label="{{ 'sections.header.main_menu' | t }}">
+        <ul class="header__nav-list" role="list">
+          {%- for link in menu.links -%}
+            <li class="header__nav-item">
+              {%- if link.links.size > 0 and layout == 'center_mega' -%}
+                {%- liquid
+                  assign link_handle = link.title | handleize
+                  assign link_tiles = ''
+                  for block in tiles
+                    assign tile_handle = block.settings.menu_item | handleize
+                    if tile_handle == link_handle
+                      assign link_tiles = link_tiles | append: block.id | append: ','
+                    endif
+                  endfor
+                -%}
+                <details class="mega" data-mega>
+                  <summary class="header__nav-link{% if link.child_active or link.active %} is-active{% endif %}">
+                    <span>{{ link.title | escape }}</span>
+                    {% render 'icon', icon: 'chevron-down' %}
+                  </summary>
+                  <div class="mega__panel color-{{ section.settings.menu_color_scheme }}">
+                    <div class="mega__inner page-width">
+                      <ul class="mega__columns" role="list">
+                        {%- for child in link.links -%}
+                          <li class="mega__column">
+                            <a
+                              href="{{ child.url }}"
+                              class="mega__heading"
+                              {% if child.current %}aria-current="page"{% endif %}
+                            >
+                              {{- child.title | escape -}}
+                            </a>
+                            {%- if child.links.size > 0 -%}
+                              <ul class="mega__links" role="list">
+                                {%- for grandchild in child.links -%}
+                                  <li>
+                                    <a href="{{ grandchild.url }}" {% if grandchild.current %}aria-current="page"{% endif %}>
+                                      {{- grandchild.title | escape -}}
+                                    </a>
+                                  </li>
+                                {%- endfor -%}
+                              </ul>
+                            {%- endif -%}
+                          </li>
+                        {%- endfor -%}
+                        {%- if link.url != '#' -%}
+                          <li class="mega__column mega__column--all">
+                            <a href="{{ link.url }}" class="button-link">
+                              {{- 'sections.header.view_all' | t: title: link.title -}}
+                              {% render 'icon', icon: 'arrow-right' %}
+                            </a>
+                          </li>
+                        {%- endif -%}
+                      </ul>
+
+                      {%- if link_tiles != '' -%}
+                        <ul class="mega__tiles" role="list">
+                          {%- for block in tiles -%}
+                            {%- if link_tiles contains block.id -%}
+                              <li class="mega__tile" {{ block.shopify_attributes }}>
+                                <a href="{{ block.settings.link | default: link.url }}" class="mega__tile-link">
+                                  <span class="media media--shaped ratio-portrait">
+                                    {%- if block.settings.image -%}
+                                      {{
+                                        block.settings.image
+                                        | image_url: width: 600
+                                        | image_tag:
+                                          widths: '240, 360, 480, 600',
+                                          sizes: '(min-width: 990px) 15vw, 50vw',
+                                          loading: 'lazy',
+                                          alt: ''
+                                      }}
+                                    {%- else -%}
+                                      {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                                    {%- endif -%}
+                                  </span>
+                                  <span class="mega__tile-heading">{{ block.settings.heading | escape }}</span>
+                                </a>
+                              </li>
+                            {%- endif -%}
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </details>
+              {%- else -%}
+                <a
+                  href="{{ link.url }}"
+                  class="header__nav-link{% if link.child_active or link.active %} is-active{% endif %}"
+                  {% if link.current %}aria-current="page"{% endif %}
+                >
+                  {{- link.title | escape -}}
+                </a>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    <div class="header__utilities">
+      {%- if show_localization -%}
+        <div class="header__localization">
+          {% render 'localization-form',
+            id: 'HeaderLocalization',
+            show_country: section.settings.show_country_selector,
+            show_language: section.settings.show_language_selector,
+            compact: true
+          %}
+        </div>
+      {%- endif -%}
+
+      {%- if layout == 'left_drawer' and section.settings.show_search -%}
+        <button
+          type="button"
+          class="icon-button header__search"
+          data-dialog-open="SearchModal"
+          aria-haspopup="dialog"
+        >
+          {% render 'icon', icon: 'search' %}
+          <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
+        </button>
+      {%- endif -%}
+
+      {%- if shop.customer_accounts_enabled -%}
+        <shopify-account
+          class="header__account"
+          menu="{{ section.settings.customer_account_menu.handle }}"
+        ></shopify-account>
+      {%- endif -%}
+
+      <a
+        href="{{ routes.cart_url }}"
+        class="icon-button header__cart"
+        {% if settings.cart_type == 'drawer' %}
+          data-dialog-open="CartDrawer"
+        {% endif %}
+      >
+        {% render 'icon', icon: 'cart' %}
+        <span class="visually-hidden" data-cart-count-label>
+          {{- 'accessibility.cart_count' | t: count: cart.item_count -}}
+        </span>
+        <span class="header__cart-count" data-cart-count aria-hidden="true" {% if cart.item_count == 0 %}hidden{% endif %}>
+          {{- cart.item_count -}}
+        </span>
+      </a>
+    </div>
   </div>
+</header-bar>
 
-  <div class="header__icons">
-    {% if shop.customer_accounts_enabled %}
-      {{ 'icon-account.svg' | inline_asset_content | link_to: routes.account_url }}
-    {% endif %}
-
-    <a href="{{ routes.cart_url }}">
-      {% if cart.item_count > 0 %}
-        <sup>{{ cart.item_count }}</sup>
-      {% endif %}
-
-      {{ 'icon-cart.svg' | inline_asset_content }}
-    </a>
+<dialog id="MenuDrawer" class="drawer drawer--start menu-drawer color-{{ section.settings.menu_color_scheme }}" aria-labelledby="MenuDrawerTitle">
+  <div class="dialog__header">
+    <h2 id="MenuDrawerTitle" class="h5">{{ 'sections.header.menu' | t }}</h2>
+    <button type="button" class="icon-button" data-dialog-close data-dialog-focus>
+      {% render 'icon', icon: 'close' %}
+      <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+    </button>
   </div>
-</header>
+  <div class="dialog__body">
+    {%- if menu.links.size > 0 -%}
+      <nav aria-label="{{ 'sections.header.main_menu' | t }}">
+        <ul class="menu-drawer__list" role="list">
+          {%- for link in menu.links -%}
+            <li>
+              {%- if link.links.size > 0 -%}
+                <details class="menu-drawer__details">
+                  <summary class="menu-drawer__link">
+                    {{ link.title | escape }}
+                    {% render 'icon', icon: 'plus' %}
+                  </summary>
+                  <ul class="menu-drawer__sublist" role="list">
+                    {%- if link.url != '#' -%}
+                      <li>
+                        <a href="{{ link.url }}" class="menu-drawer__sublink" {% if link.current %}aria-current="page"{% endif %}>
+                          {{- 'sections.header.view_all' | t: title: link.title -}}
+                        </a>
+                      </li>
+                    {%- endif -%}
+                    {%- for child in link.links -%}
+                      <li>
+                        {%- if child.links.size > 0 -%}
+                          <details class="menu-drawer__details">
+                            <summary class="menu-drawer__sublink">
+                              {{ child.title | escape }}
+                              {% render 'icon', icon: 'plus' %}
+                            </summary>
+                            <ul class="menu-drawer__sublist" role="list">
+                              <li>
+                                <a href="{{ child.url }}" class="menu-drawer__sublink" {% if child.current %}aria-current="page"{% endif %}>
+                                  {{- 'sections.header.view_all' | t: title: child.title -}}
+                                </a>
+                              </li>
+                              {%- for grandchild in child.links -%}
+                                <li>
+                                  <a href="{{ grandchild.url }}" class="menu-drawer__sublink" {% if grandchild.current %}aria-current="page"{% endif %}>
+                                    {{- grandchild.title | escape -}}
+                                  </a>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          </details>
+                        {%- else -%}
+                          <a href="{{ child.url }}" class="menu-drawer__sublink" {% if child.current %}aria-current="page"{% endif %}>
+                            {{- child.title | escape -}}
+                          </a>
+                        {%- endif -%}
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </details>
+              {%- else -%}
+                <a href="{{ link.url }}" class="menu-drawer__link" {% if link.current %}aria-current="page"{% endif %}>
+                  {{- link.title | escape -}}
+                </a>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
 
-{% stylesheet %}
-  header {
-    height: 5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  header a {
-    position: relative;
-    text-decoration: none;
-    color: var(--color-foreground);
-  }
-  header a sup {
-    position: absolute;
-    left: 100%;
-    overflow: hidden;
-    max-width: var(--page-margin);
-  }
-  header svg {
-    width: 2rem;
-  }
-  header .header__menu,
-  header .header__icons {
-    display: flex;
-    gap: 1rem;
-  }
-{% endstylesheet %}
+    <div class="menu-drawer__utilities">
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}" class="menu-drawer__utility-link">
+          {% render 'icon', icon: 'account' %}
+          {%- if customer -%}
+            {{ 'sections.header.account' | t }}
+          {%- else -%}
+            {{ 'sections.header.log_in' | t }}
+          {%- endif -%}
+        </a>
+      {%- endif -%}
+      {%- if show_localization -%}
+        {% render 'localization-form',
+          id: 'DrawerLocalization',
+          show_country: section.settings.show_country_selector,
+          show_language: section.settings.show_language_selector,
+          compact: false
+        %}
+      {%- endif -%}
+    </div>
+  </div>
+</dialog>
+
+{%- if section.settings.show_search -%}
+  {% render 'search-modal' %}
+{%- endif -%}
 
 {% schema %}
 {
-  "name": "t:general.header",
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "max_blocks": 12,
   "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sections.header.settings.layout.label",
+      "info": "t:sections.header.settings.layout.info",
+      "options": [
+        { "value": "center_mega", "label": "t:sections.header.settings.layout.options__1.label" },
+        { "value": "left_drawer", "label": "t:sections.header.settings.layout.options__2.label" }
+      ],
+      "default": "center_mega"
+    },
     {
       "type": "link_list",
       "id": "menu",
-      "label": "t:labels.menu"
+      "label": "t:sections.header.settings.menu.label",
+      "default": "main-menu"
+    },
+    {
+      "type": "link_list",
+      "id": "customer_account_menu",
+      "label": "t:sections.header.settings.customer_account_menu.label",
+      "default": "customer-account-main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "t:sections.header.settings.sticky.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "t:sections.header.settings.show_search.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header_localization.content",
+      "info": "t:sections.header.settings.header_localization.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country_selector",
+      "label": "t:labels.show_country_selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language_selector",
+      "label": "t:labels.show_language_selector",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "menu_color_scheme",
+      "label": "t:sections.header.settings.menu_color_scheme.label",
+      "default": "scheme-1"
     }
-  ]
+  ],
+  "blocks": [
+    {
+      "type": "mega_tile",
+      "name": "t:sections.header.blocks.mega_tile.name",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "t:sections.header.blocks.mega_tile.settings.paragraph.content"
+        },
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "t:sections.header.blocks.mega_tile.settings.menu_item.label",
+          "info": "t:sections.header.blocks.mega_tile.settings.menu_item.info"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:labels.heading",
+          "default": "New arrivals"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": ["header"]
+  }
 }
 {% endschema %}

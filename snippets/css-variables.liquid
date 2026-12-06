@@ -1,18 +1,87 @@
+{%- doc -%}
+  Renders font faces, global design tokens and color scheme variables.
+{%- enddoc -%}
+{%- liquid
+  assign heading_font = settings.type_heading_font
+  assign body_font = settings.type_body_font
+  assign body_font_bold = body_font | font_modify: 'weight', 'bold'
+  assign body_font_italic = body_font | font_modify: 'style', 'italic'
+  assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
+  assign heading_font_bold = heading_font | font_modify: 'weight', 'bold'
+  assign heading_font_italic = heading_font | font_modify: 'style', 'italic'
+  assign heading_font_bold_italic = heading_font_bold | font_modify: 'style', 'italic'
+
+  case settings.motion_style
+    when 'slow'
+      assign motion_duration = '900ms'
+      assign motion_distance = '0px'
+    when 'none'
+      assign motion_duration = '0ms'
+      assign motion_distance = '0px'
+    else
+      assign motion_duration = '350ms'
+      assign motion_distance = '16px'
+  endcase
+-%}
 {% style %}
-  {% # Loads all font variantions with display: swap %}
-  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ body_font | font_face: font_display: 'swap' }}
+  {{ body_font_bold | font_face: font_display: 'swap' }}
+  {{ body_font_italic | font_face: font_display: 'swap' }}
+  {{ body_font_bold_italic | font_face: font_display: 'swap' }}
+  {{ heading_font | font_face: font_display: 'swap' }}
+  {{ heading_font_bold | font_face: font_display: 'swap' }}
+  {{ heading_font_italic | font_face: font_display: 'swap' }}
+  {{ heading_font_bold_italic | font_face: font_display: 'swap' }}
 
   :root {
-    --font-primary--family: {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
-    --font-primary--style: {{ settings.type_primary_font.style }};
-    --font-primary--weight: {{ settings.type_primary_font.weight }};
-    --page-width: {{ settings.max_page_width }};
-    --page-margin: {{ settings.min_page_margin }}px;
-    --color-background: {{ settings.background_color }};
-    --color-foreground: {{ settings.foreground_color }};
-    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+    --font-body-family: {{ body_font.family }}, {{ body_font.fallback_families }};
+    --font-body-style: {{ body_font.style }};
+    --font-body-weight: {{ body_font.weight }};
+    --font-body-weight-bold: {{ body_font.weight | plus: 300 | at_most: 900 }};
+    --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+    --font-heading-family: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+    --font-heading-style: {{ heading_font.style }};
+    --font-heading-weight: {{ heading_font.weight }};
+    --font-heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+    --heading-text-transform: {{ settings.heading_case }};
+    --heading-letter-spacing: {{ settings.heading_spacing }};
+
+    --page-width: {{ settings.page_width }};
+    --page-margin: {{ settings.page_margin }}px;
+    --section-space: {{ settings.section_spacing }}px;
+    --grid-gap: {{ settings.grid_gap }}px;
+    --radius-button: {{ settings.button_radius }}px;
+    --radius-input: {{ settings.input_radius }}px;
+    --logo-width: {{ settings.logo_width }}px;
+    --logo-width-mobile: {{ settings.logo_width_mobile }}px;
+
+    --motion-duration: {{ motion_duration }};
+    --motion-distance: {{ motion_distance }};
+    --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --arch-mask: url('{{ 'mask-arch.svg' | asset_url }}');
+    --divider-motif: url('{{ 'motif-block-print.svg' | asset_url }}');
   }
+
+  {% for scheme in settings.color_schemes -%}
+    {%- liquid
+      assign bg = scheme.settings.background
+      assign fg = scheme.settings.foreground
+    -%}
+    .color-{{ scheme.id }}{% if forloop.first %}, :root{% endif %} {
+      --color-background: {{ bg }};
+      --color-background-rgb: {{ bg.red }} {{ bg.green }} {{ bg.blue }};
+      --color-foreground: {{ fg }};
+      --color-foreground-rgb: {{ fg.red }} {{ fg.green }} {{ fg.blue }};
+      --color-muted: {{ scheme.settings.muted }};
+      --color-accent: {{ scheme.settings.accent }};
+      --color-button: {{ scheme.settings.button }};
+      --color-button-text: {{ scheme.settings.button_label }};
+      --color-secondary-button-text: {{ scheme.settings.secondary_button_label }};
+      --color-border: {{ scheme.settings.border }};
+      --color-badge: {{ scheme.settings.badge }};
+      --color-badge-text: {{ scheme.settings.badge_label }};
+      --color-surface: {{ fg | color_mix: bg, 6 }};
+      --color-shadow: rgb({{ fg.red }} {{ fg.green }} {{ fg.blue }} / 0.16);
+    }
+  {%- endfor %}
 {% endstyle %}
