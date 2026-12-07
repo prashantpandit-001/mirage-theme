@@ -1,0 +1,22 @@
+{%- doc -%}
+  Decorative separator between announcement messages. Filled with currentColor and
+  sized in em, so it follows the bar's text size and color.
+
+  @param {string} style - block_print, dot, diamond or star
+{%- enddoc -%}
+<span class="announcement__separator" aria-hidden="true">
+  <svg viewBox="0 0 20 20" width="20" height="20" focusable="false" fill="currentColor">
+    {%- case style -%}
+      {%- when 'dot' -%}
+        <circle cx="10" cy="10" r="3"/>
+      {%- when 'diamond' -%}
+        <path d="M10 4.5 15.5 10 10 15.5 4.5 10z"/>
+      {%- when 'star' -%}
+        <path d="m10 3.2 1.9 4.3 4.7.5-3.5 3.1 1 4.6L10 13.3l-4.1 2.4 1-4.6L3.4 8l4.7-.5z"/>
+      {%- else -%}
+        <circle cx="10" cy="10" r="2"/>
+        <ellipse cx="10" cy="4.6" rx="1.6" ry="2.6"/><ellipse cx="10" cy="15.4" rx="1.6" ry="2.6"/>
+        <ellipse cx="4.6" cy="10" rx="2.6" ry="1.6"/><ellipse cx="15.4" cy="10" rx="2.6" ry="1.6"/>
+    {%- endcase -%}
+  </svg>
+</span>

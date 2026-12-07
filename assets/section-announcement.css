@@ -28,24 +28,18 @@ a.announcement__message:hover,
   white-space: nowrap;
 }
 
-/* The preset's motif (block print) or a small dot (hairline presets). Decorative only. */
+/* Separator: decorative, sized in em so it follows the text size, centered with the text. */
 .announcement__separator {
   display: inline-flex;
+  align-items: center;
   margin-inline: 2.25rem;
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .announcement__separator svg {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
-.announcement__separator:empty::before {
-  content: '';
-  width: 0.25rem;
-  height: 0.25rem;
-  border-radius: 50%;
-  background: currentColor;
+  display: block;
+  width: 0.9em;
+  height: 0.9em;
 }
 
 /* Pause and play: 32px or more, above the 24px minimum. */
@@ -151,19 +145,38 @@ a.announcement__message:hover,
   transition-delay: 0s;
 }
 
-/* ----- Static ----- */
+/* ----- Static -----
+   Wide screens keep one row (long messages wrap inside their own column), so a separator
+   never starts or ends a line. Narrower screens wrap the messages and drop the separators;
+   phones show the first message only. */
 .announcement__static {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   margin-block: 0;
   padding-block: 0.5rem;
   list-style: none;
 }
 
-@media (max-width: 749px) {
-  .announcement__static .announcement__item:not(:first-child),
+.announcement__static .announcement__item {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (max-width: 989px) {
+  .announcement__static {
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+  }
+
   .announcement__static .announcement__separator {
+    display: none;
+  }
+}
+
+@media (max-width: 749px) {
+  .announcement__static .announcement__item:not(:first-child) {
     display: none;
   }
 }

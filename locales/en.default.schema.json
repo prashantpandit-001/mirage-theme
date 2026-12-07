@@ -615,6 +615,13 @@
         },
         "autoplay": {
           "label": "Autoplay"
+        },
+        "separator": {
+          "label": "Separator",
+          "options__block_print": "Block-print motif",
+          "options__dot": "Dot",
+          "options__diamond": "Diamond",
+          "options__star": "Star"
         }
       },
       "blocks": {

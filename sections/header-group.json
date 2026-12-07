@@ -37,7 +37,8 @@
         "color_scheme": "scheme-2",
         "speed": 40,
         "autoplay": true,
-        "interval": 5
+        "interval": 5,
+        "separator": "block_print"
       }
     },
     "header": {
