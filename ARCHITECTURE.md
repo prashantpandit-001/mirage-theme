@@ -91,7 +91,7 @@ Other tokens: `--line-height-heading|body|tight`, `--heading-letter-spacing`,
 
 | Area | Jaipur | Udaipur |
 | --- | --- | --- |
-| Header | Centered logo, mega menu with image tiles, marquee announcement | Left logo, minimal inline links, slide-in drawer menu, static announcement |
+| Header | Logo top center, mega menu with image tiles below, marquee announcement | Logo left, menu centered, static announcement |
 | Home order | Marquee → arched hero → collection list (arches) → featured collection (4 col) → lookbook → block-print divider → testimonials → image with text → newsletter | Full-bleed hero → rich text (large whitespace) → asymmetric image with text → featured collection (3 col) → video → multicolumn → lookbook → newsletter |
 | Product card | Image swap on hover, badges overlaid, quick add button | Text below, no overlay, available sizes revealed on hover |
 | Product page | Gallery grid with thumbnails left, dense info stack | Stacked full-width media, sticky narrow info column |

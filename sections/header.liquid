@@ -13,13 +13,25 @@
     assign show_localization = true
   endif
   assign transparent = false
-  if section.settings.transparent_home and request.page_type == 'index'
-    assign transparent = true
+  if section.settings.transparent
+    if section.settings.transparent_scope == 'all' or request.page_type == 'index'
+      assign transparent = true
+    endif
+  endif
+  assign main_logo = section.settings.main_logo | default: settings.logo
+  assign text_actions = false
+  if section.settings.actions_style == 'text'
+    assign text_actions = true
+  endif
+  # Dropdown menus show in every layout with a horizontal menu; the drawer layout keeps it all in the drawer.
+  assign horizontal_menu = true
+  if layout == 'drawer'
+    assign horizontal_menu = false
   endif
 -%}
 
 <header-bar
-  class="header header--{{ layout }} color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} header--sticky{% endif %}{% if transparent %} header--transparent{% endif %}"
+  class="header header--{{ layout }} header--actions-{{ section.settings.actions_style }} header--actions-spacing-{{ section.settings.actions_letter_spacing }} color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} header--sticky{% endif %}{% if transparent %} header--transparent{% endif %}"
   {% if transparent %}style="--header-transparent-fg: {{ section.settings.transparent_color_scheme.settings.foreground }};"{% endif %}
 >
   <div class="header__inner page-width">
@@ -28,35 +40,26 @@
       class="icon-button header__menu-button"
       data-dialog-open="MenuDrawer"
       aria-haspopup="dialog"
+      aria-controls="MenuDrawer"
+      aria-expanded="false"
     >
       {% render 'icon', icon: 'menu' %}
       <span class="visually-hidden">{{ 'sections.header.menu' | t }}</span>
     </button>
 
-    {%- if layout == 'center_mega' and section.settings.show_search -%}
-      <button
-        type="button"
-        class="icon-button header__search header__search--start"
-        data-dialog-open="SearchModal"
-        aria-haspopup="dialog"
-      >
-        {% render 'icon', icon: 'search' %}
-        <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
-      </button>
-    {%- endif -%}
 
     {%- if request.page_type == 'index' -%}<h1 class="header__logo">{%- else -%}<div class="header__logo">{%- endif -%}
       <a href="{{ routes.root_url }}" class="header__logo-link">
-        {%- if settings.logo != blank -%}
+        {%- if main_logo != blank -%}
           {{
-            settings.logo
+            main_logo
             | image_url: width: 600
             | image_tag:
               widths: '120, 180, 240, 300, 360, 450, 600',
               sizes: '(min-width: 750px) var(--logo-width), var(--logo-width-mobile)',
               loading: 'eager',
               alt: shop.name,
-              class: 'header__logo-image'
+              class: 'header__logo-image header__logo-image--main'
           }}
           {%- if transparent and section.settings.transparent_logo != blank -%}
             {{
@@ -76,12 +79,12 @@
       </a>
     {%- if request.page_type == 'index' -%}</h1>{%- else -%}</div>{%- endif -%}
 
-    {%- if menu.links.size > 0 -%}
+    {%- if menu.links.size > 0 and horizontal_menu -%}
       <nav class="header__nav" aria-label="{{ 'sections.header.main_menu' | t }}">
         <ul class="header__nav-list" role="list">
           {%- for link in menu.links -%}
             <li class="header__nav-item">
-              {%- if link.links.size > 0 and layout == 'center_mega' -%}
+              {%- if link.links.size > 0 and horizontal_menu -%}
                 {%- liquid
                   assign link_handle = link.title | handleize
                   assign link_tiles = ''
@@ -189,15 +192,19 @@
         </div>
       {%- endif -%}
 
-      {%- if layout == 'left_drawer' and section.settings.show_search -%}
+      {%- if section.settings.show_search -%}
         <button
           type="button"
-          class="icon-button header__search"
+          class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header__search"
           data-dialog-open="SearchModal"
           aria-haspopup="dialog"
         >
-          {% render 'icon', icon: 'search' %}
-          <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
+          {%- if text_actions -%}
+            <span>{{ 'sections.header.search' | t }}</span>
+          {%- else -%}
+            {% render 'header-icon', icon: 'search' %}
+            <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
+          {%- endif -%}
         </button>
       {%- endif -%}
 
@@ -205,22 +212,36 @@
         <shopify-account
           class="header__account"
           {% if section.settings.customer_account_menu.links.size > 0 %}menu="{{ section.settings.customer_account_menu.handle }}"{% endif %}
-        ></shopify-account>
+        >
+          {%- comment -%} Replaces the signed-out icon only; the signed-in avatar comes from Shopify. {%- endcomment -%}
+          <span slot="signed-out-avatar" class="header__account-avatar">
+            {%- if text_actions -%}
+              <span class="header__action-text">{{ 'sections.header.account' | t }}</span>
+            {%- else -%}
+              {% render 'header-icon', icon: 'account' %}
+            {%- endif -%}
+          </span>
+        </shopify-account>
       {%- endif -%}
 
       <a
         href="{{ routes.cart_url }}"
-        class="icon-button header__cart"
+        class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header__cart"
         {% if settings.cart_type == 'drawer' %}
           data-dialog-open="CartDrawer"
         {% endif %}
       >
-        {% render 'icon', icon: 'cart' %}
+        {%- if text_actions -%}
+          {%- capture cart_count -%}<span data-cart-count-text>{{ cart.item_count }}</span>{%- endcapture -%}
+          <span aria-hidden="true">{{ 'sections.header.cart_text_html' | t: count: cart_count }}</span>
+        {%- else -%}
+          {% render 'header-icon', icon: 'cart' %}
+          <span class="header__cart-count" data-cart-count aria-hidden="true" {% if cart.item_count == 0 %}hidden{% endif %}>
+            {{- cart.item_count -}}
+          </span>
+        {%- endif -%}
         <span class="visually-hidden" data-cart-count-label>
           {{- 'accessibility.cart_count' | t: count: cart.item_count -}}
-        </span>
-        <span class="header__cart-count" data-cart-count aria-hidden="true" {% if cart.item_count == 0 %}hidden{% endif %}>
-          {{- cart.item_count -}}
         </span>
       </a>
     </div>
@@ -337,16 +358,18 @@
       "label": "t:sections.header.settings.layout.label",
       "info": "t:sections.header.settings.layout.info",
       "options": [
-        {
-          "value": "center_mega",
-          "label": "t:sections.header.settings.layout.options__1.label"
-        },
-        {
-          "value": "left_drawer",
-          "label": "t:sections.header.settings.layout.options__2.label"
-        }
+        { "value": "center_mega", "label": "t:sections.header.settings.layout.options__center_mega" },
+        { "value": "logo_left", "label": "t:sections.header.settings.layout.options__logo_left" },
+        { "value": "menu_left", "label": "t:sections.header.settings.layout.options__menu_left" },
+        { "value": "drawer", "label": "t:sections.header.settings.layout.options__drawer" }
       ],
       "default": "center_mega"
+    },
+    {
+      "type": "image_picker",
+      "id": "main_logo",
+      "label": "t:sections.header.settings.main_logo.label",
+      "info": "t:sections.header.settings.main_logo.info"
     },
     {
       "type": "link_list",
@@ -372,24 +395,61 @@
     },
     {
       "type": "checkbox",
-      "id": "transparent_home",
-      "label": "t:sections.header.settings.transparent_home.label",
-      "info": "t:sections.header.settings.transparent_home.info",
+      "id": "transparent",
+      "label": "t:sections.header.settings.transparent.label",
+      "info": "t:sections.header.settings.transparent.info",
       "default": false
+    },
+    {
+      "type": "select",
+      "id": "transparent_scope",
+      "label": "t:sections.header.settings.transparent_scope.label",
+      "options": [
+        { "value": "home", "label": "t:sections.header.settings.transparent_scope.options__home" },
+        { "value": "all", "label": "t:sections.header.settings.transparent_scope.options__all" }
+      ],
+      "default": "home",
+      "visible_if": "{{ section.settings.transparent }}"
     },
     {
       "type": "color_scheme",
       "id": "transparent_color_scheme",
       "label": "t:sections.header.settings.transparent_color_scheme.label",
       "info": "t:sections.header.settings.transparent_color_scheme.info",
-      "default": "scheme-1",
-      "visible_if": "{{ section.settings.transparent_home }}"
+      "default": "scheme-5",
+      "visible_if": "{{ section.settings.transparent }}"
     },
     {
       "type": "image_picker",
       "id": "transparent_logo",
       "label": "t:sections.header.settings.transparent_logo.label",
-      "visible_if": "{{ section.settings.transparent_home }}"
+      "info": "t:sections.header.settings.transparent_logo.info",
+      "visible_if": "{{ section.settings.transparent }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header_actions.content"
+    },
+    {
+      "type": "select",
+      "id": "actions_style",
+      "label": "t:sections.header.settings.actions_style.label",
+      "options": [
+        { "value": "icons", "label": "t:sections.header.settings.actions_style.options__icons" },
+        { "value": "text", "label": "t:sections.header.settings.actions_style.options__text" }
+      ],
+      "default": "icons"
+    },
+    {
+      "type": "select",
+      "id": "actions_letter_spacing",
+      "label": "t:sections.header.settings.actions_letter_spacing.label",
+      "options": [
+        { "value": "normal", "label": "t:sections.header.settings.actions_letter_spacing.options__normal" },
+        { "value": "wide", "label": "t:sections.header.settings.actions_letter_spacing.options__wide" }
+      ],
+      "default": "wide",
+      "visible_if": "{{ section.settings.actions_style == 'text' }}"
     },
     {
       "type": "checkbox",

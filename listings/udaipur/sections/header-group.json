@@ -36,7 +36,7 @@
     "header": {
       "type": "header",
       "settings": {
-        "layout": "left_drawer",
+        "layout": "logo_left",
         "menu": "main-menu",
         "customer_account_menu": "customer-account-main-menu",
         "sticky": true,

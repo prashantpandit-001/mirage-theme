@@ -646,14 +646,12 @@
       "name": "Header",
       "settings": {
         "layout": {
-          "label": "Layout",
-          "info": "Centered shows a mega menu below the logo. Left aligned keeps a few links inline and opens the full menu in a drawer.",
-          "options__1": {
-            "label": "Centered logo with mega menu"
-          },
-          "options__2": {
-            "label": "Left aligned logo with menu drawer"
-          }
+          "label": "Desktop layout",
+          "info": "On mobile, the menu always opens in a drawer.",
+          "options__center_mega": "Logo top center, menu below",
+          "options__logo_left": "Logo left, menu center",
+          "options__menu_left": "Logo center, menu left",
+          "options__drawer": "Menu drawer, logo center"
         },
         "menu": {
           "label": "Main menu"
@@ -662,7 +660,7 @@
           "label": "Customer account menu"
         },
         "sticky": {
-          "label": "Enable sticky header"
+          "label": "Sticky header"
         },
         "show_search": {
           "label": "Show search"
@@ -677,16 +675,39 @@
         "header_transparent": {
           "content": "Transparent header"
         },
-        "transparent_home": {
-          "label": "Show over the home page hero",
-          "info": "Applies when the first section on the home page is a hero with the full-width image layout."
-        },
         "transparent_color_scheme": {
-          "label": "Text color scheme over the hero",
-          "info": "Uses the scheme's text color. Pick one that contrasts with your hero image and overlay."
+          "label": "Text color scheme while transparent",
+          "info": "Uses the scheme's text color. Choose a light one for dark hero images."
         },
         "transparent_logo": {
-          "label": "Logo over the hero"
+          "label": "Transparent header logo",
+          "info": "Usually a white or light version of your logo."
+        },
+        "main_logo": {
+          "label": "Main logo",
+          "info": "Leave empty to use the logo from theme settings."
+        },
+        "transparent": {
+          "label": "Enable transparent header",
+          "info": "Shows over the first section when it is a hero with the full-width image layout. Becomes solid on scroll."
+        },
+        "transparent_scope": {
+          "label": "Use transparent header on",
+          "options__home": "Home page only",
+          "options__all": "All pages"
+        },
+        "header_actions": {
+          "content": "Search, account and cart"
+        },
+        "actions_style": {
+          "label": "Header actions style",
+          "options__icons": "Icons",
+          "options__text": "Text"
+        },
+        "actions_letter_spacing": {
+          "label": "Letter spacing",
+          "options__normal": "Normal",
+          "options__wide": "Wide"
         }
       },
       "blocks": {

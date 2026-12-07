@@ -16,6 +16,7 @@ export function openDialog(id, opener = document.activeElement) {
   const dialog = document.getElementById(id);
   if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
   openers.set(dialog, opener);
+  if (opener instanceof HTMLElement && opener.hasAttribute('aria-expanded')) opener.setAttribute('aria-expanded', 'true');
   dialog.classList.add('is-modal');
   dialog.showModal();
   const focusTarget = dialog.querySelector('[autofocus], [data-dialog-focus]');
@@ -64,6 +65,7 @@ document.addEventListener(
     if (!(dialog instanceof HTMLDialogElement)) return;
     dialog.classList.remove('is-modal');
     const opener = openers.get(dialog);
+    if (opener instanceof HTMLElement && opener.hasAttribute('aria-expanded')) opener.setAttribute('aria-expanded', 'false');
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     openers.delete(dialog);
   },
@@ -92,6 +94,10 @@ document.addEventListener('cart:updated', (event) => {
   document.querySelectorAll('[data-cart-count]').forEach((element) => {
     element.textContent = count > 0 ? String(count) : '';
     element.hidden = count === 0;
+  });
+  // Text style header: "Cart (0)" always shows the number, zero included.
+  document.querySelectorAll('[data-cart-count-text]').forEach((element) => {
+    element.textContent = String(count);
   });
   document.querySelectorAll('[data-cart-count-label]').forEach((element) => {
     element.textContent = t('cart_count', { count });
