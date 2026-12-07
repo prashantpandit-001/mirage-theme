@@ -1,0 +1,103 @@
+{%- doc -%}
+  Social proof slot without star ratings: a short, true statement such as a press mention,
+  a material certificate or a care promise. Review apps can be added as app blocks instead.
+{%- enddoc -%}
+{%- if block.settings.text != blank -%}
+  <div class="product-proof text-{{ block.settings.text_size }}" {{ block.shopify_attributes }}>
+    {%- if block.settings.icon != 'none' -%}
+      {% render 'icon', icon: block.settings.icon %}
+    {%- endif -%}
+    <div class="product-proof__text rte">
+      {{- block.settings.text -}}
+    </div>
+    {%- if block.settings.link != blank and block.settings.link_label != blank -%}
+      <a href="{{ block.settings.link }}" class="product-proof__link underline-grow">{{ block.settings.link_label | escape }}</a>
+    {%- endif -%}
+  </div>
+{%- elsif request.design_mode -%}
+  <p class="product-proof caption" {{ block.shopify_attributes }}>{{ 'blocks.product_proof.empty' | t }}</p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_proof.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.product_proof.settings.paragraph.content"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "t:labels.icon",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.icon.none"
+        },
+        {
+          "value": "check",
+          "label": "t:options.icon.check"
+        },
+        {
+          "value": "truck",
+          "label": "t:options.icon.truck"
+        },
+        {
+          "value": "store",
+          "label": "t:options.icon.store"
+        },
+        {
+          "value": "ruler",
+          "label": "t:options.icon.ruler"
+        },
+        {
+          "value": "globe",
+          "label": "t:options.icon.globe"
+        }
+      ],
+      "default": "check"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:labels.link_label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:labels.link"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "s"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_proof.name"
+    }
+  ]
+}
+{% endschema %}

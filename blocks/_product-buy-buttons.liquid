@@ -1,0 +1,43 @@
+{%- doc -%}
+  Add to cart, dynamic checkout, selling plans and gift card recipient form.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank -%}
+  {%- assign form_id = 'ProductForm-' | append: section.id -%}
+  <div class="product-buy" {{ block.shopify_attributes }}>
+    {% render 'buy-buttons',
+      product: product,
+      section_id: section.id,
+      form_id: form_id,
+      show_dynamic_checkout: block.settings.show_dynamic_checkout,
+      show_gift_card_recipient: block.settings.show_gift_card_recipient
+    %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_buy_buttons.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:blocks.product_buy_buttons.settings.show_dynamic_checkout.label",
+      "info": "t:blocks.product_buy_buttons.settings.show_dynamic_checkout.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_gift_card_recipient",
+      "label": "t:blocks.product_buy_buttons.settings.show_gift_card_recipient.label",
+      "info": "t:blocks.product_buy_buttons.settings.show_gift_card_recipient.info",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_buy_buttons.name"
+    }
+  ]
+}
+{% endschema %}

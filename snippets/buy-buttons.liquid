@@ -1,0 +1,161 @@
+{%- doc -%}
+  Product form: variant id, selling plans, gift card recipient fields, add to cart and
+  dynamic checkout. Quantity and option inputs elsewhere join the form with the `form` attribute.
+  Loads nothing itself; the section loads product-form.js.
+
+  @param {product} product - The product
+  @param {string} section_id - The section id
+  @param {string} form_id - Id for the product form
+  @param {boolean} [show_dynamic_checkout] - Show the dynamic checkout button. Default true.
+  @param {boolean} [show_gift_card_recipient] - Show the gift card recipient form for gift card products. Default true.
+{%- enddoc -%}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+
+  # A requested combination that does not exist leaves the first available variant selected.
+  assign combination_exists = true
+  for option in product.options_with_values
+    assign index = forloop.index0
+    if option.selected_value != variant.options[index]
+      assign combination_exists = false
+    endif
+  endfor
+
+  assign can_buy = false
+  if variant.available and combination_exists
+    assign can_buy = true
+  endif
+
+  assign is_preorder = false
+  if can_buy and variant.inventory_management == 'shopify' and variant.inventory_quantity <= 0 and variant.inventory_policy == 'continue'
+    assign is_preorder = true
+  endif
+
+  if show_dynamic_checkout == false
+    assign dynamic_checkout = false
+  else
+    assign dynamic_checkout = true
+  endif
+-%}
+<product-form class="buy-buttons" data-section="{{ section_id }}">
+  {%- form 'product', product, id: form_id, class: 'product-form', novalidate: 'novalidate' -%}
+    <input type="hidden" name="id" value="{{ variant.id }}" data-update-key="variant-id-{{ section_id }}">
+
+    {%- if product.selling_plan_groups.size > 0 -%}
+      <fieldset class="selling-plans" data-update-key="selling-plans-{{ section_id }}">
+        <legend class="label">{{ 'products.product.selling_plans.legend' | t }}</legend>
+        {%- unless product.requires_selling_plan -%}
+          <label class="selling-plans__option">
+            <input type="radio" name="selling_plan" value="" data-preserve {% unless variant.selected_selling_plan_allocation %}checked{% endunless %}>
+            <span class="selling-plans__label">{{ 'products.product.selling_plans.one_time' | t }}</span>
+            <span class="selling-plans__price">{{ variant.price | money }}</span>
+          </label>
+        {%- endunless -%}
+        {%- for group in product.selling_plan_groups -%}
+          {%- for plan in group.selling_plans -%}
+            {%- assign allocation = variant.selling_plan_allocations | where: 'selling_plan.id', plan.id | first -%}
+            <label class="selling-plans__option">
+              <input
+                type="radio"
+                name="selling_plan"
+                value="{{ plan.id }}"
+                data-preserve
+                {% if variant.selected_selling_plan_allocation.selling_plan.id == plan.id %}
+                  checked
+                {% elsif product.requires_selling_plan and forloop.first and forloop.parentloop.first %}
+                  checked
+                {% endif %}
+              >
+              <span class="selling-plans__label">
+                {%- if product.selling_plan_groups.size > 1 -%}{{ group.name | escape }} · {% endif -%}
+                {{- plan.name | escape -}}
+              </span>
+              {%- if allocation -%}
+                <span class="selling-plans__price">
+                  {{- allocation.price | money -}}
+                  {%- if allocation.compare_at_price > allocation.price -%}
+                    <s class="price__compare">
+                      <span class="visually-hidden">{{ 'products.price.regular_price' | t }}</span>
+                      {{- allocation.compare_at_price | money -}}
+                    </s>
+                  {%- endif -%}
+                </span>
+              {%- endif -%}
+              {%- if plan.description != blank -%}
+                <span class="selling-plans__description caption">{{ plan.description | escape }}</span>
+              {%- endif -%}
+            </label>
+          {%- endfor -%}
+        {%- endfor -%}
+      </fieldset>
+    {%- endif -%}
+
+    {%- if product.gift_card? and show_gift_card_recipient != false -%}
+      {%- assign recipient_id = 'Recipient-' | append: section_id -%}
+      <div class="gift-recipient">
+        <label class="checkbox gift-recipient__toggle" for="{{ recipient_id }}-toggle">
+          <input
+            type="checkbox"
+            id="{{ recipient_id }}-toggle"
+            name="properties[__shopify_send_gift_card_to_recipient]"
+            value="on"
+            data-gift-recipient-toggle
+            data-preserve
+          >
+          <span>{{ 'products.product.gift_card.send_to_recipient' | t }}</span>
+        </label>
+        <fieldset class="gift-recipient__fields" data-gift-recipient-fields disabled>
+          <legend class="visually-hidden">{{ 'products.product.gift_card.legend' | t }}</legend>
+          <div class="field">
+            <label class="field__label" for="{{ recipient_id }}-email">{{ 'products.product.gift_card.email' | t }}</label>
+            <input class="input" type="email" id="{{ recipient_id }}-email" name="properties[Recipient email]" autocomplete="email" required data-preserve>
+          </div>
+          <div class="field">
+            <label class="field__label" for="{{ recipient_id }}-name">{{ 'products.product.gift_card.name' | t }}</label>
+            <input class="input" type="text" id="{{ recipient_id }}-name" name="properties[Recipient name]" autocomplete="name" data-preserve>
+          </div>
+          <div class="field">
+            <label class="field__label" for="{{ recipient_id }}-message">{{ 'products.product.gift_card.message' | t }}</label>
+            <textarea class="textarea" id="{{ recipient_id }}-message" name="properties[Message]" rows="3" maxlength="200" data-preserve></textarea>
+          </div>
+          <div class="field">
+            <label class="field__label" for="{{ recipient_id }}-date">{{ 'products.product.gift_card.send_on' | t }}</label>
+            <input class="input" type="date" id="{{ recipient_id }}-date" name="properties[Send on]" pattern="\d{4}-\d{2}-\d{2}" data-preserve>
+          </div>
+          <input type="hidden" name="properties[__shopify_offset]" value="" data-timezone-offset>
+        </fieldset>
+      </div>
+    {%- endif -%}
+
+    <div class="buy-buttons__actions" data-main-buy>
+      <div class="buy-buttons__add" data-update-key="add-button-{{ section_id }}">
+        <button
+          type="submit"
+          name="add"
+          class="button button--full"
+          {% unless can_buy %}aria-disabled="true"{% endunless %}
+        >
+          <span>
+            {%- if combination_exists == false -%}
+              {{- 'products.product.unavailable' | t -}}
+            {%- elsif variant.available == false -%}
+              {{- 'products.product.sold_out' | t -}}
+            {%- elsif is_preorder -%}
+              {{- 'products.product.preorder' | t -}}
+            {%- else -%}
+              {{- 'products.product.add_to_cart' | t -}}
+            {%- endif -%}
+          </span>
+        </button>
+      </div>
+      {%- if dynamic_checkout -%}
+        {{ form | payment_button }}
+      {%- endif -%}
+    </div>
+    <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
+    <p class="form-message buy-buttons__status" role="status" data-form-status hidden>
+      <span>{{ 'products.product.added_to_cart' | t }}</span>
+      <a href="{{ routes.cart_url }}" class="underline-grow">{{ 'products.product.view_cart' | t }}</a>
+    </p>
+  {%- endform -%}
+</product-form>

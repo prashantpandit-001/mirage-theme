@@ -1,0 +1,172 @@
+{{ 'component-product.css' | asset_url | stylesheet_tag }}
+{{ 'component-gallery.css' | asset_url | stylesheet_tag }}
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+<script src="{{ 'variant-picker.js' | asset_url }}" type="module"></script>
+<script src="{{ 'media-gallery.js' | asset_url }}" type="module"></script>
+<script src="{{ 'recently-viewed.js' | asset_url }}" type="module"></script>
+{%- if section.settings.enable_sticky_bar -%}
+  <script src="{{ 'sticky-buy-bar.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign priority = false
+  if section.index == 1
+    assign priority = true
+  endif
+  assign form_id = 'ProductForm-' | append: section.id
+-%}
+
+<div
+  class="section main-product main-product--{{ section.settings.gallery_layout }} main-product--media-{{ section.settings.media_width }} color-{{ section.settings.color_scheme }}"
+  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
+  data-product-root
+  data-recently-viewed-url="{{ product.url }}"
+>
+  <div class="page-width main-product__grid">
+    <div class="main-product__media">
+      {% render 'product-media-gallery',
+        product: product,
+        section_id: section.id,
+        layout: section.settings.gallery_layout,
+        ratio: section.settings.media_ratio,
+        priority: priority,
+        lightbox: section.settings.enable_lightbox
+      %}
+    </div>
+
+    <div class="main-product__info{% if section.settings.sticky_info %} main-product__info--sticky{% endif %}">
+      <div class="main-product__blocks">
+        {% content_for 'blocks' %}
+      </div>
+    </div>
+  </div>
+
+  {%- if section.settings.enable_sticky_bar -%}
+    <sticky-buy-bar class="sticky-buy color-{{ section.settings.color_scheme }}" data-form="{{ form_id }}" inert>
+      <div class="sticky-buy__inner">
+        {%- if product.featured_media -%}
+          <span class="sticky-buy__image media ratio-portrait">
+            {{ product.featured_media.preview_image | image_url: width: 120 | image_tag: loading: 'lazy', widths: '60, 120', sizes: '3rem', alt: '' }}
+          </span>
+        {%- endif -%}
+        <div class="sticky-buy__text">
+          <p class="sticky-buy__title">{{ product.title | escape }}</p>
+          <div class="sticky-buy__price" data-update-key="sticky-price-{{ section.id }}">
+            {% render 'price', product: product, variant: variant, compact: true %}
+          </div>
+        </div>
+        <div class="sticky-buy__action" data-update-key="sticky-add-{{ section.id }}">
+          <button
+            type="submit"
+            name="add"
+            form="{{ form_id }}"
+            class="button"
+            {% unless variant.available %}aria-disabled="true"{% endunless %}
+          >
+            <span>
+              {%- if variant.available -%}
+                {{- 'products.product.add_to_cart' | t -}}
+              {%- else -%}
+                {{- 'products.product.sold_out' | t -}}
+              {%- endif -%}
+            </span>
+          </button>
+        </div>
+      </div>
+    </sticky-buy-bar>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_product.name",
+  "class": "section-main-product",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "blocks": [
+    { "type": "@app" },
+    { "type": "_product-title" },
+    { "type": "_product-price" },
+    { "type": "_product-proof" },
+    { "type": "_product-variant-picker" },
+    { "type": "_product-quantity" },
+    { "type": "_product-buy-buttons" },
+    { "type": "_product-size-guide" },
+    { "type": "_product-inventory" },
+    { "type": "_product-pickup" },
+    { "type": "_product-accordion" },
+    { "type": "_product-description" },
+    { "type": "text" },
+    { "type": "button" },
+    { "type": "custom-liquid" }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "gallery_layout",
+      "label": "t:sections.main_product.settings.gallery_layout.label",
+      "options": [
+        { "value": "rail", "label": "t:sections.main_product.settings.gallery_layout.options__1.label" },
+        { "value": "stacked", "label": "t:sections.main_product.settings.gallery_layout.options__2.label" }
+      ],
+      "default": "rail"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        { "value": "portrait", "label": "t:options.ratio.portrait" },
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "adapt", "label": "t:options.ratio.adapt" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "media_width",
+      "label": "t:sections.main_product.settings.media_width.label",
+      "options": [
+        { "value": "medium", "label": "t:options.size.m" },
+        { "value": "large", "label": "t:options.size.l" }
+      ],
+      "default": "large"
+    },
+    { "type": "checkbox", "id": "enable_lightbox", "label": "t:sections.main_product.settings.enable_lightbox.label", "default": true },
+    { "type": "checkbox", "id": "sticky_info", "label": "t:sections.main_product.settings.sticky_info.label", "default": true },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_bar",
+      "label": "t:sections.main_product.settings.enable_sticky_bar.label",
+      "info": "t:sections.main_product.settings.enable_sticky_bar.info",
+      "default": true
+    },
+    { "type": "header", "content": "t:labels.header_style" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "0", "label": "t:options.spacing.none" },
+        { "value": "0.5", "label": "t:options.size.s" },
+        { "value": "1", "label": "t:options.size.m" }
+      ],
+      "default": "0.5"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "0", "label": "t:options.spacing.none" },
+        { "value": "0.5", "label": "t:options.size.s" },
+        { "value": "1", "label": "t:options.size.m" }
+      ],
+      "default": "1"
+    }
+  ]
+}
+{% endschema %}

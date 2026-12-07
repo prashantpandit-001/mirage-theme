@@ -1,0 +1,42 @@
+{%- doc -%}
+  Product description shown in full (use the collapsible row block for a folded version).
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product.description != blank -%}
+  <div class="product-description rte text-{{ block.settings.text_size }}" {{ block.shopify_attributes }}>
+    {{- product.description -}}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_description.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "m"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_description.name"
+    }
+  ]
+}
+{% endschema %}

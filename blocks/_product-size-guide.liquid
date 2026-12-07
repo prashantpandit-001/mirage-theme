@@ -1,0 +1,87 @@
+{%- doc -%}
+  Size guide link that opens an accessible dialog. Content comes from a page (connect a
+  page reference metafield with dynamic sources) or from the text setting.
+{%- enddoc -%}
+{%- liquid
+  assign product = closest.product
+  assign size_name = settings.size_option_name | downcase | strip
+  assign has_size = false
+  for option in product.options
+    assign option_key = option | downcase | strip
+    if option_key == size_name
+      assign has_size = true
+    endif
+  endfor
+  if block.settings.only_with_size == false
+    assign has_size = true
+  endif
+  capture content
+    if block.settings.page != blank
+      echo block.settings.page.content
+    else
+      echo block.settings.content
+    endif
+  endcapture
+  assign dialog_id = 'SizeGuide-' | append: block.id
+-%}
+{%- if has_size and content != blank or request.design_mode -%}
+  <div class="product-size-guide text-s" {{ block.shopify_attributes }}>
+    <button type="button" class="product-size-guide__open" data-dialog-open="{{ dialog_id }}" aria-haspopup="dialog">
+      {% render 'icon', icon: 'ruler' %}
+      <span class="underline-grow">{{ block.settings.label | default: 'products.product.size_guide' | t | escape }}</span>
+    </button>
+    <dialog id="{{ dialog_id }}" class="modal size-guide" aria-labelledby="{{ dialog_id }}-title">
+      <div class="dialog__header">
+        <h2 class="dialog__title" id="{{ dialog_id }}-title">
+          {%- if block.settings.page != blank -%}{{ block.settings.page.title | escape }}{%- else -%}{{ 'products.product.size_guide' | t }}{%- endif -%}
+        </h2>
+        <button type="button" class="icon-button" data-dialog-close>
+          {% render 'icon', icon: 'close' %}
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+        </button>
+      </div>
+      <div class="dialog__body rte size-guide__body">
+        {%- if content != blank -%}
+          {{- content -}}
+        {%- else -%}
+          <p class="caption">{{ 'blocks.product_size_guide.empty' | t }}</p>
+        {%- endif -%}
+      </div>
+    </dialog>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_size_guide.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:labels.button_label"
+    },
+    {
+      "type": "page",
+      "id": "page",
+      "label": "t:blocks.product_size_guide.settings.page.label",
+      "info": "t:blocks.product_size_guide.settings.page.info"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "t:blocks.product_size_guide.settings.content.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "only_with_size",
+      "label": "t:blocks.product_size_guide.settings.only_with_size.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_size_guide.name"
+    }
+  ]
+}
+{% endschema %}

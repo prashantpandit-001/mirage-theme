@@ -1,0 +1,59 @@
+{%- doc -%}
+  Quantity selector that respects quantity rules. Joins the product form with the form attribute.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign variant = product.selected_or_first_available_variant
+    assign rule = variant.quantity_rule
+    assign form_id = 'ProductForm-' | append: section.id
+    assign input_id = 'Quantity-' | append: section.id
+  -%}
+  <div class="product-quantity field" {{ block.shopify_attributes }}>
+    <label class="field__label label" for="{{ input_id }}">{{ 'products.product.quantity.label' | t }}</label>
+    <div data-update-key="quantity-{{ block.id }}">
+      <quantity-input class="quantity">
+        <button type="button" class="icon-button quantity__button" data-step="-1">
+          {% render 'icon', icon: 'minus' %}
+          <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: title: product.title | escape }}</span>
+        </button>
+        <input
+          class="quantity__input"
+          type="number"
+          id="{{ input_id }}"
+          name="quantity"
+          form="{{ form_id }}"
+          value="{{ rule.min }}"
+          min="{{ rule.min }}"
+          {% if rule.max %}max="{{ rule.max }}"{% endif %}
+          step="{{ rule.increment }}"
+          inputmode="numeric"
+          data-preserve
+        >
+        <button type="button" class="icon-button quantity__button" data-step="1">
+          {% render 'icon', icon: 'plus' %}
+          <span class="visually-hidden">{{ 'products.product.quantity.increase' | t: title: product.title | escape }}</span>
+        </button>
+      </quantity-input>
+      {%- if rule.min > 1 or rule.max or rule.increment > 1 -%}
+        <p class="quantity__rules caption">
+          {%- if rule.increment > 1 -%}{{ 'products.product.quantity.multiples_of' | t: quantity: rule.increment }} {% endif -%}
+          {%- if rule.min > 1 -%}{{ 'products.product.quantity.minimum_of' | t: quantity: rule.min }} {% endif -%}
+          {%- if rule.max -%}{{ 'products.product.quantity.maximum_of' | t: quantity: rule.max }}{%- endif -%}
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_quantity.name",
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:blocks.product_quantity.name"
+    }
+  ]
+}
+{% endschema %}

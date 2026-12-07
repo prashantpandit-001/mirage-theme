@@ -1,0 +1,157 @@
+{%- doc -%}
+  Product media gallery. Three layouts:
+  - rail: thumbnail rail with a shaped main image (follows the media shape setting)
+  - stacked: full-width images stacked on desktop, swipe gallery on mobile
+  - swipe: compact swipe gallery (quick view)
+  The selected variant's media is shown first. Loads media-gallery.js.
+
+  @param {product} product - The product
+  @param {string} section_id - The section id, used for unique ids and variant events
+  @param {string} [layout] - rail, stacked or swipe. Default rail.
+  @param {boolean} [priority] - Load the first image as the LCP image
+  @param {boolean} [lightbox] - Allow opening images full screen. Default true.
+  @param {string} [ratio] - portrait, square or adapt. Default portrait.
+{%- enddoc -%}
+{%- liquid
+  assign layout = layout | default: 'rail'
+  assign ratio = ratio | default: 'portrait'
+  if lightbox == false
+    assign use_lightbox = false
+  else
+    assign use_lightbox = true
+  endif
+  assign featured = product.selected_or_first_available_variant.featured_media | default: product.featured_media
+  assign track_id = 'GalleryTrack-' | append: section_id
+  assign lightbox_id = 'Lightbox-' | append: section_id
+  assign media_count = product.media.size
+
+  case layout
+    when 'stacked'
+      assign sizes = '(min-width: 990px) 58vw, 100vw'
+    when 'swipe'
+      assign sizes = '(min-width: 750px) 40vw, 90vw'
+    else
+      assign sizes = '(min-width: 990px) 48vw, 100vw'
+  endcase
+-%}
+<media-gallery
+  class="gallery gallery--{{ layout }}"
+  data-section="{{ section_id }}"
+  {% if use_lightbox %}data-lightbox="{{ lightbox_id }}"{% endif %}
+>
+  {%- if media_count == 0 -%}
+    <div class="gallery__viewport">
+      <div class="gallery__placeholder media ratio-{{ ratio }}">
+        {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      </div>
+    </div>
+  {%- else -%}
+    {%- if layout == 'rail' and media_count > 1 -%}
+      <ul class="gallery__thumbs" role="list" aria-label="{{ 'products.product.media.thumbnails' | t }}">
+{%- assign position = 0 -%}
+        {%- for pass in (1..2) -%}
+          {%- for media in product.media -%}
+            {%- if pass == 1 and media.id != featured.id -%}{%- continue -%}{%- endif -%}
+            {%- if pass == 2 and media.id == featured.id -%}{%- continue -%}{%- endif -%}
+            {%- assign position = position | plus: 1 -%}
+            {%- assign index0 = position | minus: 1 -%}
+          <li>
+            <button
+              type="button"
+              class="gallery__thumb media ratio-{{ ratio }}"
+              data-thumb="{{ index0 }}"
+              aria-controls="{{ track_id }}"
+              {% if position == 1 %}aria-current="true"{% endif %}
+            >
+              {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', sizes: '5rem', widths: '80, 160', alt: '' }}
+              <span class="visually-hidden">{{ 'products.product.media.show_item' | t: index: position, count: media_count }}</span>
+            </button>
+          </li>
+          {%- endfor -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    <div class="gallery__viewport">
+      <ul
+        id="{{ track_id }}"
+        class="gallery__track"
+        role="list"
+        tabindex="0"
+        aria-label="{{ 'products.product.media.gallery' | t: title: product.title | escape }}"
+      >
+{%- assign position = 0 -%}
+        {%- for pass in (1..2) -%}
+          {%- for media in product.media -%}
+            {%- if pass == 1 and media.id != featured.id -%}{%- continue -%}{%- endif -%}
+            {%- if pass == 2 and media.id == featured.id -%}{%- continue -%}{%- endif -%}
+            {%- assign position = position | plus: 1 -%}
+            {%- assign index0 = position | minus: 1 -%}
+          {%- liquid
+            assign is_priority = false
+            if position == 1 and priority
+              assign is_priority = true
+            endif
+            capture media_label
+              if media.media_type == 'model'
+                echo 'products.product.media.view_model' | t
+              else
+                echo 'products.product.media.play_video' | t
+              endif
+            endcapture
+          -%}
+          <li
+            class="gallery__slide{% if position == 1 %} is-active{% endif %}"
+            data-media-id="{{ media.id }}"
+            data-index="{{ index0 }}"
+            data-media-type="{{ media.media_type }}"
+          >
+            <div
+              class="gallery__media media ratio-{{ ratio }}{% if layout == 'rail' %} media--shaped{% endif %}"
+              {% if ratio == 'adapt' %}style="--ratio: {{ media.aspect_ratio | default: 0.8 }};"{% endif %}
+            >
+              {% render 'product-media', media: media, sizes: sizes, priority: is_priority, label: media_label %}
+            </div>
+            {%- if use_lightbox and media.media_type == 'image' -%}
+              <button type="button" class="gallery__zoom" data-zoom="{{ index0 }}" aria-haspopup="dialog">
+                <span class="visually-hidden">{{ 'products.product.media.open_zoom' | t: index: position, count: media_count }}</span>
+              </button>
+            {%- endif -%}
+          </li>
+          {%- endfor -%}
+        {%- endfor -%}
+      </ul>
+
+      {%- if media_count > 1 -%}
+        <p class="gallery__counter caption" aria-hidden="true">
+          <span data-gallery-current>1</span> / {{ media_count }}
+        </p>
+      {%- endif -%}
+    </div>
+
+    {%- if use_lightbox -%}
+      <dialog id="{{ lightbox_id }}" class="lightbox" aria-label="{{ 'products.product.media.zoom_label' | t | escape }}">
+        <button type="button" class="icon-button lightbox__close" data-dialog-close autofocus>
+          {% render 'icon', icon: 'close' %}
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+        </button>
+        <ul class="lightbox__list" role="list" tabindex="0">
+{%- assign position = 0 -%}
+        {%- for pass in (1..2) -%}
+          {%- for media in product.media -%}
+            {%- if pass == 1 and media.id != featured.id -%}{%- continue -%}{%- endif -%}
+            {%- if pass == 2 and media.id == featured.id -%}{%- continue -%}{%- endif -%}
+            {%- assign position = position | plus: 1 -%}
+            {%- assign index0 = position | minus: 1 -%}
+            {%- if media.media_type == 'image' -%}
+              <li class="lightbox__item" data-index="{{ index0 }}">
+                {{ media | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '1080, 1600, 2400', class: 'lightbox__image' }}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        </ul>
+      </dialog>
+    {%- endif -%}
+  {%- endif -%}
+</media-gallery>

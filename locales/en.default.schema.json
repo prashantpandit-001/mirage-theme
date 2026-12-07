@@ -72,7 +72,8 @@
     "header_style": "Style",
     "image_ratio": "Image ratio",
     "layout": "Layout",
-    "link_label": "Link label"
+    "link_label": "Link label",
+    "icon": "Icon"
   },
   "options": {
     "alignment": {
@@ -131,10 +132,24 @@
       "portrait": "Portrait",
       "square": "Square",
       "landscape": "Landscape",
-      "wide": "Wide"
+      "wide": "Wide",
+      "adapt": "Adapt to image"
     },
     "spacing": {
       "none": "None"
+    },
+    "icon": {
+      "none": "None",
+      "check": "Check mark",
+      "truck": "Truck",
+      "store": "Store",
+      "ruler": "Ruler",
+      "globe": "Globe"
+    },
+    "picker": {
+      "swatch": "Swatches",
+      "button": "Buttons",
+      "dropdown": "Dropdown"
     }
   },
   "settings_schema": {
@@ -1013,6 +1028,149 @@
       "presets": {
         "name": "Divider"
       }
+    },
+    "main_product": {
+      "name": "Product information",
+      "settings": {
+        "gallery_layout": {
+          "label": "Gallery layout",
+          "options__1": {
+            "label": "Thumbnail rail"
+          },
+          "options__2": {
+            "label": "Stacked"
+          }
+        },
+        "media_width": {
+          "label": "Media width"
+        },
+        "enable_lightbox": {
+          "label": "Open images in full screen"
+        },
+        "sticky_info": {
+          "label": "Keep product information visible while scrolling"
+        },
+        "enable_sticky_bar": {
+          "label": "Show sticky add to cart bar on mobile",
+          "info": "Appears after the add to cart button scrolls out of view."
+        }
+      }
+    },
+    "quick_view": {
+      "name": "Quick view"
+    },
+    "product_card_fragment": {
+      "name": "Product card"
+    },
+    "product_recommendations": {
+      "name": "Product recommendations",
+      "settings": {
+        "paragraph": {
+          "content": "Recommendations are based on order and product data and improve over time."
+        },
+        "intent": {
+          "label": "Recommendation type",
+          "options__1": {
+            "label": "Related products"
+          },
+          "options__2": {
+            "label": "Complementary products"
+          }
+        }
+      },
+      "presets": {
+        "name": "Product recommendations"
+      }
+    },
+    "recently_viewed": {
+      "name": "Recently viewed",
+      "settings": {
+        "paragraph": {
+          "content": "Shows products the customer viewed on this device. Hidden until there are some."
+        }
+      },
+      "presets": {
+        "name": "Recently viewed"
+      }
+    },
+    "main_collection": {
+      "name": "Product grid",
+      "settings": {
+        "header_banner": {
+          "content": "Collection header"
+        },
+        "show_header": {
+          "label": "Show collection header"
+        },
+        "header_layout": {
+          "options__1": {
+            "label": "Banner"
+          },
+          "options__2": {
+            "label": "Editorial"
+          }
+        },
+        "show_image": {
+          "label": "Show collection image"
+        },
+        "show_description": {
+          "label": "Show collection description"
+        },
+        "header_grid": {
+          "content": "Product grid"
+        },
+        "products_per_page": {
+          "label": "Products per page"
+        },
+        "pagination_type": {
+          "label": "Pagination",
+          "options__1": {
+            "label": "Page numbers"
+          },
+          "options__2": {
+            "label": "Load more button"
+          }
+        },
+        "header_filters": {
+          "content": "Filtering and sorting"
+        },
+        "enable_filtering": {
+          "label": "Enable filtering",
+          "info": "Customize filters with the Search and Discovery app."
+        },
+        "filter_layout": {
+          "label": "Filter layout on desktop",
+          "options__1": {
+            "label": "Sidebar"
+          },
+          "options__2": {
+            "label": "Drawer"
+          }
+        },
+        "enable_sorting": {
+          "label": "Enable sorting"
+        }
+      }
+    },
+    "main_list_collections": {
+      "name": "Collections list page",
+      "settings": {
+        "sort": {
+          "label": "Sort collections",
+          "options__1": {
+            "label": "Alphabetically, A to Z"
+          },
+          "options__2": {
+            "label": "Alphabetically, Z to A"
+          },
+          "options__3": {
+            "label": "Product count, high to low"
+          },
+          "options__4": {
+            "label": "Default order"
+          }
+        }
+      }
     }
   },
   "blocks": {
@@ -1062,6 +1220,140 @@
         "custom_liquid": {
           "label": "Liquid code",
           "info": "Add app snippets or other code to create advanced customizations."
+        }
+      }
+    },
+    "product_title": {
+      "name": "Product title",
+      "settings": {
+        "show_vendor": {
+          "label": "Show vendor"
+        },
+        "show_badges": {
+          "label": "Show badges"
+        }
+      }
+    },
+    "product_price": {
+      "name": "Price",
+      "settings": {
+        "show_tax_note": {
+          "label": "Show tax and shipping note"
+        },
+        "show_installments": {
+          "label": "Show installments",
+          "info": "Shows Shop Pay Installments when it is available for the store."
+        }
+      }
+    },
+    "product_proof": {
+      "name": "Social proof",
+      "settings": {
+        "paragraph": {
+          "content": "Share a short, true statement, such as a press mention or a material certificate. To show reviews, add a review app block."
+        }
+      }
+    },
+    "product_variant_picker": {
+      "name": "Variant picker",
+      "settings": {
+        "paragraph": {
+          "content": "The size and color option names are set in theme settings under product cards."
+        },
+        "color_style": {
+          "label": "Color style"
+        },
+        "size_style": {
+          "label": "Size style"
+        },
+        "other_style": {
+          "label": "Other options style"
+        }
+      }
+    },
+    "product_quantity": {
+      "name": "Quantity selector"
+    },
+    "product_buy_buttons": {
+      "name": "Buy buttons",
+      "settings": {
+        "show_dynamic_checkout": {
+          "label": "Show dynamic checkout button",
+          "info": "Lets customers check out directly with a familiar payment method."
+        },
+        "show_gift_card_recipient": {
+          "label": "Show gift card recipient form",
+          "info": "Lets customers send gift cards to a recipient on a scheduled date."
+        }
+      }
+    },
+    "product_inventory": {
+      "name": "Inventory status",
+      "settings": {
+        "low_stock_threshold": {
+          "label": "Low stock threshold",
+          "info": "Shows a low stock message at or below this quantity. Requires inventory tracking."
+        },
+        "show_in_stock": {
+          "label": "Show in stock message"
+        },
+        "preorder_message": {
+          "label": "Pre-order message",
+          "info": "Shown when a variant is out of stock and set to continue selling."
+        }
+      }
+    },
+    "product_pickup": {
+      "name": "Pickup availability",
+      "settings": {
+        "paragraph": {
+          "content": "Shows local pickup options for the selected variant when local pickup is turned on."
+        }
+      }
+    },
+    "product_accordion": {
+      "name": "Collapsible row",
+      "settings": {
+        "source": {
+          "label": "Content",
+          "options__1": {
+            "label": "Text"
+          },
+          "options__2": {
+            "label": "Product description"
+          },
+          "options__3": {
+            "label": "Page"
+          }
+        },
+        "content": {
+          "label": "Text",
+          "info": "Connect a metafield to show product-specific content."
+        },
+        "page": {
+          "label": "Page",
+          "info": "Used when the content is set to page."
+        },
+        "open": {
+          "label": "Open by default"
+        }
+      }
+    },
+    "product_description": {
+      "name": "Description"
+    },
+    "product_size_guide": {
+      "name": "Size guide",
+      "settings": {
+        "page": {
+          "label": "Page",
+          "info": "Connect a page reference metafield to show a size guide per product."
+        },
+        "content": {
+          "label": "Text"
+        },
+        "only_with_size": {
+          "label": "Only show for products with a size option"
         }
       }
     }

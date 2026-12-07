@@ -1,5 +1,7 @@
 {%- doc -%}
   Product badges computed from real product data only (never simulated urgency).
+  Merchants can add their own badge with a product tag "badge:Text" or the single line text
+  metafield custom.badge. The tag "new" shows the new badge regardless of publish date.
 
   @param {product} product - The product
   @param {variant} [variant] - Variant to evaluate stock badges for; defaults to the selected or first available variant
@@ -22,19 +24,39 @@
       assign badges = badges | append: 'low_stock,'
     endif
 
-    if settings.badge_show_new and product.published_at
-      assign now_seconds = 'now' | date: '%s' | plus: 0
-      assign published_seconds = product.published_at | date: '%s' | plus: 0
-      assign age_days = now_seconds | minus: published_seconds | divided_by: 86400
-      if age_days <= settings.badge_new_days
+    if settings.badge_show_new
+      assign tags_lower = product.tags | join: '|' | downcase | split: '|'
+      if tags_lower contains 'new'
         assign badges = badges | append: 'new,'
+      elsif product.published_at
+        assign now_seconds = 'now' | date: '%s' | plus: 0
+        assign published_seconds = product.published_at | date: '%s' | plus: 0
+        assign age_days = now_seconds | minus: published_seconds | divided_by: 86400
+        if age_days <= settings.badge_new_days
+          assign badges = badges | append: 'new,'
+        endif
       endif
     endif
   endif
 
+  assign custom_badges = ''
+  if product.metafields.custom.badge.value != blank
+    assign custom_badges = product.metafields.custom.badge.value | append: '|'
+  endif
+  for tag in product.tags
+    assign tag_start = tag | slice: 0, 6 | downcase
+    if tag_start == 'badge:'
+      assign tag_text = tag | slice: 6, 60 | strip
+      if tag_text != blank
+        assign custom_badges = custom_badges | append: tag_text | append: '|'
+      endif
+    endif
+  endfor
+  assign custom_list = custom_badges | split: '|'
+
   assign badge_list = badges | split: ','
 -%}
-{%- if badge_list.size > 0 -%}
+{%- if badge_list.size > 0 or custom_list.size > 0 -%}
   <ul class="badges {{ class }}" role="list">
     {%- for badge in badge_list -%}
       <li>
@@ -61,6 +83,9 @@
             <span class="badge badge--soft">{{ 'products.badges.new' | t }}</span>
         {%- endcase -%}
       </li>
+    {%- endfor -%}
+    {%- for text in custom_list -%}
+      <li><span class="badge badge--soft">{{ text | escape }}</span></li>
     {%- endfor -%}
   </ul>
 {%- endif -%}

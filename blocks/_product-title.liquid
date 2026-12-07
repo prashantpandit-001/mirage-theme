@@ -1,0 +1,89 @@
+{%- doc -%}
+  Product title with optional vendor and badges. Badges update with the selected variant.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank -%}
+  <div class="product-title" {{ block.shopify_attributes }}>
+    {%- if block.settings.show_vendor and product.vendor != blank -%}
+      <p class="product-title__vendor label">{{ product.vendor | link_to_vendor }}</p>
+    {%- endif -%}
+    <{{ block.settings.tag }} class="product-title__heading {{ block.settings.heading_size }}">
+      {{- product.title | escape -}}
+    </{{ block.settings.tag }}>
+    {%- if block.settings.show_badges -%}
+      <div data-update-key="badges-{{ block.id }}">
+        {% render 'product-badges', product: product, variant: product.selected_or_first_available_variant, class: 'product-title__badges' %}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_title.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.l"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.xl"
+        }
+      ],
+      "default": "heading-l"
+    },
+    {
+      "type": "select",
+      "id": "tag",
+      "label": "t:labels.heading_tag",
+      "info": "t:labels.heading_tag_info",
+      "options": [
+        {
+          "value": "h1",
+          "label": "t:options.heading_tag.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.heading_tag.h2"
+        },
+        {
+          "value": "p",
+          "label": "t:options.heading_tag.p"
+        }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "t:blocks.product_title.settings.show_vendor.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "t:blocks.product_title.settings.show_badges.label",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_title.name"
+    }
+  ]
+}
+{% endschema %}

@@ -1,17 +1,140 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
-      "type": "product",
-      "settings": {}
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "_product-title",
+          "settings": {
+            "heading_size": "heading-l",
+            "tag": "h1",
+            "show_vendor": false,
+            "show_badges": true
+          }
+        },
+        "price": {
+          "type": "_product-price",
+          "settings": {
+            "text_size": "l",
+            "show_tax_note": true,
+            "show_installments": true
+          }
+        },
+        "proof": {
+          "type": "_product-proof",
+          "settings": {
+            "icon": "check",
+            "text": "Cut and finished by hand in small batches",
+            "text_size": "s"
+          }
+        },
+        "variant_picker": {
+          "type": "_product-variant-picker",
+          "settings": {
+            "color_style": "swatch",
+            "size_style": "button",
+            "other_style": "button"
+          }
+        },
+        "size_guide": {
+          "type": "_product-size-guide",
+          "settings": {
+            "only_with_size": true
+          }
+        },
+        "quantity": {
+          "type": "_product-quantity",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "_product-buy-buttons",
+          "settings": {
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true
+          }
+        },
+        "inventory": {
+          "type": "_product-inventory",
+          "settings": {
+            "low_stock_threshold": 5,
+            "show_in_stock": false,
+            "text_size": "s"
+          }
+        },
+        "pickup": {
+          "type": "_product-pickup",
+          "settings": {}
+        },
+        "description": {
+          "type": "_product-accordion",
+          "settings": {
+            "heading": "Description",
+            "icon": "none",
+            "source": "description",
+            "open": true,
+            "text_size": "s"
+          }
+        },
+        "size_fit": {
+          "type": "_product-accordion",
+          "settings": {
+            "heading": "Size and fit",
+            "icon": "ruler",
+            "source": "text",
+            "content": "<p>Add fit notes, model measurements and the size the model wears. Connect a metafield to show product-specific details.</p>",
+            "open": false,
+            "text_size": "s"
+          }
+        },
+        "care": {
+          "type": "_product-accordion",
+          "settings": {
+            "heading": "Materials and care",
+            "icon": "none",
+            "source": "text",
+            "content": "<p>Describe the fabric and how to care for it.</p>",
+            "open": false,
+            "text_size": "s"
+          }
+        },
+        "shipping": {
+          "type": "_product-accordion",
+          "settings": {
+            "heading": "Shipping and returns",
+            "icon": "truck",
+            "source": "text",
+            "content": "<p>Share delivery times and your return policy.</p>",
+            "open": false,
+            "text_size": "s"
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "proof",
+        "variant_picker",
+        "size_guide",
+        "quantity",
+        "buy_buttons",
+        "inventory",
+        "pickup",
+        "description",
+        "size_fit",
+        "care",
+        "shipping"
+      ],
+      "settings": {
+        "gallery_layout": "rail",
+        "media_ratio": "portrait",
+        "media_width": "large",
+        "enable_lightbox": true,
+        "sticky_info": true,
+        "enable_sticky_bar": true,
+        "color_scheme": "scheme-1",
+        "spacing_top": "0.5",
+        "spacing_bottom": "1"
+      }
     }
   },
   "order": [

@@ -1,0 +1,84 @@
+{%- doc -%}
+  Variant picker block. See snippets/variant-picker.liquid.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank and product.has_only_default_variant == false -%}
+  <div class="product-variants" {{ block.shopify_attributes }}>
+    {% render 'variant-picker',
+      product: product,
+      section_id: section.id,
+      color_style: block.settings.color_style,
+      size_style: block.settings.size_style,
+      other_style: block.settings.other_style
+    %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_variant_picker.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.product_variant_picker.settings.paragraph.content"
+    },
+    {
+      "type": "select",
+      "id": "color_style",
+      "label": "t:blocks.product_variant_picker.settings.color_style.label",
+      "options": [
+        {
+          "value": "swatch",
+          "label": "t:options.picker.swatch"
+        },
+        {
+          "value": "button",
+          "label": "t:options.picker.button"
+        },
+        {
+          "value": "dropdown",
+          "label": "t:options.picker.dropdown"
+        }
+      ],
+      "default": "swatch"
+    },
+    {
+      "type": "select",
+      "id": "size_style",
+      "label": "t:blocks.product_variant_picker.settings.size_style.label",
+      "options": [
+        {
+          "value": "button",
+          "label": "t:options.picker.button"
+        },
+        {
+          "value": "dropdown",
+          "label": "t:options.picker.dropdown"
+        }
+      ],
+      "default": "button"
+    },
+    {
+      "type": "select",
+      "id": "other_style",
+      "label": "t:blocks.product_variant_picker.settings.other_style.label",
+      "options": [
+        {
+          "value": "button",
+          "label": "t:options.picker.button"
+        },
+        {
+          "value": "dropdown",
+          "label": "t:options.picker.dropdown"
+        }
+      ],
+      "default": "button"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_variant_picker.name"
+    }
+  ]
+}
+{% endschema %}

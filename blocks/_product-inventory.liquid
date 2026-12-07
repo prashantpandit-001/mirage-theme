@@ -1,0 +1,102 @@
+{%- doc -%}
+  Stock message for the selected variant: pre-order, low stock (merchant threshold) or in stock.
+  Uses real inventory only.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign variant = product.selected_or_first_available_variant
+    assign state = ''
+    if variant.available and variant.inventory_management == 'shopify'
+      if variant.inventory_quantity <= 0 and variant.inventory_policy == 'continue'
+        assign state = 'preorder'
+      elsif variant.inventory_quantity > 0 and variant.inventory_quantity <= block.settings.low_stock_threshold
+        assign state = 'low'
+      elsif block.settings.show_in_stock
+        assign state = 'in_stock'
+      endif
+    elsif variant.available and block.settings.show_in_stock
+      assign state = 'in_stock'
+    endif
+  -%}
+  <div class="product-inventory text-{{ block.settings.text_size }}" data-update-key="inventory-{{ block.id }}" {{ block.shopify_attributes }}>
+    {%- case state -%}
+      {%- when 'preorder' -%}
+        <p class="product-inventory__message product-inventory__message--preorder">
+          {% render 'icon', icon: 'truck' %}
+          <span>
+            {%- if block.settings.preorder_message != blank -%}
+              {{- block.settings.preorder_message | escape -}}
+            {%- else -%}
+              {{- 'products.product.inventory.preorder' | t -}}
+            {%- endif -%}
+          </span>
+        </p>
+      {%- when 'low' -%}
+        <p class="product-inventory__message product-inventory__message--low">
+          <span class="product-inventory__dot" aria-hidden="true"></span>
+          <span>{{ 'products.product.inventory.low_stock' | t: count: variant.inventory_quantity }}</span>
+        </p>
+      {%- when 'in_stock' -%}
+        <p class="product-inventory__message">
+          <span class="product-inventory__dot product-inventory__dot--ok" aria-hidden="true"></span>
+          <span>{{ 'products.product.inventory.in_stock' | t }}</span>
+        </p>
+    {%- endcase -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_inventory.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "low_stock_threshold",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "label": "t:blocks.product_inventory.settings.low_stock_threshold.label",
+      "info": "t:blocks.product_inventory.settings.low_stock_threshold.info",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_in_stock",
+      "label": "t:blocks.product_inventory.settings.show_in_stock.label",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "preorder_message",
+      "label": "t:blocks.product_inventory.settings.preorder_message.label",
+      "info": "t:blocks.product_inventory.settings.preorder_message.info"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "s"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_inventory.name"
+    }
+  ]
+}
+{% endschema %}

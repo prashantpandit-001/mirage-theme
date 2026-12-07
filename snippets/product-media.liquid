@@ -1,0 +1,43 @@
+{%- doc -%}
+  One product media item: image, hosted video, external video or 3D model.
+  Video and 3D models load only when the visitor asks for them (deferred-media.js).
+
+  @param {object} media - The product media
+  @param {string} sizes - The sizes attribute for the image
+  @param {boolean} [priority] - Eager load with high fetch priority (LCP only)
+  @param {string} [label] - Accessible name for the play or view control
+{%- enddoc -%}
+{%- liquid
+  assign poster = media.preview_image
+  assign widths = '360, 540, 720, 900, 1080, 1296, 1512, 1728, 2048'
+-%}
+{%- case media.media_type -%}
+  {%- when 'image' -%}
+    {% render 'responsive-image', image: media, sizes: sizes, widths: widths, priority: priority %}
+  {%- when 'video', 'external_video', 'model' -%}
+    <deferred-media class="product-media__deferred">
+      <button type="button" class="product-media__poster" data-deferred-trigger>
+        {%- if poster -%}
+          {% render 'responsive-image', image: poster, sizes: sizes, widths: widths, priority: priority, alt: '' %}
+        {%- endif -%}
+        <span class="product-media__play">
+          {%- if media.media_type == 'model' -%}
+            {% render 'icon', icon: 'grid' %}
+          {%- else -%}
+            {% render 'icon', icon: 'play' %}
+          {%- endif -%}
+          <span class="visually-hidden">{{ label | escape }}</span>
+        </span>
+      </button>
+      <template>
+        {%- case media.media_type -%}
+          {%- when 'video' -%}
+            {{ media | video_tag: controls: true, autoplay: true, playsinline: true, preload: 'none', class: 'product-media__player' }}
+          {%- when 'external_video' -%}
+            {{ media | external_video_url: autoplay: true, rel: 0, playsinline: 1 | external_video_tag: class: 'product-media__player', loading: 'lazy' }}
+          {%- when 'model' -%}
+            {{ media | model_viewer_tag: reveal: 'interaction', toggleable: true, class: 'product-media__player' }}
+        {%- endcase -%}
+      </template>
+    </deferred-media>
+{%- endcase -%}

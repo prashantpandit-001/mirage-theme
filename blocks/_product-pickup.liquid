@@ -1,0 +1,63 @@
+{%- doc -%}
+  Pickup availability for the selected variant. Updates with the variant through the section render.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign variant = product.selected_or_first_available_variant
+    assign pickup_locations = variant.store_availabilities | where: 'pick_up_enabled', true
+  -%}
+  <div class="product-pickup text-s" data-update-key="pickup-{{ block.id }}" {{ block.shopify_attributes }}>
+    {%- if pickup_locations.size > 0 -%}
+      {%- assign first = pickup_locations.first -%}
+      <div class="product-pickup__summary">
+        {% render 'icon', icon: 'store' %}
+        <div>
+          {%- if first.available -%}
+            <p>{{ 'products.product.pickup.available_at_html' | t: location: first.location.name }}</p>
+            <p class="caption">{{ first.pick_up_time | escape }}</p>
+          {%- else -%}
+            <p>{{ 'products.product.pickup.unavailable_at_html' | t: location: first.location.name }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+      {%- if pickup_locations.size > 1 -%}
+        <details class="product-pickup__more">
+          <summary class="underline-grow">{{ 'products.product.pickup.view_all' | t }}</summary>
+          <ul class="product-pickup__list" role="list">
+            {%- for availability in pickup_locations -%}
+              <li>
+                <p class="product-pickup__name">{{ availability.location.name | escape }}</p>
+                <p class="caption">
+                  {%- if availability.available -%}
+                    {{ 'products.product.pickup.available' | t }} · {{ availability.pick_up_time | escape }}
+                  {%- else -%}
+                    {{ 'products.product.pickup.unavailable' | t }}
+                  {%- endif -%}
+                </p>
+                <address class="caption">{{ availability.location.address | format_address }}</address>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </details>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_pickup.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.product_pickup.settings.paragraph.content"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_pickup.name"
+    }
+  ]
+}
+{% endschema %}

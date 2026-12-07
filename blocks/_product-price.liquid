@@ -1,0 +1,79 @@
+{%- doc -%}
+  Selected variant price with sale and unit price, tax note and installments.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank -%}
+  {%- assign variant = product.selected_or_first_available_variant -%}
+  <div class="product-price text-{{ block.settings.text_size }}" {{ block.shopify_attributes }}>
+    <div data-update-key="price-{{ block.id }}">
+      {% render 'price', product: product, variant: variant %}
+    </div>
+    {%- if block.settings.show_tax_note -%}
+      <p class="product-price__note caption">
+        {%- if cart.taxes_included -%}
+          {{- 'products.product.taxes_included' | t -}}
+        {%- else -%}
+          {{- 'products.product.taxes_excluded' | t -}}
+        {%- endif -%}
+        {%- if shop.shipping_policy.body != blank -%}
+          {{ ' ' }}{{- 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url -}}
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+    {%- if block.settings.show_installments -%}
+      <div class="product-price__installments" data-update-key="installments-{{ block.id }}">
+        {%- assign installments_form = 'Installments-' | append: block.id -%}
+        {%- form 'product', product, id: installments_form -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          {{ form | payment_terms }}
+        {%- endform -%}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_price.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "l"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tax_note",
+      "label": "t:blocks.product_price.settings.show_tax_note.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_installments",
+      "label": "t:blocks.product_price.settings.show_installments.label",
+      "info": "t:blocks.product_price.settings.show_installments.info",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.product_price.name"
+    }
+  ]
+}
+{% endschema %}
