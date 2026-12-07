@@ -13,4 +13,4 @@
 #   /(templates|sections)/.*\.json/
 
 # Private research material
-reference/
+reference/*
