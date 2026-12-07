@@ -333,7 +333,8 @@
         "open_zoom": "Open image {{ index }} of {{ count }} in full screen",
         "zoom_label": "Full screen images",
         "play_video": "Play video",
-        "view_model": "View in 3D"
+        "view_model": "View in 3D",
+        "view_in_space": "View in your space"
       }
     },
     "badges": {

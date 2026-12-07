@@ -250,3 +250,13 @@
     animation: none;
   }
 }
+
+/* "View in your space": Shopify XR removes data-shopify-xr-hidden on AR-capable devices. */
+.gallery__xr {
+  width: 100%;
+  margin-block-start: 1rem;
+}
+
+.gallery__xr[data-shopify-xr-hidden] {
+  display: none;
+}

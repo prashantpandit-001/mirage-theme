@@ -2,6 +2,7 @@
  * <media-gallery>: product media with a native scroll-snap track.
  * - Thumbnail rail (rail layout) and a slide counter
  * - Shows the selected variant's media on `variant:change`
+ * - Registers 3D models with Shopify XR for the "View in your space" button
  * - Full-screen lightbox in a native <dialog> (focus is trapped by showModal and restored on close)
  * - Pauses videos that scroll out of view
  * Video and 3D models are handled by <deferred-media>.
@@ -10,6 +11,7 @@ import '@theme/deferred-media';
 
 class MediaGallery extends HTMLElement {
   connectedCallback() {
+    this.setupXR();
     this.track = this.querySelector('.gallery__track');
     if (!this.track) return;
     this.abort = new AbortController();
@@ -44,6 +46,29 @@ class MediaGallery extends HTMLElement {
       { threshold: 0.6 }
     );
     this.slides.forEach((slide) => this.observer?.observe(slide));
+  }
+
+  /** Registers 3D models with Shopify XR so "View in your space" works on AR-capable devices. */
+  setupXR() {
+    const data = this.querySelector('[data-xr-models]');
+    const shopify = /** @type {any} */ (window).Shopify;
+    if (!data || !shopify?.loadFeatures) return;
+    shopify.loadFeatures([
+      {
+        name: 'shopify-xr',
+        version: '1.0',
+        onLoad: (/** @type {unknown} */ errors) => {
+          const xr = /** @type {any} */ (window).ShopifyXR;
+          if (errors || !xr) return;
+          try {
+            xr.addModels(JSON.parse(data.textContent || '[]'));
+            xr.setupXRElements();
+          } catch {
+            // AR stays unavailable; the 3D viewer still works.
+          }
+        },
+      },
+    ]);
   }
 
   disconnectedCallback() {

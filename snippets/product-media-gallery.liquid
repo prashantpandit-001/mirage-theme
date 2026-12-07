@@ -154,4 +154,19 @@
       </dialog>
     {%- endif -%}
   {%- endif -%}
+
+  {%- assign models = product.media | where: 'media_type', 'model' -%}
+  {%- if models.size > 0 -%}
+    <button
+      type="button"
+      class="button button--secondary gallery__xr"
+      data-shopify-xr
+      data-shopify-model3d-id="{{ models.first.id }}"
+      data-shopify-title="{{ product.title | escape }}"
+      data-shopify-xr-hidden
+    >
+      <span>{{ 'products.product.media.view_in_space' | t }}</span>
+    </button>
+    <script type="application/json" data-xr-models>{{ models | json }}</script>
+  {%- endif -%}
 </media-gallery>
