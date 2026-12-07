@@ -207,15 +207,15 @@ Page, blog, article, search, 404, gift card, password
 - [ ] P.10 RTL support
 
 ## Quality guards (avoid common weaknesses in competing themes)
-- [ ] Q.1 One JS architecture only (ES modules + custom elements); no bundled or duplicated frameworks
-- [ ] Q.2 No CSS or JS source maps shipped
-- [ ] Q.3 Reduced-motion handled globally and per animation
-- [ ] Q.4 Color schemes everywhere (no single global palette)
+- [x] Q.1 One JS architecture only (ES modules + custom elements); no bundled or duplicated frameworks
+- [x] Q.2 No CSS or JS source maps shipped
+- [x] Q.3 Reduced-motion handled globally and per animation
+- [x] Q.4 Color schemes everywhere (no single global palette)
 - [ ] Q.5 Lightweight demo home page (no section overload; LCP image only eager)
 - [x] Q.6 Selling plan (subscription) picker on the product form and quick view
 - [x] Q.7 No hard-coded `/products/`, `/collections/` or `/cart` paths; always `routes.*` or object `.url` (Markets locale prefixes)
 - [x] Q.8 BreadcrumbList, Organization and WebSite structured data
-- [ ] Q.9 `settings_schema.json` valid JSON with every range default on a step (verified by a store push)
+- [x] Q.9 `settings_schema.json` valid JSON with every range default on a step (verified by a store push)
 - [ ] Q.10 All base templates present, including customers/* and page.contact
 - [ ] Q.11 No countdowns or time-limited claims in demo content
 
@@ -225,5 +225,25 @@ Page, blog, article, search, 404, gift card, password
 - [x] O.3 Stock-aware messaging from real inventory only (low stock, pre-order)
 - [ ] O.4 Rich color-scheme controls (soft accent, input border, badge colors per scheme)
 - [ ] O.5 Better mobile navigation (drawer with nested disclosure, utilities and localization)
-- [ ] O.6 Merchant-editable typography system (scale ratio, sizes, line heights, label styling)
+- [x] O.6 Merchant-editable typography system (scale ratio, sizes, line heights, label styling)
 - [x] O.7 Wishlist: **skipped** — the Theme Store bans app-like features such as wishlists
+- [ ] O.8 High variant counts (over 250) supported by the standard product template through option value ids; test with a 1,000+ variant product
+- [ ] O.9 Editor support: selecting a hotspot, slide or size guide block in the theme editor reveals it
+- [ ] O.10 Documented storefront events for developers and apps (`cart:add`, `cart:updated`, `variant:change`, `cart:open`, `cart:close`, `cart:refresh`)
+
+## Gap plan items (added after market research)
+- [ ] G.1 Terms and conditions checkbox before checkout (cart drawer and cart page, optional)
+- [ ] G.2 Visible breadcrumbs (theme setting) on product and collection pages
+- [ ] G.3 Collapsible content (FAQ) section with optional FAQPage structured data
+- [ ] G.4 Article structured data on blog posts
+- [ ] G.5 Apps section (generic `@app` container) available on every template
+- [ ] G.6 Complementary products block inside the product information column
+- [ ] G.7 "View in your space" (AR) button for 3D model media
+- [ ] G.8 Sale badge option to show the amount saved
+- [ ] G.9 Hero slideshow layout (no autoplay by default, pause control) and background video layout (poster as LCP, pause control)
+- [ ] G.10 Alternate templates: pre-order product, gift card product, collection without filters, FAQ and about pages
+- [ ] G.11 Logo list section (merchant-uploaded logos only)
+- [ ] G.12 Storefront and editor translations: fr, de, es, it, pt-BR
+- [ ] G.13 Audit: every `settings.*` used in Liquid exists in the schema
+- [ ] G.14 Audit: Product structured data includes a Brand object and validates in the Rich Results test
+- [ ] G.15 Featured product section with the product information blocks and an app block slot
