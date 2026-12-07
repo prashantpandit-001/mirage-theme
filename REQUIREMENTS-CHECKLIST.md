@@ -10,7 +10,7 @@ completed in the codebase and are the merchant/partner's responsibility.
 - [ ] 1.2 Theme distributed only via the Theme Store **(manual)**
 
 ## 2. Uniqueness
-- [ ] 2.1 Built only on Skeleton Theme; no code from Dawn, Horizon or other themes
+- [ ] 2.1 Built only on Skeleton Theme; no code from the reference themes in ./reference/ or any other theme
 - [ ] 2.2 Distinct art direction that cannot be reproduced through settings in another theme
 - [ ] 2.3 Presets differ in structure (header, card, product page, collection, home order) — *product and collection structure done (Phase 4: rail vs stacked gallery, banner vs editorial header, sidebar vs drawer filters, card styles); header and home order in Phase 6*
 

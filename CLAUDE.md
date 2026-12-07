@@ -12,7 +12,7 @@ These rules apply to every change in this repository. Read them before editing.
 - Source of truth for compliance: `REQUIREMENTS-CHECKLIST.md`. Architecture: `ARCHITECTURE.md`.
 
 ## Hard rules
-1. 100% original code. Never copy from Dawn, Horizon, Impulse, Prestige or any other theme.
+1. 100% original code. Never copy from the reference themes in ./reference/ or from any other theme.
 2. No designer credits, personal links, affiliate links or marketing material in theme files.
 3. No jQuery or heavy libraries. Vanilla JS, custom elements, ES modules, import map, Section Rendering API.
    Load JS only in the sections that need it (`<script type="module">` inside the section).

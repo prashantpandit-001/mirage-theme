@@ -96,5 +96,5 @@ Other tokens: `--line-height-heading|body|tight`, `--heading-letter-spacing`,
 | Home order | Marquee → arched hero → collection list (arches) → featured collection (4 col) → lookbook → block-print divider → testimonials → image with text → newsletter | Full-bleed hero → rich text (large whitespace) → asymmetric image with text → featured collection (3 col) → video → multicolumn → lookbook → newsletter |
 | Product card | Image swap on hover, badges overlaid, quick add button | Text below, no overlay, available sizes revealed on hover |
 | Product page | Gallery grid with thumbnails left, dense info stack | Stacked full-width media, sticky narrow info column |
-| Collection | Horizontal filter bar, 4 columns | Filter drawer, 3 columns |
+| Collection | Banner header, filter sidebar, 4 columns, page numbers | Editorial header, filter drawer, 3 columns, load more |
 | Footer | Multi-column with block-print band | Minimal centered footer |
