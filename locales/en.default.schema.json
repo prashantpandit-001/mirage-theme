@@ -73,7 +73,23 @@
     "image_ratio": "Image ratio",
     "layout": "Layout",
     "link_label": "Link label",
-    "icon": "Icon"
+    "icon": "Icon",
+    "layout_desktop": "Layout on desktop",
+    "layout_mobile": "Layout on mobile",
+    "header_carousel": "Desktop carousel",
+    "show_arrows": "Show arrows",
+    "show_arrows_info": "Arrows show from 750px up. Phones swipe and use dots.",
+    "arrow_scroll": "Arrow click scrolls by",
+    "arrow_position": "Arrow position",
+    "arrow_position_info": "Top right places the arrows beside the heading.",
+    "arrow_style": "Arrow style",
+    "arrow_color": "Arrow icon color",
+    "arrow_color_info": "Leave empty to use the color scheme text color.",
+    "arrow_background": "Show arrow background",
+    "arrow_background_color": "Arrow background color",
+    "arrow_background_color_info": "Leave empty to use the color scheme background.",
+    "arrow_border": "Show arrow border",
+    "info_alignment": "Info alignment"
   },
   "options": {
     "alignment": {
@@ -122,7 +138,8 @@
     },
     "layout": {
       "grid": "Grid",
-      "carousel": "Carousel"
+      "carousel": "Carousel",
+      "same": "Same as desktop"
     },
     "media_position": {
       "start": "Image first",
@@ -150,7 +167,20 @@
       "swatch": "Swatches",
       "button": "Buttons",
       "dropdown": "Dropdown"
-    }
+    },
+    "arrow_scroll": {
+      "card": "One card",
+      "page": "One full view"
+    },
+    "arrow_position": {
+      "sides": "On the sides",
+      "top_right": "Top right"
+    },
+    "arrow_style": {
+      "long": "Long arrow",
+      "chevron": "Chevron"
+    },
+    "theme_setting": "Use theme setting"
   },
   "settings_schema": {
     "logo": {
@@ -869,11 +899,6 @@
     "collection_list": {
       "name": "Collection list",
       "settings": {
-        "layout": {
-          "label": "Layout on desktop",
-          "options__grid": "Grid",
-          "options__carousel": "Carousel"
-        },
         "show_count": {
           "label": "Show product count"
         },
@@ -898,50 +923,11 @@
           "label": "Overlay opacity",
           "info": "0 shows the image with no shade. Higher values darken it so the white text reads more easily."
         },
-        "header_carousel": {
-          "content": "Desktop carousel"
-        },
-        "show_arrows": {
-          "label": "Show arrows",
-          "info": "Arrows show from 750px up. Phones swipe and use dots."
-        },
-        "arrow_style": {
-          "label": "Arrow style",
-          "options__long": "Long arrow",
-          "options__chevron": "Chevron"
-        },
-        "arrow_position": {
-          "label": "Arrow position",
-          "info": "Top right places the arrows beside the heading.",
-          "options__sides": "On the sides",
-          "options__top_right": "Top right"
-        },
         "layout_mobile": {
-          "label": "Layout on mobile",
-          "info": "Applies under 750px. The mobile grid has 2 columns; the mobile carousel shows one and a half cards with dots.",
-          "options__same": "Same as desktop"
+          "info": "Applies under 750px. The mobile grid has 2 columns; the mobile carousel shows one and a half cards with dots."
         },
         "text_alignment": {
           "label": "Text alignment"
-        },
-        "arrow_scroll": {
-          "label": "Arrow click scrolls by",
-          "options__card": "One card",
-          "options__page": "One full view"
-        },
-        "arrow_color": {
-          "label": "Arrow icon color",
-          "info": "Leave empty to use the color scheme text color."
-        },
-        "arrow_background": {
-          "label": "Show arrow background"
-        },
-        "arrow_background_color": {
-          "label": "Arrow background color",
-          "info": "Leave empty to use the color scheme background."
-        },
-        "arrow_border": {
-          "label": "Show arrow border"
         }
       },
       "blocks": {
@@ -980,6 +966,12 @@
         },
         "show_view_all": {
           "label": "Show view all button"
+        },
+        "layout_mobile": {
+          "info": "Applies under 750px. Same as desktop keeps the desktop layout. The mobile carousel shows one and a half cards with dots."
+        },
+        "columns": {
+          "info": "Also sets how many cards the desktop carousel shows. Tablets show up to 3."
         }
       },
       "presets": {

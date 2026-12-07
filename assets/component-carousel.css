@@ -1,0 +1,302 @@
+/* Carousel shared by the collection list and featured collection sections (carousel.js).
+   The root carries carousel--desktop-{grid|carousel} and carousel--mobile-{grid|carousel};
+   the list is a CSS grid with the .carousel-track class. The section sets:
+   --carousel-gap (the track's column gap), --columns, --columns-tablet and --tile-ratio
+   (image height / width, used to center side arrows on the images). */
+scroll-carousel {
+  display: block;
+}
+
+.carousel-body {
+  position: relative;
+  container-type: inline-size;
+}
+
+/* ---------- Carousel: native scroll-snap track, eased by carousel.js ---------- */
+@media (max-width: 749px) {
+  .carousel--mobile-carousel .carousel-track {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    /* One and a half cards, so the next one peeks. */
+    grid-auto-columns: calc((100% - var(--carousel-gap)) / 1.5);
+  }
+}
+
+@media (min-width: 750px) {
+  .carousel--desktop-carousel .carousel-track {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% - var(--carousel-gap) * (var(--columns-tablet) - 1)) / var(--columns-tablet));
+  }
+}
+
+@media (min-width: 990px) {
+  .carousel--desktop-carousel .carousel-track {
+    grid-auto-columns: calc((100% - var(--carousel-gap) * (var(--columns) - 1)) / var(--columns));
+  }
+}
+
+@media (max-width: 749px) {
+  .carousel--mobile-carousel .carousel-track {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+}
+
+@media (min-width: 750px) {
+  .carousel--desktop-carousel .carousel-track {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-track > * {
+  scroll-snap-align: start;
+}
+
+/* While the script animates or the mouse drags, snapping and CSS smoothing step aside. */
+.carousel-track.is-animating,
+.carousel-track.is-dragging {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.carousel-track.is-draggable {
+  cursor: grab;
+}
+
+.carousel-track.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carousel-track.is-dragging a {
+  cursor: grabbing;
+}
+
+.carousel-track.is-draggable img {
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-track {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Arrows (desktop carousel) ---------- */
+.carousel-arrows {
+  --arrow-icon: 20px;
+  display: none;
+  gap: 0.5rem;
+}
+
+@media (min-width: 750px) {
+  .carousel-arrows {
+    display: flex;
+  }
+}
+
+.carousel-arrows[hidden] {
+  display: none;
+}
+
+.carousel-arrow {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--arrow-color, var(--color-foreground));
+  cursor: pointer;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.carousel-arrow:hover:not(:disabled) {
+  opacity: 0.6;
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* With background: the icon sits smaller inside a 40px circle; the button keeps its 44px tap area. */
+.carousel-arrows--background {
+  --arrow-icon: 14px;
+}
+
+.carousel-arrows--background .carousel-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0.125rem;
+  border-radius: 50%;
+  background-color: var(--arrow-background, rgb(var(--color-background-rgb)));
+  transition: transform var(--hover-duration) var(--motion-ease);
+}
+
+.carousel-arrows--border .carousel-arrow::before {
+  border: 1px solid var(--arrow-color, var(--color-border));
+}
+
+.carousel-arrows--background .carousel-arrow:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.carousel-arrows--background .carousel-arrow:hover:not(:disabled)::before {
+  transform: scale(1.08);
+}
+
+.carousel-arrows--background .carousel-arrow:disabled {
+  opacity: 0.4;
+}
+
+.icon-arrow {
+  position: relative;
+  display: block;
+  width: var(--arrow-icon, 20px);
+  height: var(--arrow-icon, 20px);
+}
+
+/* The chevron's drawing sits half a unit right of center in its box; nudge it back. */
+.icon-arrow--chevron {
+  translate: -2% 0;
+}
+
+/* Previous is the same icon flipped; in right-to-left languages the two swap. */
+.carousel-arrow--prev .icon-arrow,
+[dir='rtl'] .carousel-arrow--next .icon-arrow {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .carousel-arrow--prev .icon-arrow {
+  transform: none;
+}
+
+.carousel-arrow--prev .icon-arrow--chevron,
+[dir='rtl'] .carousel-arrow--next .icon-arrow--chevron {
+  translate: 2% 0;
+}
+
+[dir='rtl'] .carousel-arrow--prev .icon-arrow--chevron {
+  translate: -2% 0;
+}
+
+/* On the sides: centered on the images, worked out from the card width and image ratio. */
+.carousel-arrows--sides {
+  --visible: var(--columns-tablet);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc((100cqi - var(--carousel-gap) * (var(--visible) - 1)) / var(--visible) * var(--tile-ratio) / 2);
+  z-index: 3;
+  justify-content: space-between;
+  translate: 0 -50%;
+  padding-inline: 0.5rem;
+  pointer-events: none;
+}
+
+@media (min-width: 990px) {
+  .carousel-arrows--sides {
+    --visible: var(--columns);
+  }
+}
+
+.carousel-arrows--sides .carousel-arrow {
+  pointer-events: auto;
+}
+
+/* Top right: heading on the left, arrows on the right, on one line. */
+@media (min-width: 750px) {
+  .carousel-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-block-end: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .carousel-top > .section-heading {
+    flex: 1 1 auto;
+    margin-block-end: 0;
+  }
+
+  .carousel-top > .section-heading--center {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .carousel-top > .section-heading--center .section-heading__text {
+    justify-items: start;
+  }
+
+  .carousel-arrows--top-right {
+    flex: none;
+    margin-inline-start: auto;
+    margin-inline-end: -0.75rem;
+  }
+
+  .carousel-arrows--top-right.carousel-arrows--background {
+    margin-inline-end: 0;
+  }
+}
+
+/* ---------- Dots (mobile carousel) ---------- */
+.carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-block-start: 0.75rem;
+}
+
+@media (min-width: 750px) {
+  .carousel-dots {
+    display: none;
+  }
+}
+
+.carousel-dots[hidden] {
+  display: none;
+}
+
+.carousel-dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel-dot::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--color-muted);
+  transition:
+    background-color var(--hover-duration) var(--motion-ease),
+    transform var(--hover-duration) var(--motion-ease);
+}
+
+.carousel-dot[aria-current='true']::before {
+  background-color: var(--color-foreground);
+  transform: scale(1.35);
+}

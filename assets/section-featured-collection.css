@@ -1,0 +1,11 @@
+/* Featured collection: product cards in a grid or a carousel, set separately for desktop
+   (750px and up) and mobile. The carousel itself lives in component-carousel.css. */
+.featured-collection {
+  --carousel-gap: var(--grid-gap);
+}
+
+.featured-collection__footer {
+  display: flex;
+  justify-content: center;
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+}

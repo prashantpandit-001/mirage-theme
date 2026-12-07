@@ -1,0 +1,21 @@
+{%- doc -%}
+  Pagination dots for a <scroll-carousel> on mobile (assets/carousel.js). They start hidden;
+  the script shows them while the mobile layout is the carousel.
+
+  @param {string} track_id - The id of the carousel track
+  @param {number} count - The number of items in the track
+{%- enddoc -%}
+<div class="carousel-dots" data-carousel-dots hidden>
+  {%- for i in (1..count) -%}
+    <button
+      type="button"
+      class="carousel-dot"
+      aria-controls="{{ track_id }}"
+      aria-label="{{ 'accessibility.go_to_item' | t: index: i, count: count }}"
+      {% if forloop.first %}
+        aria-current="true"
+      {% endif %}
+      data-carousel-dot
+    ></button>
+  {%- endfor -%}
+</div>

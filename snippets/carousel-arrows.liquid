@@ -1,0 +1,46 @@
+{%- doc -%}
+  Previous and next arrows for a <scroll-carousel> (assets/carousel.js). They show on
+  desktop only and start hidden; the script shows them when the track can scroll.
+
+  @param {string} track_id - The id of the carousel track
+  @param {string} [position] - 'sides' (default, centered on the images) or 'top_right'
+  @param {string} [style] - 'long' (default) or 'chevron'
+  @param {boolean} [background] - Show the icon inside a round button
+  @param {boolean} [border] - Add a 1px border to the round button
+{%- enddoc -%}
+{%- liquid
+  assign position = position | default: 'sides' | replace: '_', '-'
+  if style == 'chevron'
+    capture icon
+      render 'icon-arrow-chevron'
+    endcapture
+  else
+    capture icon
+      render 'icon-arrow-long'
+    endcapture
+  endif
+-%}
+<div
+  class="carousel-arrows carousel-arrows--{{ position }}{% if background %} carousel-arrows--background{% if border %} carousel-arrows--border{% endif %}{% endif %}"
+  data-carousel-arrows
+  hidden
+>
+  <button
+    type="button"
+    class="carousel-arrow carousel-arrow--prev"
+    data-carousel-prev
+    aria-controls="{{ track_id }}"
+    aria-label="{{ 'accessibility.previous_slide' | t }}"
+  >
+    {{- icon -}}
+  </button>
+  <button
+    type="button"
+    class="carousel-arrow carousel-arrow--next"
+    data-carousel-next
+    aria-controls="{{ track_id }}"
+    aria-label="{{ 'accessibility.next_slide' | t }}"
+  >
+    {{- icon -}}
+  </button>
+</div>

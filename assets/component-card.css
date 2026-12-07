@@ -546,55 +546,7 @@ product-card {
   }
 }
 
-/* Product grids and carousels. */
+/* Product grids. */
 .product-grid {
   --columns-mobile: 2;
-}
-
-.product-grid--carousel {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - var(--grid-gap) * (var(--columns-mobile-visible, 1.6) - 1)) / var(--columns-mobile-visible, 1.6));
-  grid-template-columns: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.product-grid--carousel::-webkit-scrollbar {
-  display: none;
-}
-
-.product-grid--carousel > * {
-  scroll-snap-align: start;
-}
-
-@media (min-width: 750px) {
-  .product-grid--carousel {
-    grid-auto-columns: calc((100% - var(--grid-gap) * (var(--columns) - 1)) / var(--columns));
-  }
-}
-
-/* Featured collection layout. */
-.featured-collection__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-}
-
-.featured-collection__top > .section-heading {
-  flex: 1 1 24rem;
-}
-
-.featured-collection__top .slider-controls {
-  margin-block-end: clamp(2rem, 4vw, 3.5rem);
-}
-
-.featured-collection__footer {
-  display: flex;
-  justify-content: center;
-  margin-block-start: clamp(2.5rem, 5vw, 4rem);
 }

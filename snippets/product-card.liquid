@@ -8,6 +8,7 @@
   @param {string} [sizes] - The sizes attribute for card images
   @param {boolean} [priority] - Load the first image with high priority (first row of a top section)
   @param {string} [heading_tag] - Tag for the product title, default h3
+  @param {string} [info_alignment] - 'start' or 'center'; defaults to the theme setting
 {%- enddoc -%}
 {%- liquid
   assign heading_tag = heading_tag | default: 'h3'
@@ -74,7 +75,8 @@
     assign quick_add = 'none'
   endunless
 
-  assign class = 'card card--align-' | append: settings.card_info_alignment
+  assign info_alignment = info_alignment | default: settings.card_info_alignment
+  assign class = 'card card--align-' | append: info_alignment
   if secondary
     assign class = class | append: ' card--has-secondary'
   endif

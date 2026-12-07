@@ -84,53 +84,32 @@
 
   assign root_tag = 'div'
   if has_carousel
-    assign root_tag = 'collection-carousel'
+    assign root_tag = 'scroll-carousel'
   endif
 -%}
 
-{%- if has_carousel or has_video -%}
+{%- if has_carousel -%}
+  {{ 'component-carousel.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'carousel.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+{%- if has_video -%}
   <script src="{{ 'collection-list.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {%- capture arrows -%}
   {%- if show_arrows -%}
-    <div
-      class="collection-list__arrows collection-list__arrows--{{ arrow_position | replace: '_', '-' }}{% if s.arrow_background %} collection-list__arrows--background{% if s.arrow_border %} collection-list__arrows--border{% endif %}{% endif %}"
-      data-carousel-arrows
-      hidden
-    >
-      <button
-        type="button"
-        class="collection-list__arrow collection-list__arrow--prev"
-        data-carousel-prev
-        aria-controls="{{ track_id }}"
-        aria-label="{{ 'sections.collection_list.previous' | t }}"
-      >
-        {%- if s.arrow_style == 'chevron' -%}
-          {%- render 'icon-arrow-chevron' -%}
-        {%- else -%}
-          {%- render 'icon-arrow-long' -%}
-        {%- endif -%}
-      </button>
-      <button
-        type="button"
-        class="collection-list__arrow collection-list__arrow--next"
-        data-carousel-next
-        aria-controls="{{ track_id }}"
-        aria-label="{{ 'sections.collection_list.next' | t }}"
-      >
-        {%- if s.arrow_style == 'chevron' -%}
-          {%- render 'icon-arrow-chevron' -%}
-        {%- else -%}
-          {%- render 'icon-arrow-long' -%}
-        {%- endif -%}
-      </button>
-    </div>
+    {% render 'carousel-arrows',
+      track_id: track_id,
+      position: arrow_position,
+      style: s.arrow_style,
+      background: s.arrow_background,
+      border: s.arrow_border
+    %}
   {%- endif -%}
 {%- endcapture -%}
 
 <{{ root_tag }}
-  class="section collection-list collection-list--desktop-{{ layout_desktop }} collection-list--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }} collection-list--text-{{ text_alignment }}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
+  class="section collection-list carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }} collection-list--text-{{ text_alignment }}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
   {% if has_carousel %}
     data-desktop="{{ layout_desktop }}"
     data-mobile="{{ layout_mobile }}"
@@ -140,7 +119,7 @@
 >
   <div class="page-width">
     {%- if show_arrows and arrow_position == 'top_right' -%}
-      <div class="collection-list__top">
+      <div class="carousel-top">
         {% render 'section-intro', section: section %}
         {{ arrows }}
       </div>
@@ -148,10 +127,10 @@
       {% render 'section-intro', section: section %}
     {%- endif -%}
 
-    <div class="collection-list__body">
+    <div class="carousel-body">
       <ul
         id="{{ track_id }}"
-        class="collection-list__items"
+        class="collection-list__items carousel-track"
         role="list"
         {% if has_carousel %}
           data-carousel-track
@@ -238,20 +217,7 @@
       {%- endif -%}
 
       {%- if layout_mobile == 'carousel' and section.blocks.size > 1 -%}
-        <div class="collection-list__dots" data-carousel-dots hidden>
-          {%- for block in section.blocks -%}
-            <button
-              type="button"
-              class="collection-list__dot"
-              aria-controls="{{ track_id }}"
-              aria-label="{{ 'sections.collection_list.go_to_item' | t: index: forloop.index, count: forloop.length }}"
-              {% if forloop.first %}
-                aria-current="true"
-              {% endif %}
-              data-carousel-dot
-            ></button>
-          {%- endfor -%}
-        </div>
+        {% render 'carousel-dots', track_id: track_id, count: section.blocks.size %}
       {%- endif -%}
     </div>
   </div>
@@ -266,22 +232,22 @@
     {
       "type": "select",
       "id": "layout",
-      "label": "t:sections.collection_list.settings.layout.label",
+      "label": "t:labels.layout_desktop",
       "options": [
-        { "value": "grid", "label": "t:sections.collection_list.settings.layout.options__grid" },
-        { "value": "carousel", "label": "t:sections.collection_list.settings.layout.options__carousel" }
+        { "value": "grid", "label": "t:options.layout.grid" },
+        { "value": "carousel", "label": "t:options.layout.carousel" }
       ],
       "default": "grid"
     },
     {
       "type": "select",
       "id": "layout_mobile",
-      "label": "t:sections.collection_list.settings.layout_mobile.label",
+      "label": "t:labels.layout_mobile",
       "info": "t:sections.collection_list.settings.layout_mobile.info",
       "options": [
-        { "value": "same", "label": "t:sections.collection_list.settings.layout_mobile.options__same" },
-        { "value": "grid", "label": "t:sections.collection_list.settings.layout.options__grid" },
-        { "value": "carousel", "label": "t:sections.collection_list.settings.layout.options__carousel" }
+        { "value": "same", "label": "t:options.layout.same" },
+        { "value": "grid", "label": "t:options.layout.grid" },
+        { "value": "carousel", "label": "t:options.layout.carousel" }
       ],
       "default": "same"
     },
@@ -356,24 +322,24 @@
     },
     {
       "type": "header",
-      "content": "t:sections.collection_list.settings.header_carousel.content",
+      "content": "t:labels.header_carousel",
       "visible_if": "{{ section.settings.layout == 'carousel' }}"
     },
     {
       "type": "checkbox",
       "id": "show_arrows",
-      "label": "t:sections.collection_list.settings.show_arrows.label",
-      "info": "t:sections.collection_list.settings.show_arrows.info",
+      "label": "t:labels.show_arrows",
+      "info": "t:labels.show_arrows_info",
       "default": true,
       "visible_if": "{{ section.settings.layout == 'carousel' }}"
     },
     {
       "type": "select",
       "id": "arrow_scroll",
-      "label": "t:sections.collection_list.settings.arrow_scroll.label",
+      "label": "t:labels.arrow_scroll",
       "options": [
-        { "value": "card", "label": "t:sections.collection_list.settings.arrow_scroll.options__card" },
-        { "value": "page", "label": "t:sections.collection_list.settings.arrow_scroll.options__page" }
+        { "value": "card", "label": "t:options.arrow_scroll.card" },
+        { "value": "page", "label": "t:options.arrow_scroll.page" }
       ],
       "default": "card",
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
@@ -381,11 +347,11 @@
     {
       "type": "select",
       "id": "arrow_position",
-      "label": "t:sections.collection_list.settings.arrow_position.label",
-      "info": "t:sections.collection_list.settings.arrow_position.info",
+      "label": "t:labels.arrow_position",
+      "info": "t:labels.arrow_position_info",
       "options": [
-        { "value": "sides", "label": "t:sections.collection_list.settings.arrow_position.options__sides" },
-        { "value": "top_right", "label": "t:sections.collection_list.settings.arrow_position.options__top_right" }
+        { "value": "sides", "label": "t:options.arrow_position.sides" },
+        { "value": "top_right", "label": "t:options.arrow_position.top_right" }
       ],
       "default": "sides",
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
@@ -393,10 +359,10 @@
     {
       "type": "select",
       "id": "arrow_style",
-      "label": "t:sections.collection_list.settings.arrow_style.label",
+      "label": "t:labels.arrow_style",
       "options": [
-        { "value": "long", "label": "t:sections.collection_list.settings.arrow_style.options__long" },
-        { "value": "chevron", "label": "t:sections.collection_list.settings.arrow_style.options__chevron" }
+        { "value": "long", "label": "t:options.arrow_style.long" },
+        { "value": "chevron", "label": "t:options.arrow_style.chevron" }
       ],
       "default": "long",
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
@@ -404,28 +370,28 @@
     {
       "type": "color",
       "id": "arrow_color",
-      "label": "t:sections.collection_list.settings.arrow_color.label",
-      "info": "t:sections.collection_list.settings.arrow_color.info",
+      "label": "t:labels.arrow_color",
+      "info": "t:labels.arrow_color_info",
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
     },
     {
       "type": "checkbox",
       "id": "arrow_background",
-      "label": "t:sections.collection_list.settings.arrow_background.label",
+      "label": "t:labels.arrow_background",
       "default": false,
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
     },
     {
       "type": "color",
       "id": "arrow_background_color",
-      "label": "t:sections.collection_list.settings.arrow_background_color.label",
-      "info": "t:sections.collection_list.settings.arrow_background_color.info",
+      "label": "t:labels.arrow_background_color",
+      "info": "t:labels.arrow_background_color_info",
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_background }}"
     },
     {
       "type": "checkbox",
       "id": "arrow_border",
-      "label": "t:sections.collection_list.settings.arrow_border.label",
+      "label": "t:labels.arrow_border",
       "default": false,
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_background }}"
     },

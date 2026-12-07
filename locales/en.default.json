@@ -208,7 +208,8 @@
     "previous_slide": "Previous slide",
     "pause_marquee": "Pause scrolling text",
     "cart_label_one": "Cart, 1 item",
-    "cart_label_other": "Cart, {{ count }} items"
+    "cart_label_other": "Cart, {{ count }} items",
+    "go_to_item": "Go to item {{ index }} of {{ count }}"
   },
   "sections": {
     "announcement": {
@@ -234,14 +235,12 @@
         "one": "{{ count }} product",
         "other": "{{ count }} products"
       },
-      "carousel_label": "Collections",
-      "previous": "Previous",
-      "next": "Next",
-      "go_to_item": "Go to item {{ index }} of {{ count }}"
+      "carousel_label": "Collections"
     },
     "featured_collection": {
       "placeholder_title": "Product title",
-      "view_all": "View all"
+      "view_all": "View all",
+      "carousel_label": "Products"
     },
     "lookbook": {
       "empty_hotspot": "Choose a product for this hotspot.",
