@@ -1,0 +1,321 @@
+{{ 'section-collapsible-content.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign faq_entries = 0
+-%}
+<div
+  class="section collapsible-content collapsible-content--{{ s.layout }} color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+>
+  <div class="page-width{% if s.layout == 'stacked' %}--narrow{% endif %} collapsible-content__grid">
+    {%- if s.heading != blank or s.text != blank -%}
+      <div class="collapsible-content__intro content-stack content-align-{{ s.alignment }}">
+        {%- if s.heading != blank -%}
+          <{{ s.heading_tag }} class="collapsible-content__heading {{ s.heading_size }}">{{ s.heading }}</{{ s.heading_tag }}>
+        {%- endif -%}
+        {%- if s.text != blank -%}
+          <div class="rte text-muted text-{{ s.text_size }}">{{ s.text }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="collapsible-content__rows">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          capture answer
+            if block.settings.page != blank
+              echo block.settings.page.content
+            else
+              echo block.settings.answer
+            endif
+          endcapture
+          if block.settings.question != blank and answer != blank
+            assign faq_entries = faq_entries | plus: 1
+          endif
+        -%}
+        <details class="accordion" {% if s.open_first and forloop.first %}open{% endif %} {{ block.shopify_attributes }}>
+          <summary class="accordion__summary">
+            <span class="accordion__title">{{ block.settings.question | escape }}</span>
+            <span class="accordion__toggle" aria-hidden="true"></span>
+          </summary>
+          <div class="accordion__content rte text-{{ s.text_size }}">
+            {{- answer -}}
+          </div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{%- if s.faq_schema and faq_entries > 0 -%}
+  {%- capture faq_items -%}
+    {%- for block in section.blocks -%}
+      {%- liquid
+        capture answer
+          if block.settings.page != blank
+            echo block.settings.page.content
+          else
+            echo block.settings.answer
+          endif
+        endcapture
+      -%}
+      {%- if block.settings.question != blank and answer != blank -%}
+        {
+          "@type": "Question",
+          "name": {{ block.settings.question | json }},
+          "acceptedAnswer": { "@type": "Answer", "text": {{ answer | strip | json }} }
+        }|||
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{{ faq_items | split: '|||' | join: ',' }}]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.collapsible_content.name",
+  "class": "section-collapsible-content",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "max_blocks": 24,
+  "blocks": [
+    {
+      "type": "row",
+      "name": "t:sections.collapsible_content.blocks.row.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "t:sections.collapsible_content.blocks.row.settings.question.label",
+          "default": "t:sections.collapsible_content.blocks.row.settings.question.default"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "t:sections.collapsible_content.blocks.row.settings.answer.label",
+          "default": "t:sections.collapsible_content.blocks.row.settings.answer.default"
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "t:sections.collapsible_content.blocks.row.settings.page.label",
+          "info": "t:sections.collapsible_content.blocks.row.settings.page.info"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "t:sections.collapsible_content.settings.heading.default"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "t:sections.collapsible_content.settings.layout.options__1.label"
+        },
+        {
+          "value": "split",
+          "label": "t:sections.collapsible_content.settings.layout.options__2.label"
+        }
+      ],
+      "default": "split"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "t:sections.collapsible_content.settings.open_first.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "faq_schema",
+      "label": "t:sections.collapsible_content.settings.faq_schema.label",
+      "info": "t:sections.collapsible_content.settings.faq_schema.info",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-m",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.l"
+        },
+        {
+          "value": "heading-2xl",
+          "label": "t:options.size.xl"
+        }
+      ],
+      "default": "heading-l"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:labels.heading_tag",
+      "info": "t:labels.heading_tag_info",
+      "options": [
+        {
+          "value": "h1",
+          "label": "t:options.heading_tag.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.heading_tag.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.heading_tag.h3"
+        },
+        {
+          "value": "p",
+          "label": "t:options.heading_tag.p"
+        }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collapsible_content.name",
+      "blocks": [
+        {
+          "type": "row"
+        },
+        {
+          "type": "row"
+        },
+        {
+          "type": "row"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

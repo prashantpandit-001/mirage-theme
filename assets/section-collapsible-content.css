@@ -1,0 +1,35 @@
+/* Collapsible content (FAQ): intro beside or above a list of disclosure rows. */
+.collapsible-content__grid {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3rem);
+}
+
+.collapsible-content__heading {
+  margin: 0;
+}
+
+.collapsible-content__intro .rte {
+  max-width: 32rem;
+}
+
+.collapsible-content__rows {
+  border-block-start: 1px solid var(--color-border);
+}
+
+@media (min-width: 990px) {
+  .collapsible-content--split .collapsible-content__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  .collapsible-content--split .collapsible-content__intro {
+    grid-column: 1 / span 4;
+    position: sticky;
+    top: calc(var(--header-height, 0px) + 2rem);
+  }
+
+  .collapsible-content--split .collapsible-content__rows {
+    grid-column: 6 / span 7;
+  }
+}

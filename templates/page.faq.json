@@ -1,0 +1,40 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {}
+    },
+    "faq": {
+      "type": "collapsible-content",
+      "blocks": {
+        "row_1": {
+          "type": "row",
+          "settings": {}
+        },
+        "row_2": {
+          "type": "row",
+          "settings": {}
+        },
+        "row_3": {
+          "type": "row",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "row_1",
+        "row_2",
+        "row_3"
+      ],
+      "settings": {
+        "heading": "",
+        "faq_schema": true,
+        "layout": "stacked",
+        "open_first": true
+      }
+    }
+  },
+  "order": [
+    "main",
+    "faq"
+  ]
+}

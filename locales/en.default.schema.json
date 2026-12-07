@@ -1320,6 +1320,48 @@
           "label": "Show email signup"
         }
       }
+    },
+    "collapsible_content": {
+      "name": "Collapsible content",
+      "settings": {
+        "heading": {
+          "default": "Questions, answered"
+        },
+        "layout": {
+          "options__1": {
+            "label": "Stacked"
+          },
+          "options__2": {
+            "label": "Heading beside rows"
+          }
+        },
+        "open_first": {
+          "label": "Open the first row"
+        },
+        "faq_schema": {
+          "label": "Add FAQ structured data",
+          "info": "Helps search engines show your questions and answers. Use only for real customer questions, and add it to one section per page."
+        }
+      },
+      "blocks": {
+        "row": {
+          "name": "Row",
+          "settings": {
+            "question": {
+              "label": "Heading",
+              "default": "How long does delivery take?"
+            },
+            "answer": {
+              "label": "Content",
+              "default": "<p>Share real delivery times, sizing help or care advice here.</p>"
+            },
+            "page": {
+              "label": "Page content",
+              "info": "Replaces the content above."
+            }
+          }
+        }
+      }
     }
   },
   "blocks": {
