@@ -1,10 +1,11 @@
 /**
- * <predictive-search>: inline header search with a results panel under the header.
- * - Small screens: the search icon expands a search bar under the header and focuses it.
- * - Two or more characters fetch results (250 ms debounce); a new request cancels the old one.
- * - ARIA combobox with aria-activedescendant: arrows move, Enter picks, Escape closes.
- * - A suggestion fills the field and shows its results; Enter with nothing picked submits.
- * - Escape, the page overlay, clearing the field or leaving the search closes the panel.
+ * <predictive-search>: shared by both header search styles (data-mode).
+ * - drawer: lives in the search drawer; results replace the popular searches while typing.
+ * - inline: lives in the header; a results panel opens under the header from two
+ *   characters, over a light page overlay. Small screens expand a search bar from the icon.
+ * Both: Predictive Search through the `predictive-search` section, 250 ms debounce, the
+ * previous request cancelled, ARIA combobox with arrow keys, and Enter with nothing
+ * picked submits the form to the search page.
  */
 import { config, debounce, fetchSection, t } from '@theme/utils';
 
@@ -12,12 +13,15 @@ const MIN_CHARS = 2;
 
 class PredictiveSearch extends HTMLElement {
   connectedCallback() {
+    this.inline = this.dataset.mode === 'inline';
     this.input = /** @type {HTMLInputElement} */ (this.querySelector('[data-predictive-input]'));
-    this.toggle = this.querySelector('[data-search-toggle]');
-    this.panel = this.querySelector('[data-predictive-panel]');
     this.results = this.querySelector('[data-predictive-results]');
+    this.panel = this.querySelector('[data-predictive-panel]');
     this.overlay = this.querySelector('[data-predictive-overlay]');
+    this.empty = this.querySelector('[data-predictive-empty]');
     this.status = this.querySelector('[data-predictive-status]');
+    this.toggle = this.querySelector('[data-search-toggle]');
+    this.clearButton = this.querySelector('[data-predictive-clear]');
     if (!this.input) return;
 
     this.abort = new AbortController();
@@ -27,26 +31,22 @@ class PredictiveSearch extends HTMLElement {
       event.preventDefault();
       this.setExpanded(!this.classList.contains('is-expanded'));
     }, { signal });
+    this.clearButton?.addEventListener('click', () => this.clear(), { signal });
+    this.input.addEventListener('input', () => this.onInput(), { signal });
     this.addEventListener('keydown', (event) => this.onKeyDown(event), { signal });
-    this.addEventListener('focusout', (event) => {
-      if (!this.contains(/** @type {Node|null} */ (event.relatedTarget))) this.close();
-    }, { signal });
-    if (!this.hasAttribute('data-enabled') || !this.panel || !this.results) return;
+    if (this.inline) {
+      this.addEventListener('focusout', (event) => {
+        if (!this.contains(/** @type {Node|null} */ (event.relatedTarget))) this.close();
+      }, { signal });
+      this.overlay?.addEventListener('click', () => this.close(), { signal });
+    }
+    if (!this.enabled) return;
 
-    const debounced = debounce(() => this.search(), 250);
-    this.input.addEventListener('input', () => {
-      if (this.input.value.trim().length < MIN_CHARS) {
-        this.request?.abort();
-        this.close();
-      } else {
-        debounced();
-      }
-    }, { signal });
+    this.debouncedSearch = debounce(() => this.search(), 250);
     this.input.addEventListener('focus', () => {
-      if (this.input.value.trim().length >= MIN_CHARS && this.options.length) this.open();
+      if (this.hasTerms && this.options.length) this.open();
     }, { signal });
-    this.overlay?.addEventListener('click', () => this.close(), { signal });
-    this.results.addEventListener('click', (event) => {
+    this.results?.addEventListener('click', (event) => {
       const suggestion = event.target instanceof Element ? event.target.closest('[data-suggestion]') : null;
       if (!(suggestion instanceof HTMLElement)) return;
       event.preventDefault();
@@ -59,7 +59,44 @@ class PredictiveSearch extends HTMLElement {
     this.request?.abort();
   }
 
-  /** Small screens: show or hide the search bar under the header. @param {boolean} expanded */
+  get enabled() {
+    return this.hasAttribute('data-enabled') && Boolean(this.results);
+  }
+
+  get hasTerms() {
+    return this.input.value.trim().length >= MIN_CHARS;
+  }
+
+  get options() {
+    return /** @type {HTMLElement[]} */ ([...(this.results?.querySelectorAll('[role="option"]') || [])]);
+  }
+
+  get isOpen() {
+    return this.inline ? Boolean(this.panel && !this.panel.hidden) : this.options.length > 0;
+  }
+
+  onInput() {
+    const typed = this.input.value.trim().length > 0;
+    if (this.clearButton) this.clearButton.hidden = !typed;
+    if (this.empty instanceof HTMLElement) this.empty.hidden = typed;
+    if (!this.enabled) return;
+    if (this.hasTerms) {
+      this.debouncedSearch?.();
+    } else {
+      this.request?.abort();
+      this.setBusy(false);
+      this.render('');
+      this.close();
+    }
+  }
+
+  clear() {
+    this.input.value = '';
+    this.onInput();
+    this.input.focus();
+  }
+
+  /** Inline style on small screens: show or hide the search bar under the header. @param {boolean} expanded */
   setExpanded(expanded) {
     this.classList.toggle('is-expanded', expanded);
     this.toggle?.setAttribute('aria-expanded', String(expanded));
@@ -71,22 +108,22 @@ class PredictiveSearch extends HTMLElement {
     }
   }
 
-  /** @param {HTMLElement} suggestion */
+  /** A suggestion fills the field and shows its own results. @param {HTMLElement} suggestion */
   useSuggestion(suggestion) {
     this.input.value = suggestion.dataset.suggestion || '';
     this.input.focus();
+    this.onInput();
     this.search();
   }
 
   async search() {
-    const terms = this.input.value.trim();
     this.request?.abort();
-    if (terms.length < MIN_CHARS) return;
+    if (!this.hasTerms) return;
 
     this.request = new AbortController();
-    this.setAttribute('aria-busy', 'true');
+    this.setBusy(true);
     const url = new URL(config.routes.predictiveSearch, window.location.origin);
-    url.searchParams.set('q', terms);
+    url.searchParams.set('q', this.input.value.trim());
     url.searchParams.set('resources[type]', this.dataset.types || 'product');
     url.searchParams.set('resources[limit]', this.dataset.limit || '4');
     url.searchParams.set('resources[limit_scope]', 'each');
@@ -94,27 +131,31 @@ class PredictiveSearch extends HTMLElement {
     try {
       const doc = await fetchSection(url.toString(), 'predictive-search', this.request.signal);
       const content = doc.querySelector('[data-predictive-content]');
-      if (!content || !this.results) return;
-      this.results.innerHTML = content.outerHTML;
-      this.input.removeAttribute('aria-activedescendant');
-      if (this.status) this.status.textContent = t('results_count', { count: Number(content.getAttribute('data-count') || 0) });
-      if (this.input.value.trim().length >= MIN_CHARS) this.open();
-      this.removeAttribute('aria-busy');
+      if (!content) return;
+      this.render(content.outerHTML);
+      const count = Number(content.getAttribute('data-count') || 0);
+      if (this.status) this.status.textContent = t('results_count', { count });
+      if (this.hasTerms) this.open();
+      this.setBusy(false);
     } catch (error) {
-      if (/** @type {Error} */ (error).name !== 'AbortError') this.removeAttribute('aria-busy');
+      if (/** @type {Error} */ (error).name !== 'AbortError') this.setBusy(false);
     }
   }
 
-  get isOpen() {
-    return Boolean(this.panel && !this.panel.hidden);
+  /** @param {boolean} busy */
+  setBusy(busy) {
+    this.toggleAttribute('aria-busy', busy);
   }
 
-  get options() {
-    return /** @type {HTMLElement[]} */ ([...(this.results?.querySelectorAll('[role="option"]') || [])]);
+  /** @param {string} html */
+  render(html) {
+    if (this.results) this.results.innerHTML = html;
+    this.input.removeAttribute('aria-activedescendant');
+    if (!this.inline) this.input.setAttribute('aria-expanded', String(this.options.length > 0));
   }
 
   open() {
-    if (!this.panel) return;
+    if (!this.inline || !this.panel) return;
     this.panel.hidden = false;
     if (this.overlay instanceof HTMLElement) this.overlay.hidden = false;
     this.classList.add('is-open');
@@ -122,18 +163,19 @@ class PredictiveSearch extends HTMLElement {
   }
 
   close() {
-    if (!this.panel) return;
+    this.input.removeAttribute('aria-activedescendant');
+    this.options.forEach((option) => option.setAttribute('aria-selected', 'false'));
+    if (!this.inline || !this.panel) return;
     this.panel.hidden = true;
     if (this.overlay instanceof HTMLElement) this.overlay.hidden = true;
     this.classList.remove('is-open');
     this.input.setAttribute('aria-expanded', 'false');
-    this.input.removeAttribute('aria-activedescendant');
-    this.options.forEach((option) => option.setAttribute('aria-selected', 'false'));
   }
 
   /** @param {KeyboardEvent} event */
   onKeyDown(event) {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && this.inline) {
+      // In the drawer, Escape is left to the dialog, which closes it and restores focus.
       if (this.isOpen) {
         event.preventDefault();
         this.close();

@@ -1,82 +1,175 @@
 {%- doc -%}
-  Inline header search. Desktop shows an underlined field; small screens show an icon
-  that expands a search bar under the header. Typing two or more characters opens a
-  results panel attached to the header's bottom edge (predictive search).
-  Without JavaScript the field is a plain search form and the icon links to the search page.
+  Header search in one of two styles, set by the header's "Search style" setting.
+  - drawer: a search icon in the header (part 'header') opens a search drawer (part 'drawer').
+  - inline: an underlined field in the header with a results panel under the header
+    (part 'header' only); small screens expand a search bar from the icon.
+  Both styles share predictive-search.js and the `predictive-search` results section.
+  Without JavaScript the drawer icon and the inline field still lead to the search page.
 
   @param {object} source - The header section
-  @param {boolean} text_actions - Show a text label instead of the icon on small screens
+  @param {string} part - 'header' (inside the header bar) or 'drawer' (after it)
+  @param {boolean} [text_actions] - Show a text label instead of the icon
 {%- enddoc -%}
 {%- liquid
+  assign style = source.settings.search_style
   assign predictive = source.settings.predictive_enabled
   assign resource_types = 'product'
   if source.settings.predictive_show_suggestions
     assign resource_types = 'query,product'
   endif
+  assign popular = source.blocks | where: 'type', 'popular_search'
 -%}
-{{ 'component-search.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'predictive-search.js' | asset_url }}" type="module"></script>
 
-<predictive-search
-  class="header-search"
-  {% if predictive %}
-    data-enabled
-    data-limit="{{ source.settings.predictive_limit }}"
-    data-types="{{ resource_types }}"
-  {% endif %}
->
-  <a
-    href="{{ routes.search_url }}"
-    class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header-search__toggle"
-    aria-controls="HeaderSearchForm"
-    aria-expanded="false"
-    data-search-toggle
-  >
-    {%- if text_actions -%}
-      <span>{{ 'sections.header.search' | t }}</span>
-    {%- else -%}
-      {% render 'header-icon', icon: 'search' %}
-      <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
-    {%- endif -%}
-  </a>
-
-  <form id="HeaderSearchForm" action="{{ routes.search_url }}" method="get" role="search" class="header-search__form">
-    <label for="HeaderSearchInput" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
-    <input
-      type="search"
-      id="HeaderSearchInput"
-      name="q"
-      class="header-search__input"
-      placeholder="{{ 'sections.header.search' | t }}"
-      autocomplete="off"
-      autocapitalize="off"
-      spellcheck="false"
-      data-predictive-input
-      {% if predictive %}
-        role="combobox"
-        aria-expanded="false"
-        aria-controls="HeaderSearchResults"
-        aria-autocomplete="list"
-      {% endif %}
-    >
-    <input type="hidden" name="type" value="product">
-    <input type="hidden" name="options[prefix]" value="last">
-    <button type="submit" class="icon-button header-search__submit">
-      {% render 'header-icon', icon: 'search' %}
-      <span class="visually-hidden">{{ 'templates.search.submit' | t }}</span>
-    </button>
-  </form>
-
-  {%- if predictive -%}
-    <div class="search-panel__overlay" data-predictive-overlay hidden></div>
-    <div
-      id="HeaderSearchResults"
-      class="search-panel search-panel--{{ source.settings.search_panel_width }}{% unless source.settings.predictive_show_price %} search-panel--no-price{% endunless %}"
-      data-predictive-panel
-      hidden
-    >
-      <div class="search-panel__inner{% if source.settings.search_panel_width == 'full' %} page-width{% endif %}" data-predictive-results></div>
-    </div>
-    <span class="visually-hidden" role="status" aria-live="polite" data-predictive-status></span>
+{%- capture toggle_content -%}
+  {%- if text_actions -%}
+    <span>{{ 'sections.header.search' | t }}</span>
+  {%- else -%}
+    {% render 'header-icon', icon: 'search' %}
+    <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
   {%- endif -%}
-</predictive-search>
+{%- endcapture -%}
+
+{%- capture predictive_attributes -%}
+  {%- if predictive -%}
+    data-enabled data-limit="{{ source.settings.predictive_limit }}" data-types="{{ resource_types }}"
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- capture combobox_attributes -%}
+  {%- if predictive -%}
+    role="combobox" aria-expanded="false" aria-autocomplete="list"
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if part == 'header' -%}
+  {{ 'component-search.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'predictive-search.js' | asset_url }}" type="module"></script>
+
+  {%- if style == 'drawer' -%}
+    <a
+      href="{{ routes.search_url }}"
+      class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header-search__toggle"
+      data-dialog-open="SearchDrawer"
+      aria-haspopup="dialog"
+      aria-controls="SearchDrawer"
+    >
+      {{- toggle_content -}}
+    </a>
+  {%- else -%}
+    <predictive-search class="header-search" data-mode="inline" {{ predictive_attributes }}>
+      <a
+        href="{{ routes.search_url }}"
+        class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header-search__toggle header-search__toggle--inline"
+        aria-controls="HeaderSearchForm"
+        aria-expanded="false"
+        data-search-toggle
+      >
+        {{- toggle_content -}}
+      </a>
+
+      <form id="HeaderSearchForm" action="{{ routes.search_url }}" method="get" role="search" class="header-search__form search-field">
+        <label for="HeaderSearchInput" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
+        <input
+          type="search"
+          id="HeaderSearchInput"
+          name="q"
+          class="search-field__input"
+          placeholder="{{ 'sections.header.search' | t }}"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-predictive-input
+          {{ combobox_attributes }}
+          {% if predictive %}aria-controls="HeaderSearchResults"{% endif %}
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" class="icon-button search-field__submit">
+          {% render 'header-icon', icon: 'search' %}
+          <span class="visually-hidden">{{ 'templates.search.submit' | t }}</span>
+        </button>
+      </form>
+
+      {%- if predictive -%}
+        <div class="search-panel__overlay" data-predictive-overlay hidden></div>
+        <div
+          id="HeaderSearchResults"
+          class="search-panel search-results search-panel--{{ source.settings.search_panel_width }}{% unless source.settings.predictive_show_price %} search-results--no-price{% endunless %}"
+          data-predictive-panel
+          hidden
+        >
+          <div class="search-panel__inner{% if source.settings.search_panel_width == 'full' %} page-width{% endif %}" data-predictive-results></div>
+        </div>
+        <span class="visually-hidden" role="status" aria-live="polite" data-predictive-status></span>
+      {%- endif -%}
+    </predictive-search>
+  {%- endif -%}
+
+{%- elsif part == 'drawer' and style == 'drawer' -%}
+  <dialog
+    id="SearchDrawer"
+    class="drawer search-drawer color-{{ source.settings.menu_color_scheme }}"
+    aria-labelledby="SearchDrawerTitle"
+    style="--search-drawer-width: {{ source.settings.search_drawer_width }}vw;"
+  >
+    <h2 id="SearchDrawerTitle" class="visually-hidden">{{ 'templates.search.title' | t }}</h2>
+    <predictive-search class="search-drawer__inner" data-mode="drawer" {{ predictive_attributes }}>
+      <div class="search-drawer__top">
+        <form action="{{ routes.search_url }}" method="get" role="search" class="search-field">
+          <label for="SearchDrawerInput" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
+          <input
+            type="search"
+            id="SearchDrawerInput"
+            name="q"
+            class="search-field__input"
+            placeholder="{{ 'sections.header.search' | t }}"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-dialog-focus
+            data-predictive-input
+            {{ combobox_attributes }}
+            {% if predictive %}aria-controls="SearchDrawerResults"{% endif %}
+          >
+          <input type="hidden" name="options[prefix]" value="last">
+          <button type="button" class="icon-button search-field__clear" data-predictive-clear hidden>
+            {% render 'icon', icon: 'close' %}
+            <span class="visually-hidden">{{ 'templates.search.clear' | t }}</span>
+          </button>
+          <button type="submit" class="icon-button search-field__submit">
+            {% render 'header-icon', icon: 'search' %}
+            <span class="visually-hidden">{{ 'templates.search.submit' | t }}</span>
+          </button>
+        </form>
+        <button type="button" class="icon-button search-drawer__close" data-dialog-close>
+          {% render 'icon', icon: 'close' %}
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+        </button>
+      </div>
+
+      <div class="search-drawer__body">
+        {%- if popular.size > 0 -%}
+          <div class="search-drawer__popular" data-predictive-empty>
+            <h3 class="search-results__heading">{{ 'templates.search.popular' | t }}</h3>
+            <ul class="search-drawer__terms" role="list">
+              {%- for block in popular -%}
+                <li {{ block.shopify_attributes }}>
+                  <a href="{{ routes.search_url }}?q={{ block.settings.term | url_encode }}&amp;options%5Bprefix%5D=last">
+                    {{- block.settings.term | escape -}}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+        {%- if predictive -%}
+          <div
+            id="SearchDrawerResults"
+            class="search-results{% unless source.settings.predictive_show_price %} search-results--no-price{% endunless %}"
+            data-predictive-results
+          ></div>
+          <span class="visually-hidden" role="status" aria-live="polite" data-predictive-status></span>
+        {%- endif -%}
+      </div>
+    </predictive-search>
+  </dialog>
+{%- endif -%}

@@ -32,6 +32,7 @@
 
 <header-bar
   class="header header--{{ layout }} header--actions-{{ section.settings.actions_style }} header--actions-spacing-{{ section.settings.actions_letter_spacing }} color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} header--sticky{% endif %}{% if transparent %} header--transparent{% endif %}"
+  data-search-style="{{ section.settings.search_style }}"
   {% if transparent %}style="--header-transparent-fg: {{ section.settings.transparent_color_scheme.settings.foreground }};"{% endif %}
 >
   <div class="header__inner page-width">
@@ -193,7 +194,7 @@
       {%- endif -%}
 
       {%- if section.settings.show_search -%}
-        {% render 'header-search', source: section, text_actions: text_actions %}
+        {% render 'header-search', source: section, part: 'header', text_actions: text_actions %}
       {%- endif -%}
 
       {%- if shop.customer_accounts_enabled -%}
@@ -253,6 +254,10 @@
     </div>
   </div>
 </header-bar>
+
+{%- if section.settings.show_search -%}
+  {% render 'header-search', source: section, part: 'drawer' %}
+{%- endif -%}
 
 <dialog id="MenuDrawer" class="drawer drawer--start menu-drawer color-{{ section.settings.menu_color_scheme }}" aria-labelledby="MenuDrawerTitle">
   <div class="dialog__header">
@@ -473,6 +478,29 @@
       "visible_if": "{{ section.settings.show_search }}"
     },
     {
+      "type": "select",
+      "id": "search_style",
+      "label": "t:sections.header.settings.search_style.label",
+      "options": [
+        { "value": "drawer", "label": "t:sections.header.settings.search_style.options__drawer" },
+        { "value": "inline", "label": "t:sections.header.settings.search_style.options__inline" }
+      ],
+      "default": "drawer",
+      "visible_if": "{{ section.settings.show_search }}"
+    },
+    {
+      "type": "range",
+      "id": "search_drawer_width",
+      "min": 30,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.header.settings.search_drawer_width.label",
+      "info": "t:sections.header.settings.search_drawer_width.info",
+      "default": 40,
+      "visible_if": "{{ section.settings.show_search and section.settings.search_style == 'drawer' }}"
+    },
+    {
       "type": "checkbox",
       "id": "predictive_enabled",
       "label": "t:sections.header.settings.predictive_enabled.label",
@@ -513,7 +541,7 @@
         { "value": "narrow", "label": "t:sections.header.settings.search_panel_width.options__narrow" }
       ],
       "default": "full",
-      "visible_if": "{{ section.settings.show_search and section.settings.predictive_enabled }}"
+      "visible_if": "{{ section.settings.show_search and section.settings.predictive_enabled and section.settings.search_style == 'inline' }}"
     },
     {
       "type": "header",
@@ -550,6 +578,23 @@
     }
   ],
   "blocks": [
+    {
+      "type": "popular_search",
+      "name": "t:sections.header.blocks.popular_search.name",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "t:sections.header.blocks.popular_search.settings.paragraph.content"
+        },
+        {
+          "type": "text",
+          "id": "term",
+          "label": "t:sections.header.blocks.popular_search.settings.term.label",
+          "default": "Linen dresses"
+        }
+      ]
+    },
     {
       "type": "mega_tile",
       "name": "t:sections.header.blocks.mega_tile.name",

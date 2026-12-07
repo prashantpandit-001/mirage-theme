@@ -721,6 +721,15 @@
           "info": "Applies on desktop. Small screens always use the full width.",
           "options__full": "Full width",
           "options__narrow": "40% of screen (right aligned)"
+        },
+        "search_style": {
+          "label": "Search style",
+          "options__drawer": "Icon + drawer",
+          "options__inline": "Underlined field + dropdown"
+        },
+        "search_drawer_width": {
+          "label": "Drawer width",
+          "info": "Share of the screen width on desktop. Tablet and mobile always open the drawer full screen."
         }
       },
       "blocks": {
@@ -733,6 +742,17 @@
             "menu_item": {
               "label": "Main menu item",
               "info": "Enter the menu item name exactly as it appears, for example Women."
+            }
+          }
+        },
+        "popular_search": {
+          "name": "Popular search",
+          "settings": {
+            "paragraph": {
+              "content": "Shows in the search drawer before a customer types."
+            },
+            "term": {
+              "label": "Search term"
             }
           }
         }

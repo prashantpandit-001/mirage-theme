@@ -411,7 +411,9 @@
         "page": "Page"
       },
       "view_all": "View all",
-      "view_all_results": "View all results"
+      "view_all_results": "View all results",
+      "clear": "Clear search",
+      "popular": "Popular searches"
     },
     "collection": {
       "empty": "This collection is empty"
