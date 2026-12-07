@@ -141,7 +141,7 @@
                             {%- if link_tiles contains block.id -%}
                               <li class="mega__tile" {{ block.shopify_attributes }}>
                                 <a href="{{ block.settings.link | default: link.url }}" class="mega__tile-link">
-                                  <span class="media media--shaped media--zoom ratio-portrait">
+                                  <span class="media media--zoom ratio-portrait">
                                     {%- if block.settings.image -%}
                                       {{
                                         block.settings.image

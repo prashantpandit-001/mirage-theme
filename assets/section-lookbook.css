@@ -39,11 +39,6 @@
   inset: 0;
 }
 
-.shape-arch .lookbook__media {
-  -webkit-mask: none;
-  mask: none;
-}
-
 .lookbook__hotspot {
   position: absolute;
   inset-inline-start: var(--x);

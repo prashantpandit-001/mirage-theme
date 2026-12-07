@@ -12,7 +12,7 @@
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
   <div class="page-width lookbook__grid">
-    <div class="lookbook__media media media--shaped ratio-{{ section.settings.image_ratio }}">
+    <div class="lookbook__media media ratio-{{ section.settings.image_ratio }}">
       {%- if section.settings.image != blank -%}
         {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 990px) 58vw, 100vw' %}
       {%- else -%}

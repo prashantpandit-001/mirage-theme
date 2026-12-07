@@ -440,43 +440,6 @@
       },
       {
         "type": "select",
-        "id": "media_shape",
-        "label": "t:settings_schema.art_direction.settings.media_shape.label",
-        "info": "t:settings_schema.art_direction.settings.media_shape.info",
-        "options": [
-          {
-            "value": "arch",
-            "label": "t:settings_schema.art_direction.settings.media_shape.options__1.label"
-          },
-          {
-            "value": "soft",
-            "label": "t:settings_schema.art_direction.settings.media_shape.options__2.label"
-          },
-          {
-            "value": "square",
-            "label": "t:settings_schema.art_direction.settings.media_shape.options__3.label"
-          }
-        ],
-        "default": "arch"
-      },
-      {
-        "type": "select",
-        "id": "divider_style",
-        "label": "t:settings_schema.art_direction.settings.divider_style.label",
-        "options": [
-          {
-            "value": "block_print",
-            "label": "t:settings_schema.art_direction.settings.divider_style.options__1.label"
-          },
-          {
-            "value": "hairline",
-            "label": "t:settings_schema.art_direction.settings.divider_style.options__2.label"
-          }
-        ],
-        "default": "block_print"
-      },
-      {
-        "type": "select",
         "id": "motion_style",
         "label": "t:settings_schema.art_direction.settings.motion_style.label",
         "info": "t:settings_schema.art_direction.settings.motion_style.info",

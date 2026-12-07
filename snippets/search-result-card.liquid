@@ -15,7 +15,7 @@
 -%}
 <article class="card result-card{% unless image %} result-card--text{% endunless %}">
   {%- if image -%}
-    <div class="card__media media media--shaped ratio-{{ settings.card_image_ratio }}">
+    <div class="card__media media ratio-{{ settings.card_image_ratio }}">
       {% render 'responsive-image', image: image, sizes: sizes %}
     </div>
   {%- endif -%}

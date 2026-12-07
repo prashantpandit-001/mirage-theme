@@ -107,7 +107,7 @@
             data-media-type="{{ media.media_type }}"
           >
             <div
-              class="gallery__media media ratio-{{ ratio }}{% if layout == 'rail' %} media--shaped{% endif %}"
+              class="gallery__media media ratio-{{ ratio }}"
               {% if ratio == 'adapt' %}style="--ratio: {{ media.aspect_ratio | default: 0.8 }};"{% endif %}
             >
               {% render 'product-media', media: media, sizes: sizes, priority: is_priority, label: media_label %}

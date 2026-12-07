@@ -371,29 +371,7 @@
       "name": "Art direction",
       "settings": {
         "paragraph": {
-          "content": "These settings shape the look of media, dividers and motion across the store."
-        },
-        "media_shape": {
-          "label": "Media shape",
-          "info": "Arch frames images like a palace window.",
-          "options__1": {
-            "label": "Arch"
-          },
-          "options__2": {
-            "label": "Rounded"
-          },
-          "options__3": {
-            "label": "Square"
-          }
-        },
-        "divider_style": {
-          "label": "Divider style",
-          "options__1": {
-            "label": "Block print pattern"
-          },
-          "options__2": {
-            "label": "Hairline"
-          }
+          "content": "These settings shape motion and corners across the store."
         },
         "motion_style": {
           "label": "Motion",
@@ -823,38 +801,25 @@
     "hero": {
       "name": "Hero",
       "settings": {
-        "layout": {
-          "label": "Layout",
-          "options__1": {
-            "label": "Arched images beside text"
-          },
-          "options__2": {
-            "label": "Full-width image with text overlay"
-          }
-        },
         "image": {
           "info": "2400 x 1600px .jpg recommended"
         },
-        "image_2": {
-          "label": "Second image"
-        },
         "image_mobile": {
-          "label": "Mobile image"
+          "label": "Mobile image",
+          "info": "Optional. Shown on screens under 750px. Without a desktop image it is used on all screens."
         },
         "height": {
           "label": "Height"
         },
         "content_position": {
           "label": "Content position",
-          "options__1": {
-            "label": "Bottom start"
-          },
-          "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Bottom center"
-          }
+          "info": "Text alignment follows the position.",
+          "options__middle_left": "Middle left",
+          "options__middle_center": "Middle center",
+          "options__middle_right": "Middle right",
+          "options__bottom_left": "Bottom left",
+          "options__bottom_center": "Bottom center",
+          "options__bottom_right": "Bottom right"
         },
         "overlay_opacity": {
           "label": "Image overlay"

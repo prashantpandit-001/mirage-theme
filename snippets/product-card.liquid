@@ -33,7 +33,7 @@
   endif
 -%}
 <article class="card{% if secondary %} card--has-secondary{% endif %}">
-  <div class="card__media media media--shaped ratio-{{ settings.card_image_ratio }}">
+  <div class="card__media media ratio-{{ settings.card_image_ratio }}">
     {%- if primary -%}
       {% render 'responsive-image',
         image: primary.preview_image,

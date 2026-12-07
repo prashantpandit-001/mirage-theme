@@ -64,7 +64,7 @@
           {%- endif -%}
         </div>
         {%- if show_image -%}
-          <div class="collection-header__media media media--shaped ratio-{% if s.header_layout == 'editorial' %}wide{% else %}portrait{% endif %}">
+          <div class="collection-header__media media ratio-{% if s.header_layout == 'editorial' %}wide{% else %}portrait{% endif %}">
             {% render 'responsive-image',
               image: collection.image,
               sizes: '(min-width: 990px) 50vw, 100vw',

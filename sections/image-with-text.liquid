@@ -7,7 +7,7 @@
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
   <div class="page-width image-with-text__grid">
-    <div class="image-with-text__media media media--shaped media--zoom ratio-{{ section.settings.image_ratio }}">
+    <div class="image-with-text__media media media--zoom ratio-{{ section.settings.image_ratio }}">
       {%- if section.settings.image != blank -%}
         {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 990px) 50vw, 100vw' %}
       {%- else -%}

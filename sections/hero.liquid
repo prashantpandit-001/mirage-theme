@@ -1,75 +1,66 @@
 {{ 'section-hero.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign layout = section.settings.layout
   assign priority = false
   if section.index == 1
     assign priority = true
   endif
+
+  # Content position. Values saved before the six positions existed map to their closest
+  # match (bottom_start to bottom_left, center to middle_center); anything else unknown
+  # falls back to the default.
+  assign positions = 'middle_left,middle_center,middle_right,bottom_left,bottom_center,bottom_right' | split: ','
+  assign position = section.settings.content_position
+  case position
+    when 'bottom_start'
+      assign position = 'bottom_left'
+    when 'center'
+      assign position = 'middle_center'
+  endcase
+  unless positions contains position
+    assign position = 'bottom_left'
+  endunless
+
+  # Text alignment follows the horizontal part of the position.
+  assign align = 'start'
+  if position contains 'center'
+    assign align = 'center'
+  elsif position contains 'right'
+    assign align = 'end'
+  endif
 -%}
 
-{%- capture hero_content -%}{% content_for 'blocks' %}{%- endcapture -%}
-
 <div
-  class="hero hero--{{ layout }} hero--{{ section.settings.height }} color-{{ section.settings.color_scheme }}"
+  class="hero hero--{{ section.settings.height }} color-{{ section.settings.color_scheme }}"
   style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
 >
-  {%- if layout == 'full_bleed' -%}
-    <div class="hero__media media">
-      {%- if section.settings.image != blank -%}
-        {%- if section.settings.image_mobile != blank -%}
-          <picture>
-            <source
-              media="(max-width: 749px)"
-              srcset="{{ section.settings.image_mobile | image_url: width: 750 }} 750w, {{ section.settings.image_mobile | image_url: width: 1100 }} 1100w"
-              sizes="100vw"
-              width="{{ section.settings.image_mobile.width }}"
-              height="{{ section.settings.image_mobile.height }}"
-            >
-            {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: priority %}
-          </picture>
-        {%- else -%}
+  <div class="hero__media media">
+    {%- if section.settings.image != blank -%}
+      {%- if section.settings.image_mobile != blank -%}
+        <picture>
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ section.settings.image_mobile | image_url: width: 750 }} 750w, {{ section.settings.image_mobile | image_url: width: 1100 }} 1100w"
+            sizes="100vw"
+            width="{{ section.settings.image_mobile.width }}"
+            height="{{ section.settings.image_mobile.height }}"
+          >
           {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: priority %}
-        {%- endif -%}
+        </picture>
       {%- else -%}
-        {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: priority %}
       {%- endif -%}
+    {%- elsif section.settings.image_mobile != blank -%}
+      {% render 'responsive-image', image: section.settings.image_mobile, sizes: '100vw', priority: priority %}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+  </div>
+  <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} page-width">
+    <div class="hero__content content-stack content-align-{{ align }}">
+      {% content_for 'blocks' %}
     </div>
-    <div class="hero__overlay page-width hero__overlay--{{ section.settings.content_position }}">
-      <div class="hero__content content-stack content-align-{{ section.settings.content_alignment }}">
-        {{ hero_content }}
-      </div>
-    </div>
-  {%- else -%}
-    <div class="hero__split page-width">
-      <div class="hero__content content-stack content-align-{{ section.settings.content_alignment }}">
-        {{ hero_content }}
-      </div>
-      <div class="hero__arches{% if section.settings.image_2 == blank %} hero__arches--single{% endif %}">
-        <div class="hero__arch-wrap">
-          <span class="hero__arches-frame media--arch" aria-hidden="true"></span>
-          <div class="hero__arch hero__arch--main media media--arch">
-            {%- if section.settings.image != blank -%}
-              {% render 'responsive-image',
-                image: section.settings.image,
-                sizes: '(min-width: 990px) 34vw, 85vw',
-                priority: priority
-              %}
-            {%- else -%}
-              {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
-            {%- endif -%}
-          </div>
-        </div>
-        {%- if section.settings.image_2 != blank -%}
-          <div class="hero__arch-wrap hero__arch-wrap--offset">
-            <div class="hero__arch hero__arch--offset media media--arch">
-              {% render 'responsive-image', image: section.settings.image_2, sizes: '(min-width: 990px) 20vw, 40vw' %}
-            </div>
-          </div>
-        {%- endif -%}
-      </div>
-    </div>
-  {%- endif -%}
+  </div>
 </div>
 
 {% schema %}
@@ -79,16 +70,6 @@
   "blocks": [{ "type": "@theme" }, { "type": "@app" }],
   "settings": [
     {
-      "type": "select",
-      "id": "layout",
-      "label": "t:sections.hero.settings.layout.label",
-      "options": [
-        { "value": "arch_split", "label": "t:sections.hero.settings.layout.options__1.label" },
-        { "value": "full_bleed", "label": "t:sections.hero.settings.layout.options__2.label" }
-      ],
-      "default": "arch_split"
-    },
-    {
       "type": "image_picker",
       "id": "image",
       "label": "t:labels.image",
@@ -96,15 +77,9 @@
     },
     {
       "type": "image_picker",
-      "id": "image_2",
-      "label": "t:sections.hero.settings.image_2.label",
-      "visible_if": "{{ section.settings.layout == 'arch_split' }}"
-    },
-    {
-      "type": "image_picker",
       "id": "image_mobile",
       "label": "t:sections.hero.settings.image_mobile.label",
-      "visible_if": "{{ section.settings.layout == 'full_bleed' }}"
+      "info": "t:sections.hero.settings.image_mobile.info"
     },
     {
       "type": "select",
@@ -121,23 +96,16 @@
       "type": "select",
       "id": "content_position",
       "label": "t:sections.hero.settings.content_position.label",
+      "info": "t:sections.hero.settings.content_position.info",
       "options": [
-        { "value": "bottom_start", "label": "t:sections.hero.settings.content_position.options__1.label" },
-        { "value": "center", "label": "t:sections.hero.settings.content_position.options__2.label" },
-        { "value": "bottom_center", "label": "t:sections.hero.settings.content_position.options__3.label" }
+        { "value": "middle_left", "label": "t:sections.hero.settings.content_position.options__middle_left" },
+        { "value": "middle_center", "label": "t:sections.hero.settings.content_position.options__middle_center" },
+        { "value": "middle_right", "label": "t:sections.hero.settings.content_position.options__middle_right" },
+        { "value": "bottom_left", "label": "t:sections.hero.settings.content_position.options__bottom_left" },
+        { "value": "bottom_center", "label": "t:sections.hero.settings.content_position.options__bottom_center" },
+        { "value": "bottom_right", "label": "t:sections.hero.settings.content_position.options__bottom_right" }
       ],
-      "default": "bottom_start",
-      "visible_if": "{{ section.settings.layout == 'full_bleed' }}"
-    },
-    {
-      "type": "select",
-      "id": "content_alignment",
-      "label": "t:labels.content_alignment",
-      "options": [
-        { "value": "start", "label": "t:options.alignment.left" },
-        { "value": "center", "label": "t:options.alignment.center" }
-      ],
-      "default": "start"
+      "default": "bottom_left"
     },
     {
       "type": "range",
@@ -147,8 +115,7 @@
       "step": 5,
       "unit": "%",
       "label": "t:sections.hero.settings.overlay_opacity.label",
-      "default": 30,
-      "visible_if": "{{ section.settings.layout == 'full_bleed' }}"
+      "default": 30
     },
     {
       "type": "color_scheme",

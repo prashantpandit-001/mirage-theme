@@ -441,31 +441,31 @@ details[open] > .header__nav-link .icon {
   opacity: 0;
 }
 
-body:has(#MainContent > .shopify-section:first-child .hero--full_bleed) .section-header:has(.header--transparent) {
+body:has(#MainContent > .shopify-section:first-child .hero) .section-header:has(.header--transparent) {
   margin-block-end: calc(var(--header-height, 0px) * -1);
 }
 
-body:has(#MainContent > .shopify-section:first-child .hero--full_bleed)
+body:has(#MainContent > .shopify-section:first-child .hero)
   .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has(.mega[open])) {
   background: transparent;
   border-block-end-color: transparent;
   color: var(--header-transparent-fg);
 }
 
-body:has(#MainContent > .shopify-section:first-child .hero--full_bleed)
+body:has(#MainContent > .shopify-section:first-child .hero)
   .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has(.mega[open]))
   .header__logo-image--transparent {
   opacity: 1;
 }
 
-body:has(#MainContent > .shopify-section:first-child .hero--full_bleed)
+body:has(#MainContent > .shopify-section:first-child .hero)
   .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has(.mega[open]))
   .header__logo-image--main:has(+ .header__logo-image--transparent) {
   opacity: 0;
 }
 
 /* Keep hero copy clear of the transparent header. */
-body:has(.header--transparent) #MainContent > .shopify-section:first-child .hero--full_bleed .hero__overlay {
+body:has(.header--transparent) #MainContent > .shopify-section:first-child .hero .hero__overlay {
   padding-block-start: calc(var(--header-height, 0px) + 1rem);
 }
 

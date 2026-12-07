@@ -3,7 +3,6 @@
     "hero": {
       "type": "hero",
       "settings": {
-        "layout": "arch_split",
         "color_scheme": "scheme-1"
       },
       "blocks": {

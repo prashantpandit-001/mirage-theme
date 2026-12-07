@@ -1,24 +1,21 @@
+/* Hero: one full-width image with the copy laid over it at one of six positions. */
 .hero {
   position: relative;
-  overflow: hidden;
-}
-
-/* ----- Full bleed (Udaipur) ----- */
-.hero--full_bleed {
   display: grid;
   min-height: var(--hero-height);
+  overflow: hidden;
   --hero-height: 70svh;
 }
 
-.hero--full_bleed.hero--large {
+.hero--large {
   --hero-height: 85svh;
 }
 
-.hero--full_bleed.hero--full {
+.hero--full {
   --hero-height: calc(100svh - var(--header-height, 0px));
 }
 
-.hero--full_bleed > * {
+.hero > * {
   grid-area: 1 / 1;
 }
 
@@ -36,11 +33,12 @@
   object-fit: cover;
 }
 
-.hero--full_bleed .hero__media::after {
+/* Bottom positions: a gradient that is never fully clear where the copy sits,
+   so white text keeps its contrast on light images. */
+.hero .hero__media::after {
   content: '';
   position: absolute;
   inset: 0;
-  /* Never fully clear where the copy sits, so white text keeps its contrast on light images. */
   background: linear-gradient(
     to top,
     rgb(0 0 0 / max(var(--overlay), 0.3)),
@@ -49,8 +47,9 @@
   );
 }
 
-.hero__overlay--center ~ .hero__media::after,
-.hero--full_bleed:has(.hero__overlay--center) .hero__media::after {
+/* Middle positions: an even overlay, since the copy can sit anywhere across the image. */
+.hero:has(:is(.hero__overlay--middle-left, .hero__overlay--middle-center, .hero__overlay--middle-right))
+  .hero__media::after {
   background: rgb(0 0 0 / max(var(--overlay), 0.3));
 }
 
@@ -58,29 +57,46 @@
   position: relative;
   z-index: 1;
   display: flex;
+  min-width: 0;
   padding-block: clamp(2.5rem, 6vw, 5rem);
   color: #fff;
   --color-accent: #fff;
   --color-muted: rgb(255 255 255 / 0.85);
 }
 
-.hero__overlay--bottom_start {
-  align-items: end;
-  justify-content: start;
-}
-
-.hero__overlay--center {
+/* Six positions: rows set the vertical place, columns the horizontal one. */
+.hero__overlay--middle-left,
+.hero__overlay--middle-center,
+.hero__overlay--middle-right {
   align-items: center;
+}
+
+.hero__overlay--bottom-left,
+.hero__overlay--bottom-center,
+.hero__overlay--bottom-right {
+  align-items: flex-end;
+}
+
+.hero__overlay--middle-left,
+.hero__overlay--bottom-left {
+  justify-content: flex-start;
+}
+
+.hero__overlay--middle-center,
+.hero__overlay--bottom-center {
   justify-content: center;
 }
 
-.hero__overlay--bottom_center {
-  align-items: end;
-  justify-content: center;
+.hero__overlay--middle-right,
+.hero__overlay--bottom-right {
+  justify-content: flex-end;
 }
 
-.hero__overlay .hero__content {
+.hero__content {
+  width: 100%;
   max-width: 40rem;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .hero__overlay .button {
@@ -93,93 +109,6 @@
   --button-bg: transparent;
   --button-fg: #fff;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero--full_bleed .hero__media img {
-    animation: hero-settle calc(var(--motion-duration) * 4) var(--motion-ease) both;
-  }
-
-  .hero--full_bleed .hero__content {
-    animation: fade-in calc(var(--motion-duration) * 2) var(--motion-ease) both;
-    animation-delay: var(--motion-duration);
-  }
-}
-
-@keyframes hero-settle {
-  from {
-    transform: scale(1.03);
-  }
-}
-
-/* ----- Arch split (Jaipur preset) ----- */
-.hero--arch_split {
-  padding-block: clamp(2rem, 5vw, 4.5rem);
-}
-
-.hero__split {
-  display: grid;
-  align-items: center;
-  gap: 2.5rem;
-}
-
-@media (min-width: 990px) {
-  .hero__split {
-    grid-template-columns: 5fr 6fr;
-    gap: 4rem;
-  }
-
-  .hero--full.hero--arch_split .hero__split {
-    min-height: calc(100svh - var(--header-height, 0px) - 9rem);
-  }
-}
-
-.hero__arches {
-  position: relative;
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  align-items: end;
-  gap: 1rem;
-}
-
-.hero__arches--single {
-  grid-template-columns: minmax(0, 28rem);
-  justify-content: center;
-}
-
-.hero__arch {
-  --ratio: 3 / 4.4;
-}
-
-.hero--medium .hero__arch {
-  --ratio: 4 / 5;
-}
-
-.hero__arch--offset {
-  --ratio: 3 / 4.6;
-  margin-block-end: 15%;
-}
-
-
-.hero--arch_split .hero__content {
-  max-width: 34rem;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Only the secondary image animates, so the LCP image paints immediately. */
-  .hero--arch_split .hero__arch--offset {
-    animation: hero-rise calc(var(--motion-duration) * 2.5) var(--motion-ease) both;
-    animation-delay: calc(var(--motion-duration) * 0.6);
-  }
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--motion-distance) * 2));
-  }
-}
-
-/* ---------- Premium pass: editorial type, buttons side by side, slow settle, arch frame ---------- */
 
 /* The largest heading size becomes a display size inside the hero. */
 .hero .heading-2xl {
@@ -205,52 +134,31 @@
   margin-block-start: 0.75rem;
 }
 
-/* Slow, subtle settle on the main image (transform only, so the LCP paints at once). */
+/* Small screens: the copy keeps its position, with room around it and the full width to wrap in. */
+@media (max-width: 749px) {
+  .hero__overlay {
+    padding-block: 2rem;
+  }
+
+  .hero__content {
+    max-width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .hero__arch--main img {
+  /* A slow, subtle settle on the image (transform only, so the LCP image paints at once). */
+  .hero .hero__media img {
     animation: hero-settle calc(var(--motion-duration) * 6) var(--motion-ease) both;
   }
 
-  .hero--full_bleed .hero__media img {
-    animation-duration: calc(var(--motion-duration) * 6);
+  .hero .hero__content {
+    animation: fade-in calc(var(--motion-duration) * 2) var(--motion-ease) both;
+    animation-delay: var(--motion-duration);
   }
 }
 
-/* Each arch sits in its own wrapper, which is the size container the arch mask measures. */
-.hero__arch-wrap {
-  position: relative;
-  isolation: isolate;
-  container-type: inline-size;
-}
-
-.hero__arch-wrap--offset {
-  margin-block-end: 15%;
-}
-
-.hero__arch-wrap--offset .hero__arch--offset {
-  margin-block-end: 0;
-}
-
-/* A quiet offset silhouette behind the main arch, in the scheme's decorative color. */
-.hero__arches-frame {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--color-decorative);
-  opacity: 0.55;
-  transform: translate(1.25rem, -1.25rem);
-  pointer-events: none;
-}
-
-@media (max-width: 989px) {
-  /* Mobile: image first, slightly narrower, copy below. */
-  .hero--arch_split .hero__arches {
-    order: -1;
-    width: min(calc(100% - 1.5rem), 26rem);
-    margin-inline: auto;
-  }
-
-  .hero--arch_split .hero__arches-frame {
-    transform: translate(0.75rem, -0.75rem);
+@keyframes hero-settle {
+  from {
+    transform: scale(1.03);
   }
 }

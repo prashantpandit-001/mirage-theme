@@ -726,9 +726,8 @@ a:focus-visible > .media--zoom img {
   transform: scale(1.03);
 }
 
-/* Arch (jharokha) mask: a pointed arch drawn by SVG over a rectangular body. */
-.shape-arch .media--shaped,
-/* The arch mask measures its parent (cqi), so the parent is made the size container. */
+/* Arch (jharokha) mask: a pointed arch drawn by SVG over a rectangular body.
+   The mask measures its parent (cqi), so the parent is made the size container. */
 :has(> .media--arch) {
   container-type: inline-size;
 }
@@ -736,14 +735,6 @@ a:focus-visible > .media--zoom img {
 .media--arch {
   -webkit-mask: var(--arch-mask) top / 100% auto no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - 59cqi) no-repeat;
   mask: var(--arch-mask) top / 100% auto no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - 59cqi) no-repeat;
-}
-
-.shape-soft .media--shaped {
-  border-radius: 0.75rem;
-}
-
-.shape-square .media--shaped {
-  border-radius: var(--radius-button);
 }
 
 .ratio-portrait {
@@ -778,13 +769,6 @@ a:focus-visible > .media--zoom img {
   background-color: var(--color-decorative);
   -webkit-mask: var(--divider-motif) center / auto 100% repeat-x;
   mask: var(--divider-motif) center / auto 100% repeat-x;
-}
-
-.divider-hairline .divider--motif {
-  height: 1px;
-  background-color: var(--color-border);
-  -webkit-mask: none;
-  mask: none;
 }
 
 /* ---------- Badges and prices ---------- */
