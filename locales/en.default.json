@@ -196,7 +196,6 @@
     "skip_to_content": "Skip to content",
     "close": "Close",
     "loading": "Loading",
-    "cart_count": "Items in cart: {{ count }}",
     "filters_updated": "Filters updated",
     "variant_updated": "Product details updated",
     "pause": "Pause",
@@ -207,7 +206,9 @@
     "quick_view": "Quick view",
     "next_slide": "Next slide",
     "previous_slide": "Previous slide",
-    "pause_marquee": "Pause scrolling text"
+    "pause_marquee": "Pause scrolling text",
+    "cart_label_one": "Cart, 1 item",
+    "cart_label_other": "Cart, {{ count }} items"
   },
   "sections": {
     "announcement": {
@@ -391,12 +392,9 @@
       "label": "Search the store",
       "placeholder": "Search products, collections and stories",
       "submit": "Search",
-      "suggestions": "Suggestions",
-      "collections": "Collections",
-      "pages": "Pages and stories",
-      "products": "Products",
+      "suggestions": "Search suggestions",
+      "products": "Product matches",
       "no_results": "No results found for \"{{ terms }}\".",
-      "search_for": "Search for \"{{ terms }}\"",
       "results_count": "{{ count }} results",
       "results_for": "Results for \"{{ terms }}\"",
       "no_results_hint": "Check the spelling or try a broader word.",
@@ -411,7 +409,11 @@
       "types": {
         "article": "Article",
         "page": "Page"
-      }
+      },
+      "clear": "Clear search",
+      "popular": "Popular searches",
+      "view_all": "View all",
+      "no_results_drawer": "Nothing matches “{{ terms }}” yet. Try a different word or check the spelling."
     },
     "collection": {
       "empty": "This collection is empty"

@@ -1,0 +1,95 @@
+{%- doc -%}
+  Search drawer opened from the header. A plain search form that works without
+  JavaScript; when predictive search is on, <predictive-search> adds live suggestions
+  and product matches through the `predictive-search` section.
+
+  @param {object} source - The header section (its settings and popular search blocks)
+{%- enddoc -%}
+{%- liquid
+  assign predictive = source.settings.predictive_enabled
+  assign popular = source.blocks | where: 'type', 'popular_search'
+  assign resource_types = 'product'
+  if source.settings.predictive_show_suggestions
+    assign resource_types = 'query,product'
+  endif
+-%}
+{{ 'component-search.css' | asset_url | stylesheet_tag }}
+{%- if predictive -%}
+  <script src="{{ 'predictive-search.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+<dialog
+  id="SearchDrawer"
+  class="drawer search-drawer{% unless source.settings.predictive_show_price %} search-drawer--no-price{% endunless %} color-{{ source.settings.menu_color_scheme }}"
+  aria-labelledby="SearchDrawerTitle"
+  style="--search-drawer-width: {{ source.settings.search_drawer_width }}vw;"
+>
+  <h2 id="SearchDrawerTitle" class="visually-hidden">{{ 'templates.search.title' | t }}</h2>
+  <predictive-search
+    class="search-drawer__inner"
+    {% if predictive %}
+      data-enabled
+      data-limit="{{ source.settings.predictive_limit }}"
+      data-types="{{ resource_types }}"
+    {% endif %}
+  >
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-drawer__form">
+      <div class="search-drawer__field">
+        <label for="SearchDrawerInput" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
+        <input
+          type="search"
+          id="SearchDrawerInput"
+          name="q"
+          class="search-drawer__input"
+          placeholder="{{ 'sections.header.search' | t }}"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-dialog-focus
+          data-predictive-input
+          {% if predictive %}
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="SearchDrawerResults"
+            aria-autocomplete="list"
+          {% endif %}
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="button" class="icon-button search-drawer__clear" data-predictive-clear hidden>
+          {% render 'icon', icon: 'close' %}
+          <span class="visually-hidden">{{ 'templates.search.clear' | t }}</span>
+        </button>
+        <button type="submit" class="icon-button search-drawer__submit">
+          {% render 'header-icon', icon: 'search' %}
+          <span class="visually-hidden">{{ 'templates.search.submit' | t }}</span>
+        </button>
+      </div>
+      <button type="button" class="icon-button search-drawer__close" data-dialog-close>
+        {% render 'icon', icon: 'close' %}
+        <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+      </button>
+    </form>
+
+    <div class="search-drawer__body">
+      {%- if popular.size > 0 -%}
+        <div class="search-drawer__popular" data-predictive-empty>
+          <h3 class="label search-drawer__heading">{{ 'templates.search.popular' | t }}</h3>
+          <ul class="search-drawer__terms" role="list">
+            {%- for block in popular -%}
+              <li {{ block.shopify_attributes }}>
+                <a href="{{ routes.search_url }}?q={{ block.settings.term | url_encode }}&amp;options%5Bprefix%5D=last">
+                  {{- block.settings.term | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+      {%- if predictive -%}
+        <div id="SearchDrawerResults" class="search-drawer__results" data-predictive-results></div>
+        <p class="search-drawer__loading" data-predictive-loading hidden>{{ 'accessibility.loading' | t }}</p>
+        <span class="visually-hidden" role="status" aria-live="polite" data-predictive-status></span>
+      {%- endif -%}
+    </div>
+  </predictive-search>
+</dialog>

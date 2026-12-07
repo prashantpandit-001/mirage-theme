@@ -193,11 +193,25 @@
       {%- endif -%}
 
       {%- if section.settings.show_search -%}
+        {%- if section.settings.search_display == 'field' -%}
+          {%- comment -%} Desktop: looks like an underlined field, opens the search drawer. {%- endcomment -%}
+          <button
+            type="button"
+            class="header__search-field"
+            data-dialog-open="SearchDrawer"
+            aria-haspopup="dialog"
+            aria-controls="SearchDrawer"
+          >
+            <span class="header__search-placeholder">{{ 'sections.header.search' | t }}</span>
+            {% render 'header-icon', icon: 'search' %}
+          </button>
+        {%- endif -%}
         <button
           type="button"
-          class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header__search"
-          data-dialog-open="SearchModal"
+          class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header__search{% if section.settings.search_display == 'field' %} header__search--mobile{% endif %}"
+          data-dialog-open="SearchDrawer"
           aria-haspopup="dialog"
+          aria-controls="SearchDrawer"
         >
           {%- if text_actions -%}
             <span>{{ 'sections.header.search' | t }}</span>
@@ -235,13 +249,31 @@
           {%- capture cart_count -%}<span data-cart-count-text>{{ cart.item_count }}</span>{%- endcapture -%}
           <span aria-hidden="true">{{ 'sections.header.cart_text_html' | t: count: cart_count }}</span>
         {%- else -%}
+          {%- liquid
+            assign show_empty = section.settings.show_empty_count
+            assign hide_count = false
+            if cart.item_count == 0 and show_empty == false
+              assign hide_count = true
+            endif
+          -%}
           {% render 'header-icon', icon: 'cart' %}
-          <span class="header__cart-count" data-cart-count aria-hidden="true" {% if cart.item_count == 0 %}hidden{% endif %}>
+          {%- comment -%} Inline number beside the bag; the label below carries the count for screen readers. {%- endcomment -%}
+          <span
+            class="header__cart-count"
+            data-cart-count
+            {% if show_empty %}data-cart-count-empty{% endif %}
+            aria-hidden="true"
+            {% if hide_count %}hidden{% endif %}
+          >
             {{- cart.item_count -}}
           </span>
         {%- endif -%}
         <span class="visually-hidden" data-cart-count-label>
-          {{- 'accessibility.cart_count' | t: count: cart.item_count -}}
+          {%- if cart.item_count == 1 -%}
+            {{- 'accessibility.cart_label_one' | t -}}
+          {%- else -%}
+            {{- 'accessibility.cart_label_other' | t: count: cart.item_count -}}
+          {%- endif -%}
         </span>
       </a>
     </div>
@@ -343,14 +375,14 @@
 </dialog>
 
 {%- if section.settings.show_search -%}
-  {% render 'search-modal' %}
+  {% render 'search-drawer', source: section %}
 {%- endif -%}
 
 {% schema %}
 {
   "name": "t:sections.header.name",
   "class": "section-header",
-  "max_blocks": 12,
+  "max_blocks": 20,
   "settings": [
     {
       "type": "select",
@@ -453,9 +485,76 @@
     },
     {
       "type": "checkbox",
+      "id": "show_empty_count",
+      "label": "t:sections.header.settings.show_empty_count.label",
+      "default": false,
+      "visible_if": "{{ section.settings.actions_style == 'icons' }}"
+    },
+    {
+      "type": "checkbox",
       "id": "show_search",
       "label": "t:sections.header.settings.show_search.label",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header_search.content",
+      "visible_if": "{{ section.settings.show_search }}"
+    },
+    {
+      "type": "select",
+      "id": "search_display",
+      "label": "t:sections.header.settings.search_display.label",
+      "info": "t:sections.header.settings.search_display.info",
+      "options": [
+        { "value": "field", "label": "t:sections.header.settings.search_display.options__field" },
+        { "value": "icon", "label": "t:sections.header.settings.search_display.options__icon" }
+      ],
+      "default": "field",
+      "visible_if": "{{ section.settings.show_search }}"
+    },
+    {
+      "type": "range",
+      "id": "search_drawer_width",
+      "min": 30,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.header.settings.search_drawer_width.label",
+      "info": "t:sections.header.settings.search_drawer_width.info",
+      "default": 40,
+      "visible_if": "{{ section.settings.show_search }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "predictive_enabled",
+      "label": "t:sections.header.settings.predictive_enabled.label",
+      "default": true,
+      "visible_if": "{{ section.settings.show_search }}"
+    },
+    {
+      "type": "range",
+      "id": "predictive_limit",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "label": "t:sections.header.settings.predictive_limit.label",
+      "default": 4,
+      "visible_if": "{{ section.settings.show_search and section.settings.predictive_enabled }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "predictive_show_price",
+      "label": "t:sections.header.settings.predictive_show_price.label",
+      "default": true,
+      "visible_if": "{{ section.settings.show_search and section.settings.predictive_enabled }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "predictive_show_suggestions",
+      "label": "t:sections.header.settings.predictive_show_suggestions.label",
+      "default": true,
+      "visible_if": "{{ section.settings.show_search and section.settings.predictive_enabled }}"
     },
     {
       "type": "header",
@@ -492,6 +591,18 @@
     }
   ],
   "blocks": [
+    {
+      "type": "popular_search",
+      "name": "t:sections.header.blocks.popular_search.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "term",
+          "label": "t:sections.header.blocks.popular_search.settings.term.label",
+          "default": "Linen dresses"
+        }
+      ]
+    },
     {
       "type": "mega_tile",
       "name": "t:sections.header.blocks.mega_tile.name",

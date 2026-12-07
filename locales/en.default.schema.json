@@ -537,17 +537,6 @@
         }
       }
     },
-    "search": {
-      "name": "Search behavior",
-      "settings": {
-        "predictive_search_enabled": {
-          "label": "Enable search suggestions"
-        },
-        "predictive_search_show_price": {
-          "label": "Show product prices in suggestions"
-        }
-      }
-    },
     "currency": {
       "name": "Currency format",
       "settings": {
@@ -708,6 +697,34 @@
           "label": "Letter spacing",
           "options__normal": "Normal",
           "options__wide": "Wide"
+        },
+        "header_search": {
+          "content": "Search"
+        },
+        "search_display": {
+          "label": "Search display on desktop",
+          "info": "Small screens always show the search icon.",
+          "options__field": "Underlined field",
+          "options__icon": "Icon"
+        },
+        "search_drawer_width": {
+          "label": "Search drawer width",
+          "info": "Share of the screen width on desktop. Small screens use the full screen."
+        },
+        "predictive_enabled": {
+          "label": "Enable predictive search"
+        },
+        "predictive_limit": {
+          "label": "Number of product results"
+        },
+        "predictive_show_price": {
+          "label": "Show product price"
+        },
+        "predictive_show_suggestions": {
+          "label": "Show search suggestions"
+        },
+        "show_empty_count": {
+          "label": "Show count when empty"
         }
       },
       "blocks": {
@@ -720,6 +737,14 @@
             "menu_item": {
               "label": "Main menu item",
               "info": "Enter the menu item name exactly as it appears, for example Women."
+            }
+          }
+        },
+        "popular_search": {
+          "name": "Popular search",
+          "settings": {
+            "term": {
+              "label": "Search term"
             }
           }
         }

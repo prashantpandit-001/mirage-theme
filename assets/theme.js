@@ -87,22 +87,26 @@ document.addEventListener('click', (event) => {
   });
 });
 
-/** Updates every cart count bubble and announces the new count. */
+/** "Cart, 1 item" / "Cart, 3 items" @param {number} count */
+const cartLabel = (count) => t(count === 1 ? 'cart_label_one' : 'cart_label_other', { count });
+
+/** Updates every cart count and label, and announces the new count. */
 document.addEventListener('cart:updated', (event) => {
   const count = event.detail?.itemCount;
   if (typeof count !== 'number') return;
   document.querySelectorAll('[data-cart-count]').forEach((element) => {
-    element.textContent = count > 0 ? String(count) : '';
-    element.hidden = count === 0;
+    const showEmpty = element.hasAttribute('data-cart-count-empty');
+    element.textContent = count > 0 || showEmpty ? String(count) : '';
+    element.hidden = count === 0 && !showEmpty;
   });
   // Text style header: "Cart (0)" always shows the number, zero included.
   document.querySelectorAll('[data-cart-count-text]').forEach((element) => {
     element.textContent = String(count);
   });
   document.querySelectorAll('[data-cart-count-label]').forEach((element) => {
-    element.textContent = t('cart_count', { count });
+    element.textContent = cartLabel(count);
   });
-  announce(t('cart_count', { count }));
+  announce(cartLabel(count));
 });
 
 window.Theme = Object.assign(window.Theme || {}, { openDialog, closeDialog });

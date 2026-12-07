@@ -53,7 +53,32 @@
         "show_language_selector": true,
         "color_scheme": "scheme-1",
         "menu_color_scheme": "scheme-1"
-      }
+      },
+      "blocks": {
+        "popular-1": {
+          "type": "popular_search",
+          "settings": {
+            "term": "Linen dresses"
+          }
+        },
+        "popular-2": {
+          "type": "popular_search",
+          "settings": {
+            "term": "Block print"
+          }
+        },
+        "popular-3": {
+          "type": "popular_search",
+          "settings": {
+            "term": "Silk scarves"
+          }
+        }
+      },
+      "block_order": [
+        "popular-1",
+        "popular-2",
+        "popular-3"
+      ]
     }
   },
   "order": [

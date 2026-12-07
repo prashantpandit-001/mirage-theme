@@ -87,25 +87,61 @@
   min-height: 2.75rem;
 }
 
+/* Cart: the count sits inline to the right of the bag, in the header's text color. */
 .header__cart {
-  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  width: auto;
+  min-width: 2.75rem;
+  padding-inline: 0.5rem;
 }
 
 .header__cart-count {
-  position: absolute;
-  inset-block-start: 0.4rem;
-  inset-inline-end: 0.3rem;
-  display: grid;
-  place-items: center;
-  min-width: 1rem;
-  height: 1rem;
-  padding-inline: 0.2rem;
-  border-radius: 1rem;
-  background: var(--color-button);
-  color: var(--color-button-text);
   font-size: var(--text-xs);
   font-weight: var(--font-body-weight-medium);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
+}
+
+/* Search: an underlined field on desktop, the icon alone on small screens. */
+.header__search-field {
+  display: none;
+}
+
+@media (min-width: 990px) {
+  .header__search-field {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-width: 11rem;
+    min-height: 2.75rem;
+    margin-inline: 0.5rem;
+    padding: 0;
+    border: 0;
+    border-block-end: 1px solid currentColor;
+    background: none;
+    color: inherit;
+    cursor: text;
+  }
+
+  .header__search-placeholder {
+    font-size: var(--text-xs);
+    letter-spacing: var(--label-letter-spacing);
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: opacity var(--hover-duration) var(--motion-ease);
+  }
+
+  .header__search-field:hover .header__search-placeholder {
+    opacity: 1;
+  }
+
+  .header__search--mobile {
+    display: none;
+  }
 }
 
 .header__nav-list {

@@ -45,7 +45,32 @@
         "show_language_selector": true,
         "color_scheme": "scheme-1",
         "menu_color_scheme": "scheme-1"
-      }
+      },
+      "blocks": {
+        "popular-1": {
+          "type": "popular_search",
+          "settings": {
+            "term": "Linen"
+          }
+        },
+        "popular-2": {
+          "type": "popular_search",
+          "settings": {
+            "term": "Summer edit"
+          }
+        },
+        "popular-3": {
+          "type": "popular_search",
+          "settings": {
+            "term": "Gifts"
+          }
+        }
+      },
+      "block_order": [
+        "popular-1",
+        "popular-2",
+        "popular-3"
+      ]
     }
   },
   "order": [
