@@ -1,6 +1,10 @@
-/* Collection list: a grid or a carousel of collection cards (and video cards),
-   with the name and product count under the image or centered on it.
+/* Collection list: a grid or a carousel of collection cards, set separately for desktop
+   (750px and up) and mobile, with the name and product count under the image or on it.
    Also used by the collections list page, which always renders the grid. */
+collection-carousel {
+  display: block;
+}
+
 .collection-list {
   --gap: var(--grid-gap);
   --gap-x: min(var(--gap), 1rem);
@@ -17,6 +21,7 @@
   container-type: inline-size;
 }
 
+/* ---------- Grid (default) ---------- */
 .collection-list__items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -44,6 +49,91 @@
 
 .collection-list__item {
   min-width: 0;
+}
+
+/* ---------- Carousel: native scroll-snap track, eased by collection-list.js ---------- */
+@media (max-width: 749px) {
+  .collection-list--mobile-carousel .collection-list__items {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    /* One and a half cards, so the next one peeks. */
+    grid-auto-columns: calc((100% - var(--gap-x)) / 1.5);
+  }
+}
+
+@media (min-width: 750px) {
+  .collection-list--desktop-carousel .collection-list__items {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% - var(--gap-x) * (var(--columns-tablet) - 1)) / var(--columns-tablet));
+  }
+}
+
+@media (min-width: 990px) {
+  .collection-list--desktop-carousel .collection-list__items {
+    grid-auto-columns: calc((100% - var(--gap-x) * (var(--columns) - 1)) / var(--columns));
+  }
+}
+
+@media (max-width: 749px) {
+  .collection-list--mobile-carousel .collection-list__items {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+}
+
+@media (min-width: 750px) {
+  .collection-list--desktop-carousel .collection-list__items {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+}
+
+.collection-list__items::-webkit-scrollbar {
+  display: none;
+}
+
+.collection-list__items > .collection-list__item {
+  scroll-snap-align: start;
+}
+
+/* While the script animates or the mouse drags, snapping and CSS smoothing step aside. */
+.collection-list__items.is-animating,
+.collection-list__items.is-dragging {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.collection-list__items.is-draggable {
+  cursor: grab;
+}
+
+.collection-list__items.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.collection-list__items.is-dragging a {
+  cursor: grabbing;
+}
+
+.collection-list__items.is-draggable img {
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-list__items {
+    scroll-behavior: auto;
+  }
 }
 
 /* ---------- Card ---------- */
@@ -82,7 +172,17 @@ a.collection-tile:hover .collection-tile__title {
   background-size: 100% 1px;
 }
 
-/* ---------- Info on the image, centered ---------- */
+.collection-list--text-center .collection-tile__info {
+  justify-items: center;
+  text-align: center;
+}
+
+.collection-list--text-center .collection-tile__title {
+  justify-self: center;
+  background-position: 50% 100%;
+}
+
+/* ---------- Info on the image, vertically centered ---------- */
 .collection-list--info-overlay .collection-tile {
   gap: 0;
 }
@@ -95,17 +195,14 @@ a.collection-tile:hover .collection-tile__title {
   position: relative;
   z-index: 2;
   align-self: center;
-  justify-items: center;
   padding: clamp(0.75rem, 6%, 1.5rem);
   color: #fff;
-  text-align: center;
   /* A soft glow, not a hard shadow: keeps white text legible on busy photos at low overlay. */
   text-shadow: 0 0 1rem rgb(0 0 0 / 0.35);
   --color-muted: rgb(255 255 255 / 0.9);
 }
 
 .collection-list--info-overlay .collection-tile__title {
-  justify-self: center;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -123,49 +220,35 @@ a.collection-tile:hover .collection-tile__title {
   pointer-events: none;
 }
 
-/* ---------- Carousel ---------- */
-.collection-list--carousel .collection-list__items {
-  grid-auto-flow: column;
-  grid-template-columns: none;
-  /* Mobile: one and a half cards, so the next one peeks. */
-  grid-auto-columns: calc((100% - var(--gap-x)) / 1.5);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+/* ---------- Video in a collection card ---------- */
+collection-video.collection-tile__media {
+  display: block;
 }
 
-.collection-list--carousel .collection-list__items::-webkit-scrollbar {
-  display: none;
+.collection-tile__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
-.collection-list--carousel .collection-list__item {
-  scroll-snap-align: start;
+collection-video.is-playing .collection-tile__video {
+  opacity: 1;
 }
 
-@media (min-width: 750px) {
-  .collection-list--carousel .collection-list__items {
-    grid-template-columns: none;
-    grid-auto-columns: calc((100% - var(--gap-x) * (var(--columns-tablet) - 1)) / var(--columns-tablet));
-  }
-}
-
-@media (min-width: 990px) {
-  .collection-list--carousel .collection-list__items {
-    grid-template-columns: none;
-    grid-auto-columns: calc((100% - var(--gap-x) * (var(--columns) - 1)) / var(--columns));
-  }
-}
-
-/* ---------- Arrows (750px and up) ---------- */
+/* ---------- Arrows (desktop carousel) ---------- */
 .collection-list__arrows {
+  --arrow-icon: 20px;
   display: none;
+  gap: 0.5rem;
 }
 
 @media (min-width: 750px) {
   .collection-list__arrows {
     display: flex;
-    gap: 0.5rem;
   }
 }
 
@@ -173,64 +256,64 @@ a.collection-tile:hover .collection-tile__title {
   display: none;
 }
 
-.collection-list__arrows--below {
-  justify-content: center;
-  margin-block-start: 1.5rem;
-}
-
-/* On the sides: centered on the images, worked out from the card width and image ratio. */
-.collection-list__arrows--sides {
-  --visible: var(--columns-tablet);
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: calc((100cqi - var(--gap-x) * (var(--visible) - 1)) / var(--visible) * var(--tile-ratio) / 2);
-  z-index: 3;
-  justify-content: space-between;
-  translate: 0 -50%;
-  padding-inline: 0.75rem;
-  pointer-events: none;
-}
-
-@media (min-width: 990px) {
-  .collection-list__arrows--sides {
-    --visible: var(--columns);
-  }
-}
-
-.collection-list__arrows--sides .collection-list__arrow {
-  pointer-events: auto;
-}
-
 .collection-list__arrow {
-  --arrow-size: 20px;
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-button);
-  background-color: rgb(var(--color-background-rgb));
-  color: var(--color-foreground);
+  border: 0;
+  background: none;
+  color: var(--arrow-color, var(--color-foreground));
   cursor: pointer;
-  transition:
-    border-color var(--hover-duration) var(--motion-ease),
-    opacity var(--hover-duration) var(--motion-ease);
+  transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
 .collection-list__arrow:hover:not(:disabled) {
-  border-color: var(--color-foreground);
+  opacity: 0.6;
 }
 
 .collection-list__arrow:disabled {
-  opacity: 0.35;
+  opacity: 0.25;
   cursor: default;
 }
 
+/* With background: the icon sits smaller inside a 40px circle; the button keeps its 44px tap area. */
+.collection-list__arrows--background {
+  --arrow-icon: 14px;
+}
+
+.collection-list__arrows--background .collection-list__arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0.125rem;
+  border-radius: 50%;
+  background-color: var(--arrow-background, rgb(var(--color-background-rgb)));
+  transition: transform var(--hover-duration) var(--motion-ease);
+}
+
+.collection-list__arrows--border .collection-list__arrow::before {
+  border: 1px solid var(--arrow-color, var(--color-border));
+}
+
+.collection-list__arrows--background .collection-list__arrow:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.collection-list__arrows--background .collection-list__arrow:hover:not(:disabled)::before {
+  transform: scale(1.08);
+}
+
+.collection-list__arrows--background .collection-list__arrow:disabled {
+  opacity: 0.4;
+}
+
 .icon-arrow {
+  position: relative;
   display: block;
-  width: var(--arrow-size, 20px);
-  height: var(--arrow-size, 20px);
+  width: var(--arrow-icon, 20px);
+  height: var(--arrow-icon, 20px);
 }
 
 /* The chevron's drawing sits half a unit right of center in its box; nudge it back. */
@@ -257,7 +340,65 @@ a.collection-tile:hover .collection-tile__title {
   translate: -2% 0;
 }
 
-/* ---------- Dots (under 750px, carousel only) ---------- */
+/* On the sides: centered on the images, worked out from the card width and image ratio. */
+.collection-list__arrows--sides {
+  --visible: var(--columns-tablet);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc((100cqi - var(--gap-x) * (var(--visible) - 1)) / var(--visible) * var(--tile-ratio) / 2);
+  z-index: 3;
+  justify-content: space-between;
+  translate: 0 -50%;
+  padding-inline: 0.5rem;
+  pointer-events: none;
+}
+
+@media (min-width: 990px) {
+  .collection-list__arrows--sides {
+    --visible: var(--columns);
+  }
+}
+
+.collection-list__arrows--sides .collection-list__arrow {
+  pointer-events: auto;
+}
+
+/* Top right: heading on the left, arrows on the right, on one line. */
+@media (min-width: 750px) {
+  .collection-list__top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-block-end: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .collection-list__top > .section-heading {
+    flex: 1 1 auto;
+    margin-block-end: 0;
+  }
+
+  .collection-list__top > .section-heading--center {
+    align-items: flex-start;
+    text-align: start;
+  }
+
+  .collection-list__top > .section-heading--center .section-heading__text {
+    justify-items: start;
+  }
+
+  .collection-list__arrows--top-right {
+    flex: none;
+    margin-inline-start: auto;
+    margin-inline-end: -0.75rem;
+  }
+
+  .collection-list__arrows--top-right.collection-list__arrows--background {
+    margin-inline-end: 0;
+  }
+}
+
+/* ---------- Dots (mobile carousel) ---------- */
 .collection-list__dots {
   display: flex;
   flex-wrap: wrap;
@@ -269,6 +410,10 @@ a.collection-tile:hover .collection-tile__title {
   .collection-list__dots {
     display: none;
   }
+}
+
+.collection-list__dots[hidden] {
+  display: none;
 }
 
 .collection-list__dot {
@@ -296,24 +441,4 @@ a.collection-tile:hover .collection-tile__title {
 .collection-list__dot[aria-current='true']::before {
   background-color: var(--color-foreground);
   transform: scale(1.35);
-}
-
-/* ---------- Video card ---------- */
-.collection-video {
-  display: block;
-}
-
-.collection-video__video {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity var(--hover-duration) var(--motion-ease);
-}
-
-.collection-video.is-playing .collection-video__video {
-  opacity: 1;
 }

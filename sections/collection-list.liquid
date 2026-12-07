@@ -3,10 +3,23 @@
 {%- liquid
   assign s = section.settings
 
-  # Layout: grid or carousel. Older saved values (arches, mosaic) or anything unknown fall back to grid.
-  assign layout = 'grid'
+  # Layout on desktop keeps the original "layout" id, so saved values carry over.
+  # Older values (arches, mosaic) or anything unknown fall back to grid.
+  assign layout_desktop = 'grid'
   if s.layout == 'carousel'
-    assign layout = 'carousel'
+    assign layout_desktop = 'carousel'
+  endif
+  # Layout on mobile: "same" (the default) follows desktop, so sections saved before
+  # this setting existed look the same on phones.
+  case s.layout_mobile
+    when 'grid', 'carousel'
+      assign layout_mobile = s.layout_mobile
+    else
+      assign layout_mobile = layout_desktop
+  endcase
+  assign has_carousel = false
+  if layout_desktop == 'carousel' or layout_mobile == 'carousel'
+    assign has_carousel = true
   endif
 
   # Columns were 2 to 6 before; keep old saved values inside the new 2 to 5 range.
@@ -17,6 +30,10 @@
   assign info_position = 'below'
   if s.info_position == 'overlay'
     assign info_position = 'overlay'
+  endif
+  assign text_alignment = 'start'
+  if s.text_alignment == 'center'
+    assign text_alignment = 'center'
   endif
 
   case s.image_ratio
@@ -34,199 +51,194 @@
     assign track_label = 'sections.collection_list.carousel_label' | t
   endif
 
+  # Arrows only exist for the desktop carousel. "below" (removed) falls back to the sides.
   assign show_arrows = false
-  if layout == 'carousel' and s.show_arrows
+  if layout_desktop == 'carousel' and s.show_arrows
     assign show_arrows = true
   endif
   assign arrow_position = 'sides'
-  if s.arrow_position == 'below'
-    assign arrow_position = 'below'
+  if s.arrow_position == 'top_right'
+    assign arrow_position = 'top_right'
+  endif
+  assign arrow_step = 'card'
+  if s.arrow_scroll == 'page'
+    assign arrow_step = 'page'
   endif
 
   assign has_video = false
   for block in section.blocks
-    if block.type == 'video'
+    if block.settings.video != blank
       assign has_video = true
       break
     endif
   endfor
 
-  if layout == 'carousel'
-    assign sizes = '(min-width: 990px) calc((100vw - 5rem) / ' | append: columns | append: '), (min-width: 750px) 33vw, 66vw'
-  else
-    assign sizes = '(min-width: 990px) calc((100vw - 5rem) / ' | append: columns | append: '), (min-width: 750px) 33vw, 50vw'
+  capture sizes
+    echo '(min-width: 990px) calc((100vw - 5rem) / ' | append: columns | append: '), (min-width: 750px) 33vw, '
+    if layout_mobile == 'carousel'
+      echo '66vw'
+    else
+      echo '50vw'
+    endif
+  endcapture
+
+  assign root_tag = 'div'
+  if has_carousel
+    assign root_tag = 'collection-carousel'
   endif
 -%}
 
-{%- if layout == 'carousel' or has_video -%}
+{%- if has_carousel or has_video -%}
   <script src="{{ 'collection-list.js' | asset_url }}" type="module"></script>
 {%- endif -%}
-{%- if show_arrows -%}
-  <script src="{{ 'slider.js' | asset_url }}" type="module"></script>
-{%- endif -%}
 
-<div
-  class="section collection-list collection-list--{{ layout }} collection-list--info-{{ info_position }} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --gap: {{ gap }}px; --tile-ratio: {{ tile_ratio }}; --overlay: {{ s.overlay_opacity | divided_by: 100.0 }};"
+{%- capture arrows -%}
+  {%- if show_arrows -%}
+    <div
+      class="collection-list__arrows collection-list__arrows--{{ arrow_position | replace: '_', '-' }}{% if s.arrow_background %} collection-list__arrows--background{% if s.arrow_border %} collection-list__arrows--border{% endif %}{% endif %}"
+      data-carousel-arrows
+      hidden
+    >
+      <button
+        type="button"
+        class="collection-list__arrow collection-list__arrow--prev"
+        data-carousel-prev
+        aria-controls="{{ track_id }}"
+        aria-label="{{ 'sections.collection_list.previous' | t }}"
+      >
+        {%- if s.arrow_style == 'chevron' -%}
+          {%- render 'icon-arrow-chevron' -%}
+        {%- else -%}
+          {%- render 'icon-arrow-long' -%}
+        {%- endif -%}
+      </button>
+      <button
+        type="button"
+        class="collection-list__arrow collection-list__arrow--next"
+        data-carousel-next
+        aria-controls="{{ track_id }}"
+        aria-label="{{ 'sections.collection_list.next' | t }}"
+      >
+        {%- if s.arrow_style == 'chevron' -%}
+          {%- render 'icon-arrow-chevron' -%}
+        {%- else -%}
+          {%- render 'icon-arrow-long' -%}
+        {%- endif -%}
+      </button>
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+
+<{{ root_tag }}
+  class="section collection-list collection-list--desktop-{{ layout_desktop }} collection-list--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }} collection-list--text-{{ text_alignment }} color-{{ s.color_scheme }}"
+  {% if has_carousel %}
+    data-desktop="{{ layout_desktop }}"
+    data-mobile="{{ layout_mobile }}"
+    data-step="{{ arrow_step }}"
+  {% endif %}
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --gap: {{ gap }}px; --tile-ratio: {{ tile_ratio }}; --overlay: {{ s.overlay_opacity | divided_by: 100.0 }};{% if s.arrow_color != blank %} --arrow-color: {{ s.arrow_color }};{% endif %}{% if s.arrow_background_color != blank %} --arrow-background: {{ s.arrow_background_color }};{% endif %}"
 >
   <div class="page-width">
-    {% render 'section-intro', section: section %}
+    {%- if show_arrows and arrow_position == 'top_right' -%}
+      <div class="collection-list__top">
+        {% render 'section-intro', section: section %}
+        {{ arrows }}
+      </div>
+    {%- else -%}
+      {% render 'section-intro', section: section %}
+    {%- endif -%}
 
-    <div class="collection-list__body{% if show_arrows %} collection-list__body--arrows-{{ arrow_position }}{% endif %}">
+    <div class="collection-list__body">
       <ul
         id="{{ track_id }}"
         class="collection-list__items"
         role="list"
-        {% if layout == 'carousel' %}
+        {% if has_carousel %}
+          data-carousel-track
           tabindex="0"
           aria-label="{{ track_label | escape }}"
         {% endif %}
       >
         {%- for block in section.blocks -%}
-          {%- case block.type -%}
-            {%- when 'collection' -%}
-              {%- liquid
-                assign collection = block.settings.collection
-                assign image = block.settings.image | default: collection.featured_image
-                if image == blank and collection.products.first
-                  assign image = collection.products.first.featured_media.preview_image
-                endif
-                assign title = block.settings.title | default: collection.title
-                if title == blank
-                  assign title = 'sections.collection_list.placeholder_title' | t
-                endif
-                assign show_count = false
-                if s.show_count and collection.products_count > 0
-                  assign show_count = true
-                endif
-                assign has_info = false
-                if s.show_name or show_count
-                  assign has_info = true
-                endif
-              -%}
-              <li class="collection-list__item reveal" {{ block.shopify_attributes }}>
-                <a
-                  href="{{ collection.url | default: routes.collections_url }}"
-                  class="collection-tile{% if has_info %} collection-tile--has-info{% endif %}"
-                >
-                  {%- unless s.show_name -%}
-                    <span class="visually-hidden">{{ title | escape }}</span>
-                  {%- endunless -%}
-                  <span class="collection-tile__media media media--zoom ratio-{{ s.image_ratio }}">
-                    {%- if image != blank -%}
-                      {% render 'responsive-image', image: image, sizes: sizes, alt: '' %}
-                    {%- else -%}
-                      {{ 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                    {%- endif -%}
-                  </span>
-                  {%- if has_info -%}
-                    <span class="collection-tile__info">
-                      {%- if s.show_name -%}
-                        <span class="collection-tile__title">{{ title | escape }}</span>
-                      {%- endif -%}
-                      {%- if show_count -%}
-                        <span class="collection-tile__count caption">
-                          {{- 'sections.collection_list.products_count' | t: count: collection.products_count -}}
-                        </span>
-                      {%- endif -%}
-                    </span>
-                  {%- endif -%}
-                </a>
-              </li>
+          {%- liquid
+            assign collection = block.settings.collection
+            assign image = block.settings.image | default: collection.featured_image
+            if image == blank and collection.products.first
+              assign image = collection.products.first.featured_media.preview_image
+            endif
+            assign title = block.settings.title | default: collection.title
+            if title == blank
+              assign title = 'sections.collection_list.placeholder_title' | t
+            endif
+            assign url = collection.url | default: routes.collections_url
+            assign video = block.settings.video
+            if image == blank and video != blank
+              assign image = video.preview_image
+            endif
 
-            {%- when 'video' -%}
-              {%- liquid
-                assign video = block.settings.video
-                assign poster = block.settings.poster | default: video.preview_image
-                assign heading = block.settings.heading | strip
-                assign link = block.settings.link
-                assign tile_tag = 'div'
-                if link != blank
-                  assign tile_tag = 'a'
-                endif
-              -%}
-              <li class="collection-list__item collection-list__item--video reveal" {{ block.shopify_attributes }}>
-                <{{ tile_tag }}
-                  class="collection-tile{% if heading != blank %} collection-tile--has-info{% endif %}"
-                  {% if link != blank %}
-                    href="{{ link }}"
-                    {% if block.settings.new_tab %}
-                      target="_blank" rel="noopener"
-                    {% endif %}
-                  {% endif %}
-                >
-                  <collection-video
-                    class="collection-tile__media collection-video media{% if link != blank %} media--zoom{% endif %} ratio-{{ s.image_ratio }}"
-                    {% if heading != blank %}
-                      data-label="{{ heading | escape }}"
-                    {% endif %}
-                  >
-                    {%- if poster != blank -%}
-                      {% render 'responsive-image', image: poster, sizes: sizes, alt: '', class: 'collection-video__poster' %}
-                    {%- else -%}
-                      {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
-                    {%- endif -%}
-                    {%- if video != blank -%}
-                      <template data-video>
-                        {{-
-                          video
-                          | video_tag:
-                            autoplay: true,
-                            muted: true,
-                            loop: true,
-                            playsinline: true,
-                            preload: 'metadata',
-                            class: 'collection-video__video'
-                        -}}
-                      </template>
-                    {%- endif -%}
-                  </collection-video>
-                  {%- if heading != blank -%}
-                    <span class="collection-tile__info">
-                      <span class="collection-tile__title">{{ heading | escape }}</span>
+            assign show_name = s.show_name
+            assign show_count = false
+            if s.show_count and collection.products_count > 0
+              assign show_count = true
+            endif
+            assign has_info = false
+            if show_name or show_count
+              assign has_info = true
+            endif
+            assign media_tag = 'span'
+            if video != blank
+              assign media_tag = 'collection-video'
+            endif
+          -%}
+          <li class="collection-list__item reveal" {{ block.shopify_attributes }}>
+            <a href="{{ url }}" class="collection-tile{% if has_info %} collection-tile--has-info{% endif %}">
+              {%- unless show_name -%}
+                <span class="visually-hidden">{{ title | escape }}</span>
+              {%- endunless -%}
+              <{{ media_tag }} class="collection-tile__media media media--zoom ratio-{{ s.image_ratio }}">
+                {%- if image != blank -%}
+                  {% render 'responsive-image', image: image, sizes: sizes, alt: '', class: 'collection-tile__image' %}
+                {%- else -%}
+                  {{ 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+                {%- if video != blank -%}
+                  <template data-video>
+                    {{-
+                      video
+                      | video_tag:
+                        autoplay: true,
+                        muted: true,
+                        loop: true,
+                        playsinline: true,
+                        preload: 'metadata',
+                        class: 'collection-tile__video'
+                    -}}
+                  </template>
+                {%- endif -%}
+              </{{ media_tag }}>
+              {%- if has_info -%}
+                <span class="collection-tile__info">
+                  {%- if show_name -%}
+                    <span class="collection-tile__title">{{ title | escape }}</span>
+                  {%- endif -%}
+                  {%- if show_count -%}
+                    <span class="collection-tile__count caption">
+                      {{- 'sections.collection_list.products_count' | t: count: collection.products_count -}}
                     </span>
                   {%- endif -%}
-                  {%- if link != blank and block.settings.new_tab -%}
-                    <span class="visually-hidden">{{ 'accessibility.new_window' | t }}</span>
-                  {%- endif -%}
-                </{{ tile_tag }}>
-              </li>
-          {%- endcase -%}
+                </span>
+              {%- endif -%}
+            </a>
+          </li>
         {%- endfor -%}
       </ul>
 
-      {%- if show_arrows -%}
-        {%- capture arrow_icon -%}
-          {%- if s.arrow_style == 'chevron' -%}
-            {%- render 'icon-arrow-chevron' -%}
-          {%- else -%}
-            {%- render 'icon-arrow-long' -%}
-          {%- endif -%}
-        {%- endcapture -%}
-        <slider-controls class="collection-list__arrows collection-list__arrows--{{ arrow_position }}" data-track="{{ track_id }}">
-          <button
-            type="button"
-            class="collection-list__arrow collection-list__arrow--prev"
-            data-slider-prev
-            aria-controls="{{ track_id }}"
-            aria-label="{{ 'sections.collection_list.previous' | t }}"
-          >
-            {{ arrow_icon }}
-          </button>
-          <button
-            type="button"
-            class="collection-list__arrow collection-list__arrow--next"
-            data-slider-next
-            aria-controls="{{ track_id }}"
-            aria-label="{{ 'sections.collection_list.next' | t }}"
-          >
-            {{ arrow_icon }}
-          </button>
-        </slider-controls>
+      {%- if arrow_position == 'sides' -%}
+        {{ arrows }}
       {%- endif -%}
 
-      {%- if layout == 'carousel' and section.blocks.size > 1 -%}
-        <carousel-dots class="collection-list__dots" data-track="{{ track_id }}">
+      {%- if layout_mobile == 'carousel' and section.blocks.size > 1 -%}
+        <div class="collection-list__dots" data-carousel-dots hidden>
           {%- for block in section.blocks -%}
             <button
               type="button"
@@ -236,14 +248,14 @@
               {% if forloop.first %}
                 aria-current="true"
               {% endif %}
-              data-dot
+              data-carousel-dot
             ></button>
           {%- endfor -%}
-        </carousel-dots>
+        </div>
       {%- endif -%}
     </div>
   </div>
-</div>
+</{{ root_tag }}>
 
 {% schema %}
 {
@@ -254,12 +266,24 @@
     {
       "type": "select",
       "id": "layout",
-      "label": "t:labels.layout",
+      "label": "t:sections.collection_list.settings.layout.label",
       "options": [
         { "value": "grid", "label": "t:sections.collection_list.settings.layout.options__grid" },
         { "value": "carousel", "label": "t:sections.collection_list.settings.layout.options__carousel" }
       ],
       "default": "grid"
+    },
+    {
+      "type": "select",
+      "id": "layout_mobile",
+      "label": "t:sections.collection_list.settings.layout_mobile.label",
+      "info": "t:sections.collection_list.settings.layout_mobile.info",
+      "options": [
+        { "value": "same", "label": "t:sections.collection_list.settings.layout_mobile.options__same" },
+        { "value": "grid", "label": "t:sections.collection_list.settings.layout.options__grid" },
+        { "value": "carousel", "label": "t:sections.collection_list.settings.layout.options__carousel" }
+      ],
+      "default": "same"
     },
     {
       "type": "range",
@@ -306,6 +330,16 @@
       ],
       "default": "below"
     },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "t:sections.collection_list.settings.text_alignment.label",
+      "options": [
+        { "value": "start", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" }
+      ],
+      "default": "start"
+    },
     { "type": "checkbox", "id": "show_name", "label": "t:sections.collection_list.settings.show_name.label", "default": true },
     { "type": "checkbox", "id": "show_count", "label": "t:sections.collection_list.settings.show_count.label", "default": false },
     {
@@ -335,6 +369,29 @@
     },
     {
       "type": "select",
+      "id": "arrow_scroll",
+      "label": "t:sections.collection_list.settings.arrow_scroll.label",
+      "options": [
+        { "value": "card", "label": "t:sections.collection_list.settings.arrow_scroll.options__card" },
+        { "value": "page", "label": "t:sections.collection_list.settings.arrow_scroll.options__page" }
+      ],
+      "default": "card",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_position",
+      "label": "t:sections.collection_list.settings.arrow_position.label",
+      "info": "t:sections.collection_list.settings.arrow_position.info",
+      "options": [
+        { "value": "sides", "label": "t:sections.collection_list.settings.arrow_position.options__sides" },
+        { "value": "top_right", "label": "t:sections.collection_list.settings.arrow_position.options__top_right" }
+      ],
+      "default": "sides",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
       "id": "arrow_style",
       "label": "t:sections.collection_list.settings.arrow_style.label",
       "options": [
@@ -345,15 +402,32 @@
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
     },
     {
-      "type": "select",
-      "id": "arrow_position",
-      "label": "t:sections.collection_list.settings.arrow_position.label",
-      "options": [
-        { "value": "sides", "label": "t:sections.collection_list.settings.arrow_position.options__sides" },
-        { "value": "below", "label": "t:sections.collection_list.settings.arrow_position.options__below" }
-      ],
-      "default": "sides",
+      "type": "color",
+      "id": "arrow_color",
+      "label": "t:sections.collection_list.settings.arrow_color.label",
+      "info": "t:sections.collection_list.settings.arrow_color.info",
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "arrow_background",
+      "label": "t:sections.collection_list.settings.arrow_background.label",
+      "default": false,
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_background_color",
+      "label": "t:sections.collection_list.settings.arrow_background_color.label",
+      "info": "t:sections.collection_list.settings.arrow_background_color.info",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_background }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "arrow_border",
+      "label": "t:sections.collection_list.settings.arrow_border.label",
+      "default": false,
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_background }}"
     },
     { "type": "header", "content": "t:labels.header_intro" },
     { "type": "text", "id": "eyebrow", "label": "t:labels.eyebrow" },
@@ -377,18 +451,8 @@
       "settings": [
         { "type": "collection", "id": "collection", "label": "t:sections.collection_list.blocks.collection.settings.collection.label" },
         { "type": "image_picker", "id": "image", "label": "t:sections.collection_list.blocks.collection.settings.image.label", "info": "t:sections.collection_list.blocks.collection.settings.image.info" },
+        { "type": "video", "id": "video", "label": "t:sections.collection_list.blocks.collection.settings.video.label", "info": "t:sections.collection_list.blocks.collection.settings.video.info" },
         { "type": "text", "id": "title", "label": "t:sections.collection_list.blocks.collection.settings.title.label" }
-      ]
-    },
-    {
-      "type": "video",
-      "name": "t:sections.collection_list.blocks.video.name",
-      "settings": [
-        { "type": "video", "id": "video", "label": "t:sections.collection_list.blocks.video.settings.video.label", "info": "t:sections.collection_list.blocks.video.settings.video.info" },
-        { "type": "image_picker", "id": "poster", "label": "t:sections.collection_list.blocks.video.settings.poster.label", "info": "t:sections.collection_list.blocks.video.settings.poster.info" },
-        { "type": "text", "id": "heading", "label": "t:labels.heading" },
-        { "type": "url", "id": "link", "label": "t:labels.link" },
-        { "type": "checkbox", "id": "new_tab", "label": "t:sections.collection_list.blocks.video.settings.new_tab.label", "default": false }
       ]
     }
   ],
