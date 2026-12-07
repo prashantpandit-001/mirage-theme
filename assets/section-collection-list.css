@@ -37,7 +37,7 @@
   background-size: 100% 1px;
 }
 
-/* Arches (Mirage preset): even grid, centered captions under pointed arches. */
+/* Arches (Jaipur preset): even grid, centered captions under pointed arches. */
 .collection-list--arches .collection-list__items {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

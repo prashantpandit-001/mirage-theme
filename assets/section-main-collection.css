@@ -13,7 +13,7 @@
   max-width: 40rem;
 }
 
-/* Banner (Mirage preset): copy beside a shaped image. */
+/* Banner (Jaipur preset): copy beside a shaped image. */
 @media (min-width: 990px) {
   .collection-header--banner.collection-header--has-image {
     grid-template-columns: repeat(12, minmax(0, 1fr));

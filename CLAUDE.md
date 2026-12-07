@@ -1,12 +1,12 @@
-# CLAUDE.md — Mirage theme rules
+# CLAUDE.md — Jaipur theme rules
 
 These rules apply to every change in this repository. Read them before editing.
 
 ## Project
-- Shopify Online Store 2.0 theme "Mirage", built for the Shopify Theme Store.
+- Shopify Online Store 2.0 theme "Jaipur", built for the Shopify Theme Store.
 - Base: Shopify Skeleton Theme only. All other code is original.
-- Two presets that differ in structure: **Mirage** (bold, editorial) and **Udaipur** (calm, airy, luxurious).
-  Theme Store rule 18: one preset must take the theme name, so the default preset is named "Mirage".
+- Two presets that differ in structure: **Jaipur** (bold, editorial) and **Udaipur** (calm, airy, luxurious).
+  Theme Store rule 18: one preset must take the theme name, so the default preset is named "Jaipur".
 - Dev store: `mirage-dev-jtssf8la.myshopify.com`. Preview with `shopify theme dev --store mirage-dev-jtssf8la.myshopify.com`.
   Test pushes only with `shopify theme push --unpublished`. Never use `--live`; never overwrite the published theme.
 - Source of truth for compliance: `REQUIREMENTS-CHECKLIST.md`. Architecture: `ARCHITECTURE.md`.

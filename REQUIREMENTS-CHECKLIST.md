@@ -1,4 +1,4 @@
-# Theme Store requirements checklist — Mirage
+# Theme Store requirements checklist — Jaipur
 
 Source: https://shopify.dev/docs/storefronts/themes/store/requirements and linked pages
 (review process, listings, accessibility and performance best practices), read 2026-12-07.
@@ -176,9 +176,9 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 17.2 Lazy loading below the fold; LCP eager
 
 ## 18. Naming
-- [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Mirage")
-- [x] 18.2 One preset named after the theme: presets are "Mirage" (default) and "Udaipur"
-- [ ] 18.6 "Mirage" is already a preset name of the Sahara theme on the Theme Store; names must be unique, so confirm availability in the Partner Dashboard or choose another name **(manual)**
+- [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Jaipur")
+- [x] 18.2 One preset named after the theme: presets are "Jaipur" (default) and "Udaipur"
+- [x] 18.6 Name clash resolved: "Mirage" is a preset name of another Theme Store theme, so the theme was renamed "Jaipur". Confirm "Jaipur" is available when submitting in the Partner Dashboard
 - [ ] 18.3 `/listings/<preset>/templates` for each preset
 - [ ] 18.4 Preset install state matches demo store **(manual)**
 - [ ] 18.5 Name not already on the Theme Store (search found no match; confirm in Partner Dashboard) **(manual)**
@@ -219,7 +219,7 @@ Page, blog, article, search, 404, gift card, password
 - [x] Q.10 All base templates present, including customers/* and page.contact
 - [ ] Q.11 No countdowns or time-limited claims in demo content
 
-## Opportunities (Mirage differentiators)
+## Opportunities (Jaipur differentiators)
 - [x] O.1 Size and fit guidance: size guide modal from a page, fit notes block, size buttons with sold-out state
 - [ ] O.2 Shop the look: lookbook hotspots that add a full outfit
 - [x] O.3 Stock-aware messaging from real inventory only (low stock, pre-order)

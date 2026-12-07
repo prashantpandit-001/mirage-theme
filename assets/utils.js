@@ -1,5 +1,5 @@
 /**
- * Shared helpers for Mirage theme modules.
+ * Shared helpers for Jaipur theme modules.
  * Imported through the import map as `@theme/utils`.
  */
 

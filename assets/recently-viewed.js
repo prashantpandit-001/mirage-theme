@@ -8,7 +8,7 @@
  */
 import { parseHTML, whenVisible } from '@theme/utils';
 
-const KEY = 'mirage:recently-viewed:v1';
+const KEY = 'jaipur:recently-viewed:v1';
 const MAX = 12;
 let memory = /** @type {string[]} */ ([]);
 
