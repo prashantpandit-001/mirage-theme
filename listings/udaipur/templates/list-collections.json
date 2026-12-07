@@ -1,0 +1,19 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-list-collections",
+      "settings": {
+        "heading": "Collections",
+        "layout": "mosaic",
+        "columns": 2,
+        "sort": "alphabetical",
+        "show_count": false,
+        "alignment": "start",
+        "heading_size": "heading-2xl"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

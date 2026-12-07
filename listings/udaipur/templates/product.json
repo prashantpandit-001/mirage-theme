@@ -1,0 +1,148 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "_product-title",
+          "settings": {
+            "heading_size": "heading-xl",
+            "tag": "h1",
+            "show_vendor": false,
+            "show_badges": false
+          }
+        },
+        "price": {
+          "type": "_product-price",
+          "settings": {
+            "text_size": "m",
+            "show_tax_note": true,
+            "show_installments": true
+          }
+        },
+        "description_full": {
+          "type": "_product-description",
+          "settings": {
+            "text_size": "m"
+          }
+        },
+        "variant_picker": {
+          "type": "_product-variant-picker",
+          "settings": {
+            "color_style": "swatch",
+            "size_style": "button",
+            "other_style": "button"
+          }
+        },
+        "size_guide": {
+          "type": "_product-size-guide",
+          "settings": {
+            "only_with_size": true
+          }
+        },
+        "buy_buttons": {
+          "type": "_product-buy-buttons",
+          "settings": {
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true
+          }
+        },
+        "inventory": {
+          "type": "_product-inventory",
+          "settings": {
+            "low_stock_threshold": 5,
+            "show_in_stock": false,
+            "text_size": "s"
+          }
+        },
+        "pickup": {
+          "type": "_product-pickup",
+          "settings": {}
+        },
+        "size_fit": {
+          "type": "_product-accordion",
+          "settings": {
+            "heading": "Size and fit",
+            "icon": "ruler",
+            "source": "text",
+            "content": "<p>Add fit notes, model measurements and the size the model wears. Connect a metafield to show product-specific details.</p>",
+            "open": false,
+            "text_size": "s"
+          }
+        },
+        "care": {
+          "type": "_product-accordion",
+          "settings": {
+            "heading": "Materials and care",
+            "icon": "none",
+            "source": "text",
+            "content": "<p>Describe the fabric and how to care for it.</p>",
+            "open": false,
+            "text_size": "s"
+          }
+        },
+        "shipping": {
+          "type": "_product-accordion",
+          "settings": {
+            "heading": "Shipping and returns",
+            "icon": "truck",
+            "source": "text",
+            "content": "<p>Share delivery times and your return policy.</p>",
+            "open": false,
+            "text_size": "s"
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "description_full",
+        "variant_picker",
+        "size_guide",
+        "buy_buttons",
+        "inventory",
+        "pickup",
+        "size_fit",
+        "care",
+        "shipping"
+      ],
+      "settings": {
+        "gallery_layout": "stacked",
+        "media_ratio": "portrait",
+        "media_width": "large",
+        "enable_lightbox": true,
+        "sticky_info": true,
+        "enable_sticky_bar": true,
+        "color_scheme": "scheme-1",
+        "spacing_top": "0",
+        "spacing_bottom": "1"
+      }
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {
+        "products_to_show": 3,
+        "columns": 3,
+        "heading": "Recently viewed",
+        "alignment": "start",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "intent": "related",
+        "products_to_show": 3,
+        "columns": 3,
+        "heading": "Complete the look",
+        "alignment": "start",
+        "color_scheme": "scheme-2"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "recently_viewed",
+    "recommendations"
+  ]
+}
