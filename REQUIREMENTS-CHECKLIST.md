@@ -12,7 +12,7 @@ completed in the codebase and are the merchant/partner's responsibility.
 ## 2. Uniqueness
 - [ ] 2.1 Built only on Skeleton Theme; no code from Dawn, Horizon or other themes
 - [ ] 2.2 Distinct art direction that cannot be reproduced through settings in another theme
-- [ ] 2.3 Presets differ in structure (header, card, product page, collection, home order)
+- [ ] 2.3 Presets differ in structure (header, card, product page, collection, home order) — *product and collection structure done (Phase 4: rail vs stacked gallery, banner vs editorial header, sidebar vs drawer filters, card styles); header and home order in Phase 6*
 
 ## 3. Design and UX
 - [ ] 3.1 Distinct art direction for a specific merchant type (fashion/clothing)
@@ -27,8 +27,8 @@ completed in the codebase and are the merchant/partner's responsibility.
 ## 4. Features
 - [ ] 4.1 Sections everywhere (JSON templates)
 - [ ] 4.2 Item- and order-level discounts shown in cart (page and drawer)
-- [ ] 4.3 Accelerated checkout buttons on product and cart, enabled by default, unmodified colors
-- [ ] 4.4 Faceted filtering on collection and search (availability, price, type, vendor, variant options)
+- [ ] 4.3 Accelerated checkout buttons on product and cart, enabled by default, unmodified colors — *product page done; cart in Phase 5*
+- [ ] 4.4 Faceted filtering on collection and search (availability, price, type, vendor, variant options) — *collection done; search in Phase 5*
 - [ ] 4.5 Gift card template (gift_card.liquid)
 - [ ] 4.6 Image focal points supported (`image.presentation.focal_point` / image_tag)
 - [ ] 4.7 Social sharing image uses `page_image`
@@ -36,15 +36,15 @@ completed in the codebase and are the merchant/partner's responsibility.
 - [ ] 4.9 Language selector following the same guidelines
 - [ ] 4.10 Multi-level (nested) menus
 - [ ] 4.11 Newsletter signup form
-- [ ] 4.12 Pickup availability on the product page
-- [ ] 4.13 Related product recommendations section
-- [ ] 4.14 Complementary product recommendations
-- [ ] 4.15 Rich media (3D models, video, YouTube/Vimeo) in product template, featured product and quick view
+- [x] 4.12 Pickup availability on the product page
+- [x] 4.13 Related product recommendations section
+- [x] 4.14 Complementary product recommendations
+- [ ] 4.15 Rich media (3D models, video, YouTube/Vimeo) in product template, featured product and quick view — *product template and quick view done; featured product section still open*
 - [ ] 4.16 Search template plus predictive search
-- [ ] 4.17 Selling plans on product form and shown in cart
-- [ ] 4.18 Shop Pay Installments banner (`payment_terms`) on product page
-- [ ] 4.19 Unit pricing on collection, product and cart
-- [ ] 4.20 Variant images shown when a variant is selected
+- [ ] 4.17 Selling plans on product form and shown in cart — *product form and quick view done; cart display in Phase 5*
+- [x] 4.18 Shop Pay Installments banner (`payment_terms`) on product page
+- [ ] 4.19 Unit pricing on collection, product and cart — *cards and product page done; cart in Phase 5*
+- [x] 4.20 Variant images shown when a variant is selected
 - [ ] 4.21 Follow on Shop button (`login_button`), unmodified colors
 - [ ] 4.22 `<shopify-account>` component in desktop and mobile header
 
@@ -52,8 +52,8 @@ completed in the codebase and are the merchant/partner's responsibility.
 - [ ] 5.1 Required templates: 404, article, blog, cart, collection, index, list-collections, page, page.contact, password, product, search (JSON) + gift_card.liquid + customers/*
 - [ ] 5.2 Custom Liquid section (liquid setting) available on all templates
 - [ ] 5.3 Header and footer rendered in section groups
-- [ ] 5.4 Main product elements are individual blocks
-- [ ] 5.5 App blocks (`@app`) in main product and featured product sections
+- [x] 5.4 Main product elements are individual blocks
+- [ ] 5.5 App blocks (`@app`) in main product and featured product sections — *main product done; featured product section still open*
 - [ ] 5.6 Custom Liquid blocks wherever an app block makes sense
 - [ ] 5.7 No config/markets.json
 - [ ] 5.8 Every section has presets and sensible defaults; no broken empty state
@@ -70,24 +70,24 @@ Layout
 - [ ] 7.4 `content_for_header` not modified or parsed
 
 Product page
-- [ ] 7.5 Title (not truncated), price, unit price, compare-at price, description, option names/values
-- [ ] 7.6 All product media shown; mixed aspect ratios do not break layout
-- [ ] 7.7 Variant image shown on variant selection
+- [x] 7.5 Title (not truncated), price, unit price, compare-at price, description, option names/values
+- [x] 7.6 All product media shown; mixed aspect ratios do not break layout
+- [x] 7.7 Variant image shown on variant selection
 - [ ] 7.8 `cart.taxes_included` tax notice
-- [ ] 7.9 Separate option selectors, quantity selector, ATC disabled when sold out, price/compare/sold-out update on change, first available variant by default
-- [ ] 7.10 Gift card recipient form (`form.email`, `form.name`, `form.message`, `send_on`)
-- [ ] 7.11 Swatches using `swatch.color` / `swatch.image`
+- [x] 7.9 Separate option selectors, quantity selector, ATC disabled when sold out, price/compare/sold-out update on change, first available variant by default
+- [x] 7.10 Gift card recipient form (`form.email`, `form.name`, `form.message`, `send_on`)
+- [x] 7.11 Swatches using `swatch.color` / `swatch.image`
 
 Collection page
 - [ ] 7.12 Title, description, image
-- [ ] 7.13 Grid: title (linked, not truncated), price, image, unit price; mixed ratios OK
-- [ ] 7.14 Sale badge / compare-at; `price_varies` range
-- [ ] 7.15 Sorting
-- [ ] 7.16 Empty collection message
-- [ ] 7.17 Pagination
+- [x] 7.13 Grid: title (linked, not truncated), price, image, unit price; mixed ratios OK
+- [x] 7.14 Sale badge / compare-at; `price_varies` range
+- [x] 7.15 Sorting
+- [x] 7.16 Empty collection message
+- [x] 7.17 Pagination
 
 Collection list page
-- [ ] 7.18 Title, featured image with fallback to first product image, pagination
+- [x] 7.18 Title, featured image with fallback to first product image, pagination
 
 Cart page
 - [ ] 7.19 Line item title, unit price, image, final price, quantity, options
@@ -125,7 +125,7 @@ Page, blog, article, search, 404, gift card, password
 
 ## 11. SEO
 - [ ] 11.1 Title, meta description, canonical
-- [ ] 11.2 Product rich snippets (structured data)
+- [x] 11.2 Product rich snippets (structured data)
 - [ ] 11.3 No robots.txt.liquid
 
 ## 12. Accessibility
@@ -140,7 +140,7 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 12.9 Headings visually distinct
 - [ ] 12.10 Skip link; main has `tabindex="-1"`; no positive tabindex; no autofocus
 - [ ] 12.11 Dialogs: focus moved in, trapped, Esc closes, focus restored
-- [ ] 12.12 `aria-live` for cart and variant changes
+- [ ] 12.12 `aria-live` for cart and variant changes — *variant changes and filters announce; cart in Phase 5*
 - [ ] 12.13 No autoplay with sound; moving content can be paused; reduced motion honored
 - [ ] 12.14 Pinch zoom not disabled
 
@@ -202,8 +202,8 @@ Page, blog, article, search, 404, gift card, password
 - [ ] P.5 Only LCP image eager + `fetchpriority="high"`
 - [ ] P.6 Only primary font preloaded; `font_display: swap`
 - [ ] P.7 CSS-only animations (transform/opacity) and reduced-motion support
-- [ ] P.8 Fashion features: swatches, size buttons with sold-out state, size guide modal, sticky mobile ATC, quick add, quick view, lookbook hotspots, recently viewed, free-shipping bar, pre-order message, badges (sale/new/low stock), size-and-fit and care accordions
-- [ ] P.9 Structured data: Product, BreadcrumbList, Organization, WebSite
+- [ ] P.8 Fashion features: swatches, size buttons with sold-out state, size guide modal, sticky mobile ATC, quick add, quick view, lookbook hotspots, recently viewed, free-shipping bar, pre-order message, badges (sale/new/low stock), size-and-fit and care accordions — *done except free-shipping bar (Phase 5)*
+- [x] P.9 Structured data: Product, BreadcrumbList, Organization, WebSite
 - [ ] P.10 RTL support
 
 ## Quality guards (avoid common weaknesses in competing themes)
@@ -212,17 +212,17 @@ Page, blog, article, search, 404, gift card, password
 - [ ] Q.3 Reduced-motion handled globally and per animation
 - [ ] Q.4 Color schemes everywhere (no single global palette)
 - [ ] Q.5 Lightweight demo home page (no section overload; LCP image only eager)
-- [ ] Q.6 Selling plan (subscription) picker on the product form and quick view
-- [ ] Q.7 No hard-coded `/products/`, `/collections/` or `/cart` paths; always `routes.*` or object `.url` (Markets locale prefixes)
-- [ ] Q.8 BreadcrumbList, Organization and WebSite structured data
+- [x] Q.6 Selling plan (subscription) picker on the product form and quick view
+- [x] Q.7 No hard-coded `/products/`, `/collections/` or `/cart` paths; always `routes.*` or object `.url` (Markets locale prefixes)
+- [x] Q.8 BreadcrumbList, Organization and WebSite structured data
 - [ ] Q.9 `settings_schema.json` valid JSON with every range default on a step (verified by a store push)
 - [ ] Q.10 All base templates present, including customers/* and page.contact
 - [ ] Q.11 No countdowns or time-limited claims in demo content
 
 ## Opportunities (Mirage differentiators)
-- [ ] O.1 Size and fit guidance: size guide modal from a page, fit notes block, size buttons with sold-out state
+- [x] O.1 Size and fit guidance: size guide modal from a page, fit notes block, size buttons with sold-out state
 - [ ] O.2 Shop the look: lookbook hotspots that add a full outfit
-- [ ] O.3 Stock-aware messaging from real inventory only (low stock, pre-order)
+- [x] O.3 Stock-aware messaging from real inventory only (low stock, pre-order)
 - [ ] O.4 Rich color-scheme controls (soft accent, input border, badge colors per scheme)
 - [ ] O.5 Better mobile navigation (drawer with nested disclosure, utilities and localization)
 - [ ] O.6 Merchant-editable typography system (scale ratio, sizes, line heights, label styling)
