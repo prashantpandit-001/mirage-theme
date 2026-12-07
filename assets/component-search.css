@@ -33,12 +33,10 @@
   border-block-end: 1px solid var(--color-input-border);
 }
 
-/* The underline lives on the field wrapper (input to icon) and only gets stronger on focus.
-   The negative margin keeps the 2px focus line from nudging the layout. */
+/* The underline lives on the field wrapper (input to icon) and stays 1px in every state;
+   focus only deepens its color. */
 .search-field:focus-within {
-  border-block-end-width: 2px;
   border-block-end-color: var(--color-foreground);
-  margin-block-end: -1px;
 }
 
 .search-field__input {
