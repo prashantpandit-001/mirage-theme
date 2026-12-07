@@ -46,8 +46,16 @@ class QuickAddButton extends HTMLElement {
       const dialog = getDialog();
       const target = dialog.querySelector('[data-quick-view-content]');
       target.replaceChildren(...content.childNodes);
-      // Scripts inserted with innerHTML never run; modules are imported here instead.
-      await Promise.all([import('@theme/variant-picker'), import('@theme/media-gallery')]);
+      // Wait for the product styles so the dialog never opens unstyled.
+      const sheets = [...target.querySelectorAll('link[rel="stylesheet"]')].map(
+        (link) => new Promise((resolve) => {
+          if (/** @type {HTMLLinkElement} */ (link).sheet) resolve(null);
+          link.addEventListener('load', resolve, { once: true });
+          link.addEventListener('error', resolve, { once: true });
+        })
+      );
+      // Scripts inserted from fetched HTML never run; modules are imported here instead.
+      await Promise.all([...sheets, import('@theme/variant-picker'), import('@theme/media-gallery')]);
       window.Theme.openDialog(DIALOG_ID, button);
       const heading = dialog.querySelector('h2, h1');
       if (heading) dialog.setAttribute('aria-label', heading.textContent?.trim() || t('quick_view'));
