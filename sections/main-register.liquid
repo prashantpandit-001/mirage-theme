@@ -1,0 +1,149 @@
+{{ 'section-customer.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign label_first = 'customers.register.first_name' | t
+  assign label_last = 'customers.register.last_name' | t
+  assign label_email = 'customers.login.email' | t
+  assign label_password = 'customers.login.password' | t
+  assign hint_password = 'customers.register.password_hint' | t
+-%}
+<div
+  class="section customer customer--narrow color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+>
+  <div class="page-width">
+    <div class="customer__card">
+      <h1 class="customer__title {{ s.heading_size }}">{{ 'customers.register.title' | t }}</h1>
+
+      {%- form 'create_customer', class: 'customer__form' -%}
+        {% render 'form-errors', form: form, id_prefix: 'Register' %}
+        <div class="customer__row">
+          {% render 'form-field',
+            id: 'Register-first_name',
+            name: 'customer[first_name]',
+            label: label_first,
+            value: form.first_name,
+            autocomplete: 'given-name'
+          %}
+          {% render 'form-field',
+            id: 'Register-last_name',
+            name: 'customer[last_name]',
+            label: label_last,
+            value: form.last_name,
+            autocomplete: 'family-name'
+          %}
+        </div>
+        {% render 'form-field',
+          id: 'Register-email',
+          name: 'customer[email]',
+          type: 'email',
+          label: label_email,
+          value: form.email,
+          autocomplete: 'email',
+          required: true,
+          invalid: form.errors.email
+        %}
+        {% render 'form-field',
+          id: 'Register-password',
+          name: 'customer[password]',
+          type: 'password',
+          label: label_password,
+          autocomplete: 'new-password',
+          required: true,
+          invalid: form.errors.password,
+          hint: hint_password
+        %}
+        <button type="submit" class="button button--full">
+          <span>{{ 'customers.register.submit' | t }}</span>
+        </button>
+      {%- endform -%}
+
+      <p class="customer__switch">
+        <span class="text-muted">{{ 'customers.register.have_account' | t }}</span>
+        <a href="{{ routes.account_login_url }}" class="button-link"><span>{{ 'customers.login.submit' | t }}</span></a>
+      </p>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_register.name",
+  "class": "section-main-register",
+  "tag": "section",
+  "enabled_on": {
+    "templates": [
+      "customers/register"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-m",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "heading-l"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        }
+      ],
+      "default": "1"
+    }
+  ]
+}
+{% endschema %}

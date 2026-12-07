@@ -1,0 +1,34 @@
+{%- doc -%}
+  Labelled text input for customer and contact forms.
+
+  @param {string} id - Field id
+  @param {string} name - Input name
+  @param {string} label - Visible label
+  @param {string} [type] - Input type, default text
+  @param {string} [value] - Current value
+  @param {string} [autocomplete] - Autocomplete token
+  @param {boolean} [required] - Mark the field as required
+  @param {boolean} [invalid] - The server reported an error for this field
+  @param {string} [hint] - Helper text shown under the field
+{%- enddoc -%}
+<div class="field">
+  <label class="field__label" for="{{ id }}">
+    {{- label -}}
+    {%- if required %} <span aria-hidden="true">*</span>{%- endif -%}
+  </label>
+  <input
+    class="input"
+    type="{{ type | default: 'text' }}"
+    id="{{ id }}"
+    name="{{ name }}"
+    {% if value != blank %}value="{{ value | escape }}"{% endif %}
+    {% if autocomplete != blank %}autocomplete="{{ autocomplete }}"{% endif %}
+    {% if type == 'email' %}autocapitalize="off" spellcheck="false"{% endif %}
+    {% if required %}required aria-required="true"{% endif %}
+    {% if invalid %}aria-invalid="true"{% endif %}
+    {% if hint != blank %}aria-describedby="{{ id }}-hint"{% endif %}
+  >
+  {%- if hint != blank -%}
+    <p class="caption text-muted" id="{{ id }}-hint">{{ hint }}</p>
+  {%- endif -%}
+</div>

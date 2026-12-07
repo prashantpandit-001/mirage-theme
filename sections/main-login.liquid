@@ -1,0 +1,178 @@
+{{ 'section-customer.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign recover_open = false
+  assign label_email = 'customers.login.email' | t
+  assign label_password = 'customers.login.password' | t
+-%}
+{%- capture recover_markup -%}
+  {%- form 'recover_customer_password' -%}
+    {%- if form.posted_successfully? -%}
+      <p class="form-message" role="status" tabindex="-1" data-form-success>
+        {% render 'icon', icon: 'check' %}
+        <span>{{ 'customers.recover_password.success' | t }}</span>
+      </p>
+    {%- else -%}
+      {%- if form.errors -%}{%- assign recover_open = true -%}{%- endif -%}
+      {% render 'form-errors', form: form, id_prefix: 'Recover' %}
+      <p class="caption text-muted">{{ 'customers.recover_password.text' | t }}</p>
+      {% render 'form-field',
+        id: 'Recover-email',
+        name: 'email',
+        type: 'email',
+        label: label_email,
+        autocomplete: 'email',
+        required: true,
+        invalid: form.errors
+      %}
+      <button type="submit" class="button button--secondary button--full">
+        <span>{{ 'customers.recover_password.submit' | t }}</span>
+      </button>
+    {%- endif -%}
+  {%- endform -%}
+{%- endcapture -%}
+{%- if recover_markup contains 'data-form-success' -%}{%- assign recover_open = true -%}{%- endif -%}
+
+<div
+  class="section customer customer--narrow color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+>
+  <div class="page-width">
+    <div class="customer__card">
+      <h1 class="customer__title {{ s.heading_size }}">{{ 'customers.login.title' | t }}</h1>
+
+      {%- form 'customer_login', class: 'customer__form' -%}
+        {% render 'form-errors', form: form, id_prefix: 'Login' %}
+        {% render 'form-field',
+          id: 'Login-email',
+          name: 'customer[email]',
+          type: 'email',
+          label: label_email,
+          autocomplete: 'email',
+          required: true,
+          invalid: form.errors
+        %}
+        {% render 'form-field',
+          id: 'Login-password',
+          name: 'customer[password]',
+          type: 'password',
+          label: label_password,
+          autocomplete: 'current-password',
+          required: true,
+          invalid: form.errors
+        %}
+        <button type="submit" class="button button--full">
+          <span>{{ 'customers.login.submit' | t }}</span>
+        </button>
+      {%- endform -%}
+
+      <details class="customer__recover accordion" id="RecoverPassword"{% if recover_open %} open{% endif %}>
+        <summary class="accordion__summary">
+          <span class="accordion__title">{{ 'customers.recover_password.title' | t }}</span>
+          <span class="accordion__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="accordion__content customer__form">
+          {{ recover_markup }}
+        </div>
+      </details>
+
+      <p class="customer__switch">
+        <span class="text-muted">{{ 'customers.login.new_customer' | t }}</span>
+        <a href="{{ routes.account_register_url }}" class="button-link"><span>{{ 'customers.login.create_account' | t }}</span></a>
+      </p>
+
+      {%- if shop.checkout.guest_login -%}
+        <div class="customer__guest">
+          <h2 class="heading-s">{{ 'customers.login.guest_title' | t }}</h2>
+          {%- form 'guest_login' -%}
+            <button type="submit" class="button button--secondary button--full">
+              <span>{{ 'customers.login.guest_continue' | t }}</span>
+            </button>
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_login.name",
+  "class": "section-main-login",
+  "tag": "section",
+  "enabled_on": {
+    "templates": [
+      "customers/login"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-m",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "heading-l"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        }
+      ],
+      "default": "1"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,34 @@
+{%- doc -%}
+  Lists the errors of a Shopify form. Each message names its field and links to it
+  when the field id is known, so keyboard users can jump straight to the problem.
+
+  @param {object} form - The form object
+  @param {string} [id_prefix] - Prefix of the field ids, for example Login
+{%- enddoc -%}
+{%- if form.errors -%}
+  <div class="form-message form-message--error form-errors" role="alert" tabindex="-1" data-form-errors>
+    {% render 'icon', icon: 'error' %}
+    <div>
+      <p class="form-errors__title">{{ 'customers.form.errors_title' | t }}</p>
+      <ul class="form-errors__list" role="list">
+        {%- for field in form.errors -%}
+          <li>
+            {%- if field == 'form' -%}
+              {{- form.errors.messages[field] -}}
+            {%- else -%}
+              {%- liquid
+                assign field_name = field | replace: '_', ' ' | capitalize
+                assign field_label = form.errors.translated_fields[field] | default: field_name
+              -%}
+              {%- if id_prefix != blank -%}
+                <a href="#{{ id_prefix }}-{{ field }}">{{ field_label | capitalize }} {{ form.errors.messages[field] }}</a>
+              {%- else -%}
+                {{ field_label | capitalize }} {{ form.errors.messages[field] }}
+              {%- endif -%}
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+{%- endif -%}

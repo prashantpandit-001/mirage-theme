@@ -1205,6 +1205,27 @@
           "info": "Filters apply to product results. Customize filters with the Search and Discovery app."
         }
       }
+    },
+    "main_login": {
+      "name": "Sign in"
+    },
+    "main_register": {
+      "name": "Create account"
+    },
+    "main_reset_password": {
+      "name": "Reset password"
+    },
+    "main_activate_account": {
+      "name": "Activate account"
+    },
+    "main_account": {
+      "name": "Account"
+    },
+    "main_order": {
+      "name": "Order"
+    },
+    "main_addresses": {
+      "name": "Addresses"
     }
   },
   "blocks": {

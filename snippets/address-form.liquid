@@ -1,0 +1,56 @@
+{%- doc -%}
+  Fields of a customer address form. Rendered inside {% form 'customer_address' %}.
+  customer-addresses.js fills the province list for the chosen country.
+
+  @param {object} form - The address form object
+  @param {string} suffix - Unique id suffix: new or the address id
+  @param {boolean} [is_default] - The address is the default address
+{%- enddoc -%}
+{%- liquid
+  assign p = 'Address-' | append: suffix
+  assign id_first_name = p | append: '-first_name'
+  assign id_last_name = p | append: '-last_name'
+  assign id_company = p | append: '-company'
+  assign id_address1 = p | append: '-address1'
+  assign id_address2 = p | append: '-address2'
+  assign id_city = p | append: '-city'
+  assign id_zip = p | append: '-zip'
+  assign id_phone = p | append: '-phone'
+  assign l_first = 'customers.addresses.first_name' | t
+  assign l_last = 'customers.addresses.last_name' | t
+  assign l_company = 'customers.addresses.company' | t
+  assign l_address1 = 'customers.addresses.address1' | t
+  assign l_address2 = 'customers.addresses.address2' | t
+  assign l_city = 'customers.addresses.city' | t
+  assign l_zip = 'customers.addresses.zip' | t
+  assign l_phone = 'customers.addresses.phone' | t
+-%}
+{% render 'form-errors', form: form %}
+<div class="customer__row">
+  {% render 'form-field', id: id_first_name, name: 'address[first_name]', label: l_first, value: form.first_name, autocomplete: 'given-name' %}
+  {% render 'form-field', id: id_last_name, name: 'address[last_name]', label: l_last, value: form.last_name, autocomplete: 'family-name' %}
+</div>
+{% render 'form-field', id: id_company, name: 'address[company]', label: l_company, value: form.company, autocomplete: 'organization' %}
+{% render 'form-field', id: id_address1, name: 'address[address1]', label: l_address1, value: form.address1, autocomplete: 'address-line1' %}
+{% render 'form-field', id: id_address2, name: 'address[address2]', label: l_address2, value: form.address2, autocomplete: 'address-line2' %}
+<div class="customer__row">
+  {% render 'form-field', id: id_city, name: 'address[city]', label: l_city, value: form.city, autocomplete: 'address-level2' %}
+  {% render 'form-field', id: id_zip, name: 'address[zip]', label: l_zip, value: form.zip, autocomplete: 'postal-code' %}
+</div>
+<div class="customer__row" data-address-region>
+  <div class="field">
+    <label class="field__label" for="{{ p }}-country">{{ 'customers.addresses.country' | t }}</label>
+    <select class="select" id="{{ p }}-country" name="address[country]" autocomplete="country-name" data-default="{{ form.country | escape }}" data-address-country>
+      {{ all_country_option_tags }}
+    </select>
+  </div>
+  <div class="field" data-address-province-field>
+    <label class="field__label" for="{{ p }}-province">{{ 'customers.addresses.province' | t }}</label>
+    <select class="select" id="{{ p }}-province" name="address[province]" autocomplete="address-level1" data-default="{{ form.province | escape }}" data-address-province></select>
+  </div>
+</div>
+{% render 'form-field', id: id_phone, name: 'address[phone]', type: 'tel', label: l_phone, value: form.phone, autocomplete: 'tel' %}
+<label class="checkbox" for="{{ p }}-default">
+  <input type="checkbox" id="{{ p }}-default" name="address[default]" value="1"{% if is_default %} checked{% endif %}>
+  <span>{{ 'customers.addresses.set_default' | t }}</span>
+</label>

@@ -1,0 +1,159 @@
+{{ 'section-customer.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign greeting_name = customer.first_name | default: customer.email
+-%}
+<div
+  class="section customer customer--wide color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+>
+  <div class="page-width">
+    <header class="customer__header">
+      <div class="content-stack">
+        <h1 class="customer__title {{ s.heading_size }}">{{ 'customers.account.title' | t }}</h1>
+        <p class="text-muted">{{ 'customers.account.greeting' | t: name: greeting_name }}</p>
+      </div>
+      <a href="{{ routes.account_logout_url }}" class="button-link"><span>{{ 'customers.account.log_out' | t }}</span></a>
+    </header>
+
+    <div class="customer__layout">
+      <section class="customer__orders" aria-labelledby="OrderHistory-{{ section.id }}">
+        <h2 class="heading-s" id="OrderHistory-{{ section.id }}">{{ 'customers.account.orders' | t }}</h2>
+        {%- paginate customer.orders by 20 -%}
+          {%- if customer.orders.size > 0 -%}
+            <table class="customer-table">
+              <caption class="visually-hidden">{{ 'customers.account.orders' | t }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'customers.orders.order_number' | t }}</th>
+                  <th scope="col">{{ 'customers.orders.date' | t }}</th>
+                  <th scope="col">{{ 'customers.orders.payment_status' | t }}</th>
+                  <th scope="col">{{ 'customers.orders.fulfillment_status' | t }}</th>
+                  <th scope="col" class="customer-table__end">{{ 'customers.orders.total' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for order in customer.orders -%}
+                  <tr>
+                    <th scope="row" data-label="{{ 'customers.orders.order_number' | t }}">
+                      <a href="{{ order.customer_url }}" class="underline-grow">
+                        {{- order.name -}}
+                        <span class="visually-hidden">{{ 'customers.orders.view_details' | t }}</span>
+                      </a>
+                    </th>
+                    <td data-label="{{ 'customers.orders.date' | t }}">{{ order.created_at | time_tag: format: 'date' }}</td>
+                    <td data-label="{{ 'customers.orders.payment_status' | t }}">{{ order.financial_status_label }}</td>
+                    <td data-label="{{ 'customers.orders.fulfillment_status' | t }}">{{ order.fulfillment_status_label }}</td>
+                    <td data-label="{{ 'customers.orders.total' | t }}" class="customer-table__end">{{ order.total_net_amount | money_with_currency }}</td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+            {% render 'pagination', paginate: paginate, style: 'numbers' %}
+          {%- else -%}
+            <div class="customer__empty content-stack">
+              <p>{{ 'customers.account.no_orders' | t }}</p>
+              <a href="{{ routes.all_products_collection_url }}" class="button button--secondary">
+                <span>{{ 'general.continue_shopping' | t }}</span>
+              </a>
+            </div>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </section>
+
+      <aside class="customer__aside" aria-labelledby="AccountDetails-{{ section.id }}">
+        <h2 class="heading-s" id="AccountDetails-{{ section.id }}">{{ 'customers.account.details' | t }}</h2>
+        <p class="customer__name">{{ customer.name | escape }}</p>
+        <p class="text-muted">{{ customer.email | escape }}</p>
+        {%- if customer.default_address -%}
+          <address class="customer__address">{{ customer.default_address | format_address }}</address>
+        {%- endif -%}
+        <a href="{{ routes.account_addresses_url }}" class="button-link">
+          <span>{{ 'customers.account.view_addresses' | t: count: customer.addresses_count }}</span>
+        </a>
+      </aside>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_account.name",
+  "class": "section-main-account",
+  "tag": "section",
+  "enabled_on": {
+    "templates": [
+      "customers/account"
+    ]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-m",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "heading-l"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        }
+      ],
+      "default": "1"
+    }
+  ]
+}
+{% endschema %}

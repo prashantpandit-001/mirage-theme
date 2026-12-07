@@ -56,7 +56,102 @@
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
-      "title": "Login"
+      "title": "Sign in",
+      "new_customer": "New here?",
+      "create_account": "Create an account",
+      "guest_title": "Checking out as a guest?",
+      "guest_continue": "Continue as a guest"
+    },
+    "form": {
+      "errors_title": "Please check the following:"
+    },
+    "recover_password": {
+      "title": "Forgot your password?",
+      "text": "Enter your email and we will send you a link to reset your password.",
+      "submit": "Send reset link",
+      "success": "We sent you an email with a link to reset your password."
+    },
+    "register": {
+      "title": "Create an account",
+      "first_name": "First name",
+      "last_name": "Last name",
+      "password_hint": "Use at least 5 characters.",
+      "submit": "Create account",
+      "have_account": "Already have an account?"
+    },
+    "reset_password": {
+      "title": "Reset your password",
+      "text": "Choose a new password for your account.",
+      "password": "New password",
+      "password_confirm": "Confirm password",
+      "submit": "Reset password"
+    },
+    "activate_account": {
+      "title": "Activate your account",
+      "text": "Create a password to activate your account.",
+      "submit": "Activate account",
+      "decline": "Decline invitation"
+    },
+    "account": {
+      "title": "Account",
+      "greeting": "Welcome back, {{ name }}.",
+      "log_out": "Log out",
+      "orders": "Order history",
+      "no_orders": "You have not placed any orders yet.",
+      "details": "Account details",
+      "view_addresses": {
+        "one": "View addresses ({{ count }})",
+        "other": "View addresses ({{ count }})"
+      }
+    },
+    "orders": {
+      "order_number": "Order",
+      "date": "Date",
+      "payment_status": "Payment status",
+      "fulfillment_status": "Fulfillment status",
+      "total": "Total",
+      "view_details": "View order details"
+    },
+    "order": {
+      "title": "Order {{ name }}",
+      "back": "Back to account",
+      "placed_on_html": "Placed on {{ date }}",
+      "cancelled_html": "Order cancelled on {{ date }}. Reason: {{ reason }}",
+      "items": "Items in this order",
+      "product": "Product",
+      "sku": "SKU: {{ sku }}",
+      "price": "Price",
+      "quantity": "Quantity",
+      "fulfilled_html": "Fulfilled {{ date }}",
+      "track": "Track shipment {{ number }}",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "shipping": "Shipping",
+      "tax": "Tax",
+      "duties": "Duties",
+      "refunded": "Refunded",
+      "billing_address": "Billing address",
+      "shipping_address": "Shipping address"
+    },
+    "addresses": {
+      "title": "Addresses",
+      "default": "Default address",
+      "edit": "Edit address",
+      "add": "Add a new address",
+      "update": "Update address",
+      "delete": "Delete address",
+      "delete_confirm": "Are you sure you want to delete this address?",
+      "first_name": "First name",
+      "last_name": "Last name",
+      "company": "Company",
+      "address1": "Address",
+      "address2": "Apartment, suite, etc.",
+      "city": "City",
+      "zip": "Postal or ZIP code",
+      "country": "Country or region",
+      "province": "State or province",
+      "phone": "Phone",
+      "set_default": "Set as default address"
     }
   },
   "collections": {
