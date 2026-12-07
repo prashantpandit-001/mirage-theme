@@ -1289,10 +1289,12 @@
           }
         },
         "show_image": {
-          "label": "Show collection image"
+          "label": "Show collection image",
+          "info": "Shows the collection image as a banner beside or below the title."
         },
         "show_description": {
-          "label": "Show collection description"
+          "label": "Show collection description",
+          "info": "Long descriptions are shortened with a Read more link."
         },
         "header_grid": {
           "content": "Product grid"
@@ -1307,13 +1309,14 @@
           },
           "options__2": {
             "label": "Load more button"
-          }
+          },
+          "options__infinite": "Infinite scroll"
         },
         "header_filters": {
           "content": "Filtering and sorting"
         },
         "enable_filtering": {
-          "label": "Enable filtering",
+          "label": "Show filters",
           "info": "Customize filters with the Search and Discovery app."
         },
         "filter_layout": {
@@ -1323,10 +1326,77 @@
           },
           "options__2": {
             "label": "Drawer"
-          }
+          },
+          "options__horizontal": "Horizontal dropdowns",
+          "options__sidebar": "Left sidebar",
+          "info": "Under 750px, filters and sorting open in a drawer."
         },
         "enable_sorting": {
-          "label": "Enable sorting"
+          "label": "Show sort"
+        },
+        "show_breadcrumb": {
+          "label": "Show breadcrumb"
+        },
+        "show_view_toggle": {
+          "label": "Show column switcher",
+          "info": "Lets customers switch between 2, 3 and 4 columns on desktop."
+        },
+        "sidebar_groups": {
+          "label": "Filter groups in the sidebar",
+          "info": "Groups with an active filter always start open.",
+          "options__open": "All open",
+          "options__first": "First three open",
+          "options__collapsed": "All collapsed"
+        },
+        "show_price_filter": {
+          "label": "Show price filter"
+        },
+        "show_count": {
+          "label": "Show product count"
+        },
+        "count_position": {
+          "label": "Product count position",
+          "options__end": "Right"
+        }
+      },
+      "blocks": {
+        "editorial": {
+          "name": "Editorial tile",
+          "settings": {
+            "video": {
+              "label": "Video",
+              "info": "Plays muted on a loop in place of the image. The image becomes its poster."
+            },
+            "button_label": {
+              "info": "Shows when a link is set."
+            },
+            "header_placement": {
+              "content": "Placement"
+            },
+            "position": {
+              "label": "Show after product",
+              "info": "Counts products on the page. The tile is hidden when fewer products show."
+            },
+            "size": {
+              "label": "Tile size",
+              "options__small": "1 column",
+              "options__large": "2 columns wide, 2 rows tall"
+            },
+            "placement": {
+              "label": "Position in row",
+              "info": "Start or End moves the tile to that side of its row on desktop.",
+              "options__auto": "Where it falls",
+              "options__start": "Start",
+              "options__end": "End"
+            },
+            "desktop_only": {
+              "label": "Show on desktop only"
+            },
+            "repeat": {
+              "label": "Show on every page",
+              "info": "Otherwise the tile only shows on the first page."
+            }
+          }
         }
       }
     },

@@ -1,0 +1,55 @@
+{%- doc -%}
+  Sort by group: a button and a panel of radio buttons tied to the facets form (form attribute),
+  so it works inside the form (horizontal bar, drawer) or next to it (sidebar toolbar).
+
+  @param {object} results - The collection or search object
+  @param {string} section_id - The section id
+  @param {string} form_id - Id of the facets form
+  @param {string} sort_by - The current sort value
+  @param {boolean} [open] - Render the panel open
+{%- enddoc -%}
+{%- liquid
+  assign group_id = 'FacetSort-' | append: section_id
+  assign current_label = ''
+  for option in results.sort_options
+    if option.value == sort_by
+      assign current_label = option.name
+    endif
+  endfor
+-%}
+<div class="facet facet--sort" data-facet-sort>
+  <button
+    type="button"
+    class="facet__toggle"
+    id="{{ group_id }}-toggle"
+    aria-expanded="{{ open | default: false }}"
+    aria-controls="{{ group_id }}-panel"
+    data-facet-toggle
+  >
+    <span class="facet__label">{{ 'products.facets.sort_by' | t }}</span>
+    <span class="facet__current caption" data-update-key="sort-current">{{ current_label | escape }}</span>
+    <span class="facet__icon" aria-hidden="true"></span>
+  </button>
+  <div class="facet__panel" id="{{ group_id }}-panel" {% unless open %}hidden{% endunless %} data-facet-panel>
+    <fieldset class="facet__values facet__values--sort" data-update-key="sort-options">
+      <legend class="visually-hidden">{{ 'products.facets.sort_by' | t }}</legend>
+      {%- for option in results.sort_options -%}
+        {%- assign input_id = group_id | append: '-' | append: forloop.index -%}
+        <label class="facet__value facet__value--radio" for="{{ input_id }}">
+          <input
+            type="radio"
+            id="{{ input_id }}"
+            name="sort_by"
+            value="{{ option.value | escape }}"
+            form="{{ form_id }}"
+            {% if option.value == sort_by %}
+              checked
+            {% endif %}
+            data-sort
+          >
+          <span class="facet__value-label">{{ option.name | escape }}</span>
+        </label>
+      {%- endfor -%}
+    </fieldset>
+  </div>
+</div>

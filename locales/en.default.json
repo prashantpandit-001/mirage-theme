@@ -183,14 +183,17 @@
       "next": "Next page",
       "page": "Page {{ number }}",
       "load_more": "Load more",
-      "showing": "Showing {{ shown }} of {{ total }}"
+      "showing": "Showing {{ shown }} of {{ total }}",
+      "showing_range": "Showing {{ from }}–{{ to }} of {{ total }}"
     },
     "share": {
       "label": "Share",
       "facebook": "Share on Facebook",
       "x": "Share on X",
       "pinterest": "Pin on Pinterest"
-    }
+    },
+    "read_more": "Read more",
+    "read_less": "Read less"
   },
   "accessibility": {
     "skip_to_content": "Skip to content",
@@ -379,7 +382,7 @@
       "clear_all": "Clear all",
       "remove": "Remove filter",
       "active_label": "Active filters",
-      "no_matches": "No products match these filters",
+      "no_matches": "No products match your filters",
       "results_count": {
         "one": "{{ count }} product",
         "other": "{{ count }} products"
@@ -391,7 +394,15 @@
       "view_results": {
         "one": "View {{ count }} product",
         "other": "View {{ count }} products"
-      }
+      },
+      "selected": "selected",
+      "filter_and_sort": "Filter and sort",
+      "apply_count": {
+        "one": "Apply ({{ count }} product)",
+        "other": "Apply ({{ count }} products)"
+      },
+      "columns_label": "Columns",
+      "columns": "Show {{ count }} columns"
     }
   },
   "templates": {
