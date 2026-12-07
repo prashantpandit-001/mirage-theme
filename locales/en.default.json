@@ -233,7 +233,11 @@
       "products_count": {
         "one": "{{ count }} product",
         "other": "{{ count }} products"
-      }
+      },
+      "carousel_label": "Collections",
+      "previous": "Previous",
+      "next": "Next",
+      "go_to_item": "Go to item {{ index }} of {{ count }}"
     },
     "featured_collection": {
       "placeholder_title": "Product title",

@@ -726,17 +726,6 @@ a:focus-visible > .media--zoom img {
   transform: scale(1.03);
 }
 
-/* Arch (jharokha) mask: a pointed arch drawn by SVG over a rectangular body.
-   The mask measures its parent (cqi), so the parent is made the size container. */
-:has(> .media--arch) {
-  container-type: inline-size;
-}
-
-.media--arch {
-  -webkit-mask: var(--arch-mask) top / 100% auto no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - 59cqi) no-repeat;
-  mask: var(--arch-mask) top / 100% auto no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - 59cqi) no-repeat;
-}
-
 .ratio-portrait {
   --ratio: 4 / 5;
 }

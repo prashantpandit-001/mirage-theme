@@ -4,7 +4,6 @@
       "type": "main-list-collections",
       "settings": {
         "heading": "Collections",
-        "layout": "arches",
         "columns": 4,
         "sort": "alphabetical",
         "show_count": true,

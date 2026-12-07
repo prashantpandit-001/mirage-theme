@@ -833,15 +833,49 @@
       "name": "Collection list",
       "settings": {
         "layout": {
-          "options__1": {
-            "label": "Arches"
-          },
-          "options__2": {
-            "label": "Mosaic"
-          }
+          "options__grid": "Grid",
+          "options__carousel": "Carousel"
         },
         "show_count": {
           "label": "Show product count"
+        },
+        "columns": {
+          "info": "Tablets show up to 3. Phones show 2 in the grid and one and a half cards in the carousel."
+        },
+        "gap": {
+          "label": "Gap"
+        },
+        "header_info": {
+          "content": "Collection info"
+        },
+        "info_position": {
+          "label": "Collection info position",
+          "options__below": "Below image",
+          "options__overlay": "On image, middle"
+        },
+        "show_name": {
+          "label": "Show collection name"
+        },
+        "overlay_opacity": {
+          "label": "Overlay opacity",
+          "info": "A light shade always stays so the text remains readable."
+        },
+        "header_carousel": {
+          "content": "Carousel"
+        },
+        "show_arrows": {
+          "label": "Show arrows",
+          "info": "Arrows show on tablet and desktop. Phones swipe and use dots."
+        },
+        "arrow_style": {
+          "label": "Arrow style",
+          "options__long": "Long arrow",
+          "options__chevron": "Chevron"
+        },
+        "arrow_position": {
+          "label": "Arrow position",
+          "options__sides": "On the sides",
+          "options__below": "Below the carousel"
         }
       },
       "blocks": {
@@ -857,6 +891,22 @@
             },
             "title": {
               "label": "Title"
+            }
+          }
+        },
+        "video": {
+          "name": "Video",
+          "settings": {
+            "video": {
+              "label": "Video",
+              "info": "Plays muted and on a loop while the card is on screen."
+            },
+            "poster": {
+              "label": "Fallback / poster image",
+              "info": "Shown before the video plays, when a visitor prefers reduced motion, and when no video is selected."
+            },
+            "new_tab": {
+              "label": "Open link in new tab"
             }
           }
         }

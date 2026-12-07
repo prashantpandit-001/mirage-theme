@@ -90,7 +90,7 @@
     "collections": {
       "type": "collection-list",
       "settings": {
-        "layout": "arches",
+        "layout": "grid",
         "columns": 4,
         "heading": "Shop by collection",
         "alignment": "center"

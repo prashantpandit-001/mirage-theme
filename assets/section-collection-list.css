@@ -1,23 +1,71 @@
+/* Collection list: a grid or a carousel of collection cards (and video cards),
+   with the name and product count under the image or centered on it.
+   Also used by the collections list page, which always renders the grid. */
+.collection-list {
+  --gap: var(--grid-gap);
+  --gap-x: min(var(--gap), 1rem);
+}
+
+@media (min-width: 750px) {
+  .collection-list {
+    --gap-x: var(--gap);
+  }
+}
+
+.collection-list__body {
+  position: relative;
+  container-type: inline-size;
+}
+
 .collection-list__items {
   display: grid;
-  gap: calc(var(--grid-gap) * 1.5) var(--grid-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--gap-x) * 1.5) var(--gap-x);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.collection-list--info-overlay .collection-list__items {
+  row-gap: var(--gap-x);
+}
+
+@media (min-width: 750px) {
+  .collection-list__items {
+    grid-template-columns: repeat(var(--columns-tablet, 3), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 990px) {
+  .collection-list__items {
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+}
+
+.collection-list__item {
+  min-width: 0;
+}
+
+/* ---------- Card ---------- */
 .collection-tile {
   display: grid;
-  gap: 1.25rem;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  color: inherit;
   text-decoration: none;
 }
 
-.collection-tile__text {
+.collection-tile__info {
   display: grid;
   gap: 0.25rem;
+  min-width: 0;
 }
 
 .collection-tile__title {
+  justify-self: start;
+  max-width: 100%;
+  overflow-wrap: break-word;
   font-family: var(--font-heading-family);
   font-style: var(--font-heading-style);
   font-weight: var(--font-heading-weight);
@@ -25,70 +73,247 @@
   letter-spacing: var(--heading-letter-spacing);
   line-height: var(--line-height-heading);
   text-transform: var(--heading-text-transform);
-}
-
-.collection-tile__title {
+  /* Underline that grows on hover. */
   background: linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat;
-  justify-self: start;
   transition: background-size var(--hover-duration) var(--motion-ease);
 }
 
-.collection-tile:hover .collection-tile__title {
+a.collection-tile:hover .collection-tile__title {
   background-size: 100% 1px;
 }
 
-/* Arches (Jaipur preset): even grid, centered captions under pointed arches. */
-.collection-list--arches .collection-list__items {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* ---------- Info on the image, centered ---------- */
+.collection-list--info-overlay .collection-tile {
+  gap: 0;
+}
+
+.collection-list--info-overlay .collection-tile > :is(.collection-tile__media, .collection-tile__info) {
+  grid-area: 1 / 1;
+}
+
+.collection-list--info-overlay .collection-tile__info {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  justify-items: center;
+  padding: clamp(0.75rem, 6%, 1.5rem);
+  color: #fff;
+  text-align: center;
+  /* A soft glow, not a hard shadow: keeps white text legible on busy photos at low overlay. */
+  text-shadow: 0 0 1rem rgb(0 0 0 / 0.35);
+  --color-muted: rgb(255 255 255 / 0.9);
+}
+
+.collection-list--info-overlay .collection-tile__title {
+  justify-self: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* A quiet shade over the image, only when there is text to read. It never goes fully
+   clear, so white text keeps its contrast on light images. */
+.collection-list--info-overlay .collection-tile--has-info .collection-tile__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(0 0 0 / max(var(--overlay, 0.3), 0.2));
+  pointer-events: none;
+}
+
+/* ---------- Carousel ---------- */
+.collection-list--carousel .collection-list__items {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  /* Mobile: one and a half cards, so the next one peeks. */
+  grid-auto-columns: calc((100% - var(--gap-x)) / 1.5);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.collection-list--carousel .collection-list__items::-webkit-scrollbar {
+  display: none;
+}
+
+.collection-list--carousel .collection-list__item {
+  scroll-snap-align: start;
 }
 
 @media (min-width: 750px) {
-  .collection-list--arches .collection-list__items {
-    grid-template-columns: repeat(min(var(--columns), 3), minmax(0, 1fr));
+  .collection-list--carousel .collection-list__items {
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% - var(--gap-x) * (var(--columns-tablet) - 1)) / var(--columns-tablet));
   }
 }
 
 @media (min-width: 990px) {
-  .collection-list--arches .collection-list__items {
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  .collection-list--carousel .collection-list__items {
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% - var(--gap-x) * (var(--columns) - 1)) / var(--columns));
   }
 }
 
-.collection-list--arches .collection-tile__text {
-  justify-items: center;
-  text-align: center;
-}
-
-.collection-list--arches .collection-tile__title {
-  justify-self: center;
-}
-
-/* Mosaic (Udaipur): asymmetric 12-column rhythm with staggered offsets. */
-.collection-list--mosaic .collection-list__items {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  row-gap: clamp(2.5rem, 6vw, 6rem);
-}
-
-.collection-list--mosaic .collection-list__item {
-  grid-column: span 12;
+/* ---------- Arrows (750px and up) ---------- */
+.collection-list__arrows {
+  display: none;
 }
 
 @media (min-width: 750px) {
-  .collection-list--mosaic .collection-list__item:nth-child(4n + 1) {
-    grid-column: 1 / span 7;
+  .collection-list__arrows {
+    display: flex;
+    gap: 0.5rem;
   }
+}
 
-  .collection-list--mosaic .collection-list__item:nth-child(4n + 2) {
-    grid-column: 9 / span 4;
-    margin-block-start: 30%;
-  }
+.collection-list__arrows[hidden] {
+  display: none;
+}
 
-  .collection-list--mosaic .collection-list__item:nth-child(4n + 3) {
-    grid-column: 2 / span 4;
-    margin-block-start: 20%;
-  }
+.collection-list__arrows--below {
+  justify-content: center;
+  margin-block-start: 1.5rem;
+}
 
-  .collection-list--mosaic .collection-list__item:nth-child(4n + 4) {
-    grid-column: 7 / span 6;
+/* On the sides: centered on the images, worked out from the card width and image ratio. */
+.collection-list__arrows--sides {
+  --visible: var(--columns-tablet);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc((100cqi - var(--gap-x) * (var(--visible) - 1)) / var(--visible) * var(--tile-ratio) / 2);
+  z-index: 3;
+  justify-content: space-between;
+  translate: 0 -50%;
+  padding-inline: 0.75rem;
+  pointer-events: none;
+}
+
+@media (min-width: 990px) {
+  .collection-list__arrows--sides {
+    --visible: var(--columns);
   }
+}
+
+.collection-list__arrows--sides .collection-list__arrow {
+  pointer-events: auto;
+}
+
+.collection-list__arrow {
+  --arrow-size: 20px;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  background-color: rgb(var(--color-background-rgb));
+  color: var(--color-foreground);
+  cursor: pointer;
+  transition:
+    border-color var(--hover-duration) var(--motion-ease),
+    opacity var(--hover-duration) var(--motion-ease);
+}
+
+.collection-list__arrow:hover:not(:disabled) {
+  border-color: var(--color-foreground);
+}
+
+.collection-list__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.icon-arrow {
+  display: block;
+  width: var(--arrow-size, 20px);
+  height: var(--arrow-size, 20px);
+}
+
+/* The chevron's drawing sits half a unit right of center in its box; nudge it back. */
+.icon-arrow--chevron {
+  translate: -2% 0;
+}
+
+/* Previous is the same icon flipped; in right-to-left languages the two swap. */
+.collection-list__arrow--prev .icon-arrow,
+[dir='rtl'] .collection-list__arrow--next .icon-arrow {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .collection-list__arrow--prev .icon-arrow {
+  transform: none;
+}
+
+.collection-list__arrow--prev .icon-arrow--chevron,
+[dir='rtl'] .collection-list__arrow--next .icon-arrow--chevron {
+  translate: 2% 0;
+}
+
+[dir='rtl'] .collection-list__arrow--prev .icon-arrow--chevron {
+  translate: -2% 0;
+}
+
+/* ---------- Dots (under 750px, carousel only) ---------- */
+.collection-list__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-block-start: 0.75rem;
+}
+
+@media (min-width: 750px) {
+  .collection-list__dots {
+    display: none;
+  }
+}
+
+.collection-list__dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.collection-list__dot::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--color-muted);
+  transition:
+    background-color var(--hover-duration) var(--motion-ease),
+    transform var(--hover-duration) var(--motion-ease);
+}
+
+.collection-list__dot[aria-current='true']::before {
+  background-color: var(--color-foreground);
+  transform: scale(1.35);
+}
+
+/* ---------- Video card ---------- */
+.collection-video {
+  display: block;
+}
+
+.collection-video__video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.collection-video.is-playing .collection-video__video {
+  opacity: 1;
 }

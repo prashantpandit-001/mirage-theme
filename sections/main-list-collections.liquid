@@ -12,16 +12,13 @@
     else
       assign list = collections
   endcase
-  if s.layout == 'mosaic'
-    assign sizes = '(min-width: 990px) 50vw, 100vw'
-  else
-    assign sizes = '(min-width: 990px) 25vw, 45vw'
-  endif
+  assign sizes = '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  assign columns = s.columns | default: 4 | at_least: 2 | at_most: 5
 -%}
 
 <div
-  class="section collection-list collection-list--{{ s.layout }} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+  class="section collection-list collection-list--grid collection-list--info-below color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns | at_most: 3 }};"
 >
   <div class="page-width">
     <div class="section-heading list-collections__header{% if s.alignment == 'center' %} section-heading--center{% endif %}">
@@ -30,7 +27,7 @@
       </div>
     </div>
 
-    <ul class="collection-list__items" style="--columns: {{ s.columns }};" role="list">
+    <ul class="collection-list__items" role="list">
       {%- for collection in list -%}
         {%- liquid
           assign image = collection.featured_image
@@ -44,14 +41,14 @@
         -%}
         <li class="collection-list__item">
           <a href="{{ collection.url }}" class="collection-tile">
-            <span class="collection-tile__media media media--zoom{% if s.layout == 'arches' %} media--arch{% endif %} ratio-{{ s.image_ratio }}">
+            <span class="collection-tile__media media media--zoom ratio-{{ s.image_ratio }}">
               {%- if image != blank -%}
                 {% render 'responsive-image', image: image, sizes: sizes, alt: '', priority: priority %}
               {%- else -%}
                 {{ 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
               {%- endif -%}
             </span>
-            <span class="collection-tile__text">
+            <span class="collection-tile__info">
               <span class="collection-tile__title">{{ collection.title | escape }}</span>
               {%- if s.show_count -%}
                 <span class="collection-tile__count caption">
@@ -107,16 +104,6 @@
         { "value": "default", "label": "t:sections.main_list_collections.settings.sort.options__4.label" }
       ],
       "default": "alphabetical"
-    },
-    {
-      "type": "select",
-      "id": "layout",
-      "label": "t:labels.layout",
-      "options": [
-        { "value": "arches", "label": "t:sections.collection_list.settings.layout.options__1.label" },
-        { "value": "mosaic", "label": "t:sections.collection_list.settings.layout.options__2.label" }
-      ],
-      "default": "arches"
     },
     { "type": "range", "id": "columns", "min": 2, "max": 5, "step": 1, "label": "t:labels.columns_desktop", "default": 4 },
     {
