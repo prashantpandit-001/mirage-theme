@@ -1,0 +1,21 @@
+{%- doc -%}
+  One announcement message: optional icon, rich text and optional link.
+
+  @param {object} block - The announcement block
+{%- enddoc -%}
+{%- liquid
+  assign icon = block.settings.icon | default: 'none'
+-%}
+{%- capture message -%}
+  {%- if icon != 'none' -%}
+    {% render 'icon', icon: icon, class: 'announcement__icon' %}
+  {%- endif -%}
+  <span class="announcement__text">{{ block.settings.text }}</span>
+{%- endcapture -%}
+{%- if block.settings.link != blank -%}
+  <a href="{{ block.settings.link }}" class="announcement__message announcement__link">
+    {{- message -}}
+  </a>
+{%- else -%}
+  <span class="announcement__message">{{ message }}</span>
+{%- endif -%}

@@ -6,7 +6,32 @@
 {%- liquid
   assign announcements = section.blocks | where: 'type', 'announcement'
   assign mode = section.settings.mode
+
+  # The scrolling loop repeats the messages until one copy is wider than a large screen.
+  assign message_chars = 0
+  for block in announcements
+    assign plain = block.settings.text | strip_html
+    assign message_chars = message_chars | plus: plain.size | plus: 12
+  endfor
+  assign repeats = 1
+  if message_chars > 0
+    assign repeats = 360 | divided_by: message_chars | plus: 1 | at_most: 8
+  endif
 -%}
+
+{%- capture separator -%}
+  {%- case section.settings.separator -%}
+    {%- when 'star' -%}
+      <svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M8 1.5 9.3 6.7 14.5 8 9.3 9.3 8 14.5 6.7 9.3 1.5 8 6.7 6.7z" fill="currentColor"/></svg>
+    {%- when 'block' -%}
+      <svg viewBox="0 0 20 20" width="20" height="20" focusable="false" fill="currentColor">
+        <circle cx="10" cy="10" r="2"/>
+        <ellipse cx="10" cy="4.6" rx="1.6" ry="2.6"/><ellipse cx="10" cy="15.4" rx="1.6" ry="2.6"/>
+        <ellipse cx="4.6" cy="10" rx="2.6" ry="1.6"/><ellipse cx="15.4" cy="10" rx="2.6" ry="1.6"/>
+        <circle cx="5" cy="5" r=".9"/><circle cx="15" cy="5" r=".9"/><circle cx="5" cy="15" r=".9"/><circle cx="15" cy="15" r=".9"/>
+      </svg>
+  {%- endcase -%}
+{%- endcapture -%}
 
 {%- if announcements.size > 0 -%}
   <aside
@@ -15,25 +40,30 @@
     style="--marquee-speed: {{ section.settings.speed }}s;"
   >
     {%- if mode == 'marquee' -%}
-      <div class="announcement__marquee">
-        {%- for copy in (1..2) -%}
-          <ul class="announcement__track" {% if forloop.last %}aria-hidden="true"{% endif %}>
-            {%- for i in (1..3) -%}
-              {%- for block in announcements -%}
-                <li class="announcement__item" {% if forloop.parentloop.first and forloop.parentloop.parentloop.first %}{{ block.shopify_attributes }}{% endif %}>
-                  {%- if block.settings.link != blank -%}
-                    <a href="{{ block.settings.link }}" {% if forloop.parentloop.parentloop.last or forloop.parentloop.index > 1 %}tabindex="-1"{% endif %}>
-                      {{- block.settings.text | escape -}}
-                    </a>
-                  {%- else -%}
-                    <span>{{ block.settings.text | escape }}</span>
-                  {%- endif -%}
-                  <span class="announcement__separator" aria-hidden="true"></span>
-                </li>
+      <div class="announcement__viewport">
+        <div class="announcement__marquee">
+          {%- for copy in (1..2) -%}
+            <ul class="announcement__track" role="list" {% unless forloop.first %}aria-hidden="true" inert{% endunless %}>
+              {%- for i in (1..repeats) -%}
+                {%- assign is_original = false -%}
+                {%- if forloop.parentloop.first and forloop.first -%}{%- assign is_original = true -%}{%- endif -%}
+                {%- for block in announcements -%}
+                  <li
+                    class="announcement__item{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}{% unless is_original %} announcement__item--repeat{% endunless %}"
+                    {% if is_original %}{{ block.shopify_attributes }}{% elsif forloop.parentloop.parentloop.first %}aria-hidden="true" inert{% endif %}
+                  >
+                    {% render 'announcement-message', block: block %}
+                    {%- if section.settings.separator != 'none' -%}
+                      <span class="announcement__separator announcement__separator--{{ section.settings.separator }}" aria-hidden="true">
+                        {{- separator -}}
+                      </span>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
               {%- endfor -%}
-            {%- endfor -%}
-          </ul>
-        {%- endfor -%}
+            </ul>
+          {%- endfor -%}
+        </div>
       </div>
       <div class="announcement__toggle">
         <input type="checkbox" id="AnnouncementPause-{{ section.id }}" class="visually-hidden announcement__pause-input">
@@ -53,12 +83,12 @@
         {%- endif -%}
         <ul class="announcement__slides" role="list" aria-live="off" data-slides>
           {%- for block in announcements -%}
-            <li class="announcement__slide" {% unless forloop.first %}hidden{% endunless %} {{ block.shopify_attributes }}>
-              {%- if block.settings.link != blank -%}
-                <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
-              {%- else -%}
-                <span>{{ block.settings.text | escape }}</span>
-              {%- endif -%}
+            <li
+              class="announcement__slide{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
+              {% unless forloop.first %}hidden{% endunless %}
+              {{ block.shopify_attributes }}
+            >
+              {% render 'announcement-message', block: block %}
             </li>
           {%- endfor -%}
         </ul>
@@ -70,14 +100,13 @@
         {%- endif -%}
       </announcement-rotator>
     {%- else -%}
-      <ul class="announcement__static page-width">
+      <ul class="announcement__static page-width" role="list">
         {%- for block in announcements -%}
-          <li class="announcement__item" {{ block.shopify_attributes }}>
-            {%- if block.settings.link != blank -%}
-              <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
-            {%- else -%}
-              <span>{{ block.settings.text | escape }}</span>
-            {%- endif -%}
+          <li
+            class="announcement__item{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {% render 'announcement-message', block: block %}
           </li>
         {%- endfor -%}
       </ul>
@@ -89,27 +118,29 @@
 {
   "name": "t:sections.announcement_bar.name",
   "class": "section-announcement",
-  "max_blocks": 6,
+  "max_blocks": 10,
   "settings": [
     {
       "type": "select",
       "id": "mode",
       "label": "t:sections.announcement_bar.settings.mode.label",
       "options": [
-        {
-          "value": "rotate",
-          "label": "t:sections.announcement_bar.settings.mode.options__3.label"
-        },
-        {
-          "value": "marquee",
-          "label": "t:sections.announcement_bar.settings.mode.options__1.label"
-        },
-        {
-          "value": "static",
-          "label": "t:sections.announcement_bar.settings.mode.options__2.label"
-        }
+        { "value": "marquee", "label": "t:sections.announcement_bar.settings.mode.options__1.label" },
+        { "value": "static", "label": "t:sections.announcement_bar.settings.mode.options__2.label" },
+        { "value": "rotate", "label": "t:sections.announcement_bar.settings.mode.options__3.label" }
       ],
       "default": "rotate"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.announcement_bar.settings.header_marquee.content",
+      "visible_if": "{{ section.settings.mode == 'marquee' }}"
     },
     {
       "type": "range",
@@ -124,6 +155,26 @@
       "visible_if": "{{ section.settings.mode == 'marquee' }}"
     },
     {
+      "type": "select",
+      "id": "separator",
+      "label": "t:sections.announcement_bar.settings.separator.label",
+      "options": [
+        { "value": "dot", "label": "t:sections.announcement_bar.settings.separator.options__dot" },
+        { "value": "diamond", "label": "t:sections.announcement_bar.settings.separator.options__diamond" },
+        { "value": "star", "label": "t:sections.announcement_bar.settings.separator.options__star" },
+        { "value": "slash", "label": "t:sections.announcement_bar.settings.separator.options__slash" },
+        { "value": "block", "label": "t:sections.announcement_bar.settings.separator.options__block" },
+        { "value": "none", "label": "t:sections.announcement_bar.settings.separator.options__none" }
+      ],
+      "default": "diamond",
+      "visible_if": "{{ section.settings.mode == 'marquee' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.announcement_bar.settings.header_rotate.content",
+      "visible_if": "{{ section.settings.mode == 'rotate' }}"
+    },
+    {
       "type": "range",
       "id": "interval",
       "min": 4,
@@ -133,12 +184,6 @@
       "label": "t:sections.announcement_bar.settings.interval.label",
       "default": 6,
       "visible_if": "{{ section.settings.mode == 'rotate' }}"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:labels.color_scheme",
-      "default": "scheme-2"
     }
   ],
   "blocks": [
@@ -147,15 +192,45 @@
       "name": "t:sections.announcement_bar.blocks.announcement.name",
       "settings": [
         {
-          "type": "text",
+          "type": "inline_richtext",
           "id": "text",
-          "label": "t:labels.text",
+          "label": "t:sections.announcement_bar.blocks.announcement.settings.text.label",
           "default": "Free shipping on orders over $150"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "t:labels.link"
+          "label": "t:labels.link",
+          "info": "t:sections.announcement_bar.blocks.announcement.settings.link.info"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:labels.icon",
+          "options": [
+            { "value": "none", "label": "t:options.icon.none" },
+            { "value": "truck", "label": "t:options.icon.truck" },
+            { "value": "return", "label": "t:options.icon.return" },
+            { "value": "gift", "label": "t:options.icon.gift" },
+            { "value": "star", "label": "t:options.icon.star" },
+            { "value": "heart", "label": "t:options.icon.heart" },
+            { "value": "tag", "label": "t:options.icon.tag" },
+            { "value": "sparkle", "label": "t:options.icon.sparkle" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "checkbox",
+          "id": "use_scheme",
+          "label": "t:sections.announcement_bar.blocks.announcement.settings.use_scheme.label",
+          "default": false
+        },
+        {
+          "type": "color_scheme",
+          "id": "color_scheme",
+          "label": "t:labels.color_scheme",
+          "default": "scheme-4",
+          "visible_if": "{{ block.settings.use_scheme }}"
         }
       ]
     }
@@ -167,22 +242,22 @@
         {
           "type": "announcement",
           "settings": {
-            "text": "Free shipping on orders over $150"
+            "text": "Free shipping on orders over $150",
+            "icon": "truck"
           }
         },
         {
           "type": "announcement",
           "settings": {
-            "text": "Easy 30-day returns"
+            "text": "Easy 30-day returns",
+            "icon": "return"
           }
         }
       ]
     }
   ],
   "enabled_on": {
-    "groups": [
-      "header"
-    ]
+    "groups": ["header"]
   }
 }
 {% endschema %}

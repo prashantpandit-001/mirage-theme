@@ -21,6 +21,12 @@
   text-underline-offset: 0.3em;
 }
 
+.announcement__viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .announcement__marquee {
   display: flex;
   width: max-content;
@@ -41,14 +47,86 @@
   white-space: nowrap;
 }
 
+/* ----- Messages: optional icon, rich text, optional link ----- */
+.announcement__message {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.announcement__icon {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.announcement__text :is(strong, b) {
+  font-weight: var(--font-body-weight-bold, 600);
+}
+
+.announcement__text a {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* A block with its own color scheme becomes a quiet band inside the bar. */
+.announcement__item--scheme {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+}
+
+/* ----- Separators between scrolling messages (decorative only) ----- */
 .announcement__separator {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline: 2.25rem;
+  opacity: 0.7;
+}
+
+.announcement__item--scheme .announcement__separator {
+  margin-inline: 1.25rem 0;
+}
+
+.announcement__separator svg {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.announcement__separator--block svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.announcement__separator--dot::before,
+.announcement__separator--diamond::before,
+.announcement__separator--slash::before {
+  content: '';
+  display: block;
+}
+
+.announcement__separator--dot::before {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.announcement__separator--diamond::before {
   width: 0.3rem;
   height: 0.3rem;
-  margin-inline: 2.5rem;
   border: 1px solid currentColor;
   transform: rotate(45deg);
-  opacity: 0.6;
+}
+
+.announcement__separator--slash::before {
+  width: 1px;
+  height: 0.9rem;
+  background: currentColor;
+  transform: rotate(20deg);
 }
 
 .announcement__toggle {

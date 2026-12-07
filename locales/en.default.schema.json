@@ -144,7 +144,13 @@
       "truck": "Truck",
       "store": "Store",
       "ruler": "Ruler",
-      "globe": "Globe"
+      "globe": "Globe",
+      "return": "Return arrow",
+      "gift": "Gift",
+      "star": "Star",
+      "heart": "Heart",
+      "tag": "Tag",
+      "sparkle": "Sparkle"
     },
     "picker": {
       "swatch": "Swatches",
@@ -603,7 +609,7 @@
             "label": "Static"
           },
           "options__3": {
-            "label": "Rotate"
+            "label": "Rotating"
           }
         },
         "speed": {
@@ -612,11 +618,37 @@
         },
         "interval": {
           "label": "Time per announcement"
+        },
+        "header_marquee": {
+          "content": "Scrolling marquee"
+        },
+        "header_rotate": {
+          "content": "Rotating"
+        },
+        "separator": {
+          "label": "Separator",
+          "options__dot": "Dot",
+          "options__diamond": "Diamond",
+          "options__star": "Star",
+          "options__slash": "Slash",
+          "options__block": "Block-print motif",
+          "options__none": "None"
         }
       },
       "blocks": {
         "announcement": {
-          "name": "Announcement"
+          "name": "Announcement",
+          "settings": {
+            "text": {
+              "label": "Message"
+            },
+            "link": {
+              "info": "Makes the whole message a link. Leave empty when the message has its own links."
+            },
+            "use_scheme": {
+              "label": "Use a different color scheme"
+            }
+          }
         }
       },
       "presets": {
