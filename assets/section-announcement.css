@@ -245,19 +245,19 @@
   }
 }
 
-/* Rotating: one quiet message at a time, with small arrows. */
-.announcement--rotate {
-  min-height: 2.25rem;
-}
-
+/* ----- Rotating: one quiet message at a time ----- */
 .announcement__rotator {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  width: min(100% - var(--page-margin) * 2, 40rem);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: min(100% - var(--page-margin) * 2, 44rem);
 }
 
+/* All slides share one grid cell, so the bar keeps the height of the tallest message. */
 .announcement__slides {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -265,26 +265,68 @@
 }
 
 .announcement__slide {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding-block: 0.5rem;
+  transition:
+    opacity calc(var(--motion-duration) * 1.2) var(--motion-ease),
+    transform calc(var(--motion-duration) * 1.2) var(--motion-ease),
+    visibility 0s linear calc(var(--motion-duration) * 1.2);
 }
 
-.announcement__slide:not([hidden]) {
-  animation: fade-in var(--motion-duration) var(--motion-ease);
+.announcement__slide:not(.is-active) {
+  visibility: hidden;
+  opacity: 0;
 }
 
-.announcement__arrow {
-  /* 44px wide, 36px tall: a slim bar that still meets the 24px target minimum. */
+.announcement__slide.is-active {
+  transition-delay: 0s;
+}
+
+.announcement__rotator--slide .announcement__slide:not(.is-active) {
+  transform: translateX(1.5rem);
+}
+
+.announcement__rotator--slide[data-direction='back'] .announcement__slide:not(.is-active) {
+  transform: translateX(-1.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement__slide {
+    transition: none;
+  }
+
+  .announcement__rotator--slide .announcement__slide:not(.is-active) {
+    transform: none;
+  }
+}
+
+.announcement__arrow,
+.announcement__rotator .announcement__pause {
+  /* 44px wide and at least 32px tall: a slim bar that still clears the 24px target minimum. */
+  flex: none;
   min-width: 2.75rem;
-  min-height: 2.25rem;
-  opacity: 0.7;
+  min-height: 2rem;
+  opacity: 0.75;
   transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
-.announcement__arrow:hover {
+.announcement__arrow:hover,
+.announcement__rotator .announcement__pause:hover {
   opacity: 1;
 }
 
 .announcement__arrow .icon {
   width: 0.85rem;
   height: 0.85rem;
+}
+
+.announcement__rotator .announcement__pause[aria-pressed='true'] .announcement__icon-pause {
+  display: none;
+}
+
+.announcement__rotator .announcement__pause[aria-pressed='true'] .announcement__icon-play {
+  display: block;
 }

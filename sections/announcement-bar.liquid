@@ -76,28 +76,45 @@
       </div>
       {%- endif -%}
     {%- elsif mode == 'rotate' -%}
-      <announcement-rotator class="announcement__rotator page-width" data-interval="{{ section.settings.interval | times: 1000 }}">
-        {%- if announcements.size > 1 -%}
+      {%- liquid
+        assign autoplay = section.settings.autoplay
+        if announcements.size < 2
+          assign autoplay = false
+        endif
+      -%}
+      <announcement-rotator
+        class="announcement__rotator page-width announcement__rotator--{{ section.settings.transition }}"
+        {% if autoplay %}data-autoplay data-interval="{{ section.settings.interval | times: 1000 }}"{% endif %}
+        {% if section.settings.pause_on_hover %}data-hover-pause{% endif %}
+      >
+        {%- if announcements.size > 1 and section.settings.show_arrows -%}
           <button type="button" class="icon-button announcement__arrow" data-rotate="-1">
             {% render 'icon', icon: 'chevron-left' %}
             <span class="visually-hidden">{{ 'sections.announcement.previous' | t }}</span>
           </button>
         {%- endif -%}
-        <ul class="announcement__slides" role="list" aria-live="off" data-slides>
+        <ul class="announcement__slides" role="list" aria-live="{% if autoplay %}off{% else %}polite{% endif %}" data-slides>
           {%- for block in announcements -%}
             <li
-              class="announcement__slide{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
-              {% unless forloop.first %}hidden{% endunless %}
+              class="announcement__slide{% if forloop.first %} is-active{% endif %}{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
+              {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
               {{ block.shopify_attributes }}
             >
               {% render 'announcement-message', block: block %}
             </li>
           {%- endfor -%}
         </ul>
-        {%- if announcements.size > 1 -%}
+        {%- if announcements.size > 1 and section.settings.show_arrows -%}
           <button type="button" class="icon-button announcement__arrow" data-rotate="1">
             {% render 'icon', icon: 'chevron-right' %}
             <span class="visually-hidden">{{ 'sections.announcement.next' | t }}</span>
+          </button>
+        {%- endif -%}
+        {%- if autoplay and section.settings.show_pause -%}
+          <button type="button" class="icon-button announcement__pause" data-pause aria-pressed="false">
+            <span class="announcement__icon-pause">{% render 'icon', icon: 'pause' %}</span>
+            <span class="announcement__icon-play">{% render 'icon', icon: 'play' %}</span>
+            <span class="visually-hidden">{{ 'accessibility.pause_announcements' | t }}</span>
           </button>
         {%- endif -%}
       </announcement-rotator>
@@ -175,21 +192,6 @@
       "visible_if": "{{ section.settings.mode == 'marquee' }}"
     },
     {
-      "type": "checkbox",
-      "id": "pause_on_hover",
-      "label": "t:sections.announcement_bar.settings.pause_on_hover.label",
-      "default": true,
-      "visible_if": "{{ section.settings.mode != 'static' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_pause",
-      "label": "t:sections.announcement_bar.settings.show_pause.label",
-      "info": "t:sections.announcement_bar.settings.show_pause.info",
-      "default": true,
-      "visible_if": "{{ section.settings.mode == 'marquee' }}"
-    },
-    {
       "type": "select",
       "id": "separator",
       "label": "t:sections.announcement_bar.settings.separator.label",
@@ -210,15 +212,60 @@
       "visible_if": "{{ section.settings.mode == 'rotate' }}"
     },
     {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:sections.announcement_bar.settings.autoplay.label",
+      "default": true,
+      "visible_if": "{{ section.settings.mode == 'rotate' }}"
+    },
+    {
       "type": "range",
       "id": "interval",
-      "min": 4,
+      "min": 3,
       "max": 10,
       "step": 1,
       "unit": "s",
       "label": "t:sections.announcement_bar.settings.interval.label",
       "default": 6,
+      "visible_if": "{{ section.settings.mode == 'rotate' and section.settings.autoplay }}"
+    },
+    {
+      "type": "select",
+      "id": "transition",
+      "label": "t:sections.announcement_bar.settings.transition.label",
+      "options": [
+        { "value": "fade", "label": "t:sections.announcement_bar.settings.transition.options__fade" },
+        { "value": "slide", "label": "t:sections.announcement_bar.settings.transition.options__slide" }
+      ],
+      "default": "fade",
       "visible_if": "{{ section.settings.mode == 'rotate' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:sections.announcement_bar.settings.show_arrows.label",
+      "default": true,
+      "visible_if": "{{ section.settings.mode == 'rotate' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.announcement_bar.settings.header_motion.content",
+      "visible_if": "{{ section.settings.mode == 'marquee' or section.settings.mode == 'rotate' and section.settings.autoplay }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "t:sections.announcement_bar.settings.pause_on_hover.label",
+      "default": true,
+      "visible_if": "{{ section.settings.mode == 'marquee' or section.settings.mode == 'rotate' and section.settings.autoplay }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pause",
+      "label": "t:sections.announcement_bar.settings.show_pause.label",
+      "info": "t:sections.announcement_bar.settings.show_pause.info",
+      "default": true,
+      "visible_if": "{{ section.settings.mode == 'marquee' or section.settings.mode == 'rotate' and section.settings.autoplay }}"
     }
   ],
   "blocks": [
