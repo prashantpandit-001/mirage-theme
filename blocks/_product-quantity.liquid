@@ -1,5 +1,7 @@
 {%- doc -%}
-  Quantity selector that respects quantity rules. Joins the product form with the form attribute.
+  Quantity selector that respects quantity rules, with the quantity already in the cart and
+  volume pricing (B2B price breaks) for the selected variant. Joins the product form with the
+  form attribute; everything below the label updates when the variant changes.
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product != blank -%}
@@ -41,6 +43,35 @@
           {%- if rule.min > 1 -%}{{ 'products.product.quantity.minimum_of' | t: quantity: rule.min }} {% endif -%}
           {%- if rule.max -%}{{ 'products.product.quantity.maximum_of' | t: quantity: rule.max }}{%- endif -%}
         </p>
+      {%- endif -%}
+      {%- assign in_cart = cart | item_count_for_variant: variant.id -%}
+      {%- if in_cart > 0 -%}
+        <p class="quantity__rules caption">{{ 'products.product.quantity.in_cart' | t: quantity: in_cart }}</p>
+      {%- endif -%}
+      {%- if variant.quantity_price_breaks.size > 0 -%}
+        <details class="volume-pricing">
+          <summary class="volume-pricing__summary caption">{{ 'products.product.volume_pricing.title' | t }}</summary>
+          <table class="volume-pricing__table caption">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'products.product.volume_pricing.quantity' | t }}</th>
+                <th scope="col">{{ 'products.product.volume_pricing.price' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{ rule.min }}+</td>
+                <td>{{ variant.price | money }}</td>
+              </tr>
+              {%- for price_break in variant.quantity_price_breaks -%}
+                <tr>
+                  <td>{{ price_break.minimum_quantity }}+</td>
+                  <td>{{ price_break.price | money }}</td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+        </details>
       {%- endif -%}
     </div>
   </div>

@@ -297,7 +297,8 @@
         "increase": "Increase quantity for {{ title }}",
         "multiples_of": "Sold in multiples of {{ quantity }}.",
         "minimum_of": "Minimum of {{ quantity }}.",
-        "maximum_of": "Maximum of {{ quantity }}."
+        "maximum_of": "Maximum of {{ quantity }}.",
+        "in_cart": "{{ quantity }} in cart"
       },
       "selling_plans": {
         "legend": "Purchase options",
@@ -335,6 +336,11 @@
         "play_video": "Play video",
         "view_model": "View in 3D",
         "view_in_space": "View in your space"
+      },
+      "volume_pricing": {
+        "title": "Volume pricing available",
+        "quantity": "Quantity",
+        "price": "Price per item"
       }
     },
     "badges": {
