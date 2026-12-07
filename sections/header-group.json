@@ -10,7 +10,7 @@
         "announcement-3": { "type": "announcement", "settings": { "text": "New arrivals every week", "link": "", "icon": "sparkle" } }
       },
       "block_order": ["announcement-1", "announcement-2", "announcement-3"],
-      "settings": { "mode": "marquee", "speed": 40, "interval": 6, "separator": "block", "color_scheme": "scheme-2" }
+      "settings": { "mode": "marquee", "speed": 40, "direction": "left", "edge_fade": true, "separator": "block", "pause_on_hover": true, "show_pause": true, "color_scheme": "scheme-2", "bar_size": "standard", "text_size": "s", "letter_spacing": "wide", "uppercase": true, "show_border": false }
     },
     "header": {
       "type": "header",

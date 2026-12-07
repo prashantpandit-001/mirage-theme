@@ -1,15 +1,55 @@
-/* Slim announcement bar: marquee (CSS only, pausable) or static. */
+/* Announcement bar: scrolling marquee (CSS only, pausable), static or rotating. */
 .announcement {
+  --announcement-min: 2.5rem;
+  --announcement-pad: 0.5rem;
   position: relative;
   display: flex;
-  align-items: center;
-  min-height: 2.25rem;
-  overflow: hidden;
+  align-items: stretch;
+  min-height: var(--announcement-min);
   font-size: var(--text-xs);
   font-weight: var(--font-body-weight-medium);
-  letter-spacing: var(--label-letter-spacing);
   line-height: var(--line-height-tight);
-  text-transform: var(--label-text-transform);
+}
+
+/* Bar size sets the reserved height and the inner padding, so nothing shifts as it loads. */
+.announcement--compact {
+  --announcement-min: 2rem;
+  --announcement-pad: 0.375rem;
+}
+
+.announcement--spacious {
+  --announcement-min: 3rem;
+  --announcement-pad: 0.75rem;
+}
+
+.announcement--text-m {
+  font-size: var(--text-s);
+}
+
+.announcement--text-l {
+  font-size: var(--text-m);
+}
+
+.announcement--spacing-wide {
+  letter-spacing: 0.08em;
+}
+
+.announcement--spacing-wider {
+  letter-spacing: 0.16em;
+}
+
+.announcement--uppercase {
+  text-transform: uppercase;
+}
+
+.announcement--border {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.announcement__viewport,
+.announcement__item {
+  display: flex;
+  align-items: center;
 }
 
 .announcement a {
@@ -23,6 +63,7 @@
 
 .announcement__viewport {
   flex: 1 1 auto;
+  padding-block: var(--announcement-pad);
   min-width: 0;
   overflow: hidden;
 }
@@ -180,12 +221,24 @@
 .announcement__static {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 3rem;
+  align-items: center;
+  justify-content: var(--announcement-align, center);
+  gap: 0.25rem 0;
   width: 100%;
-  padding-block: 0.6rem;
+  margin-block: 0;
+  padding-block: var(--announcement-pad);
   list-style: none;
-  text-align: center;
+}
+
+@media (max-width: 749px) {
+  .announcement__static {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .announcement__static .announcement__separator {
+    display: none;
+  }
 }
 
 @media (max-width: 749px) {
@@ -237,7 +290,7 @@
 
   .announcement__track {
     gap: 0.25rem 2rem;
-    padding-block: 0.5rem;
+    padding-block: var(--announcement-pad);
   }
 
   .announcement__track .announcement__separator {
@@ -269,7 +322,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-block: 0.5rem;
+  padding-block: var(--announcement-pad);
   transition:
     opacity calc(var(--motion-duration) * 1.2) var(--motion-ease),
     transform calc(var(--motion-duration) * 1.2) var(--motion-ease),

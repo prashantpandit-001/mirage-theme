@@ -660,6 +660,28 @@
         },
         "header_motion": {
           "content": "Motion"
+        },
+        "header_appearance": {
+          "content": "Appearance"
+        },
+        "bar_size": {
+          "label": "Bar size",
+          "options__compact": "Compact",
+          "options__standard": "Standard",
+          "options__spacious": "Spacious"
+        },
+        "letter_spacing": {
+          "label": "Letter spacing",
+          "options__normal": "Normal",
+          "options__wide": "Wide",
+          "options__wider": "Extra wide"
+        },
+        "uppercase": {
+          "label": "Uppercase text"
+        },
+        "show_border": {
+          "label": "Show bottom border",
+          "info": "Uses the border color of the color scheme."
         }
       },
       "blocks": {
