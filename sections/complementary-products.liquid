@@ -1,0 +1,36 @@
+{%- comment -%}
+  Fragment for the complementary products block. Requested through the product
+  recommendations endpoint with intent=complementary; not added in the editor.
+{%- endcomment -%}
+<product-recommendations>
+  {%- if recommendations.performed? and recommendations.products_count > 0 -%}
+    <ul class="complementary__list" role="list" data-recommendations-content>
+      {%- for product in recommendations.products -%}
+        <li class="complementary__item">
+          <a href="{{ product.url }}" class="complementary__media media ratio-portrait" tabindex="-1" aria-hidden="true">
+            {%- if product.featured_media -%}
+              {{ product.featured_media.preview_image | image_url: width: 180 | image_tag: loading: 'lazy', widths: '90, 180', sizes: '4.5rem', alt: '' }}
+            {%- endif -%}
+          </a>
+          <div class="complementary__info">
+            <a href="{{ product.url }}" class="complementary__title underline-grow">{{ product.title | escape }}</a>
+            {% render 'price', product: product, compact: true %}
+          </div>
+          {%- if product.available -%}
+            <div class="complementary__action">
+              {% render 'quick-add', product: product %}
+            </div>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</product-recommendations>
+
+{% schema %}
+{
+  "name": "t:sections.complementary_products.name",
+  "class": "section-complementary-products",
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

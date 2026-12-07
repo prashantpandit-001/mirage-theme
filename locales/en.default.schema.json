@@ -1362,6 +1362,9 @@
           }
         }
       }
+    },
+    "complementary_products": {
+      "name": "Complementary products"
     }
   },
   "blocks": {
@@ -1545,6 +1548,20 @@
         },
         "only_with_size": {
           "label": "Only show for products with a size option"
+        }
+      }
+    },
+    "product_complementary": {
+      "name": "Complementary products",
+      "settings": {
+        "paragraph": {
+          "content": "Choose complementary products in the Search and Discovery app."
+        },
+        "heading": {
+          "default": "Pairs well with"
+        },
+        "limit": {
+          "label": "Maximum products"
         }
       }
     }

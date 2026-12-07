@@ -415,6 +415,9 @@
     },
     "product_size_guide": {
       "empty": "Choose a page or add text for the size guide."
+    },
+    "product_complementary": {
+      "editor_hint": "Complementary products appear here when they are set up in the Search and Discovery app."
     }
   },
   "not_found": {

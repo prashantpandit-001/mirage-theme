@@ -107,6 +107,10 @@
             "open": false,
             "text_size": "s"
           }
+        },
+        "complementary": {
+          "type": "_product-complementary",
+          "settings": {}
         }
       },
       "block_order": [
@@ -119,6 +123,7 @@
         "buy_buttons",
         "inventory",
         "pickup",
+        "complementary",
         "description",
         "size_fit",
         "care",

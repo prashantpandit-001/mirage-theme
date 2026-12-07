@@ -1,0 +1,49 @@
+{%- doc -%}
+  Complementary products ("Pairs well with") from Shopify's recommendations with
+  intent=complementary. Set them up in the Search and Discovery app. Loads when the block
+  nears the viewport and hides itself when there are none.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank -%}
+  <script src="{{ 'product-recommendations.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
+  <div class="complementary" {{ block.shopify_attributes }}>
+    {%- if block.settings.heading != blank -%}
+      <p class="complementary__heading label">{{ block.settings.heading | escape }}</p>
+    {%- endif -%}
+    <product-recommendations
+      class="complementary__products"
+      data-url="{{ routes.product_recommendations_url }}?section_id=complementary-products&product_id={{ product.id }}&limit={{ block.settings.limit }}&intent=complementary"
+    ></product-recommendations>
+    {%- if request.design_mode -%}
+      <p class="complementary__hint caption text-muted">{{ 'blocks.product_complementary.editor_hint' | t }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_complementary.name",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:blocks.product_complementary.settings.paragraph.content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "t:blocks.product_complementary.settings.heading.default"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "label": "t:blocks.product_complementary.settings.limit.label",
+      "default": 3
+    }
+  ]
+}
+{% endschema %}
