@@ -823,11 +823,6 @@ a:focus-visible > .media--zoom img {
   box-shadow: inset 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.2);
 }
 
-.swatch--small {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
 /* ---------- Dialogs and drawers ---------- */
 .drawer,
 .modal {

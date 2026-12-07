@@ -395,7 +395,7 @@
       }
     },
     "product_cards": {
-      "name": "Product cards",
+      "name": "Product card",
       "settings": {
         "card_style": {
           "label": "Card style",
@@ -422,14 +422,8 @@
         "card_show_secondary_image": {
           "label": "Show second image on hover"
         },
-        "card_show_quick_add": {
-          "label": "Show quick add"
-        },
         "card_show_vendor": {
           "label": "Show vendor"
-        },
-        "card_show_swatches": {
-          "label": "Show color swatches"
         },
         "card_show_sizes": {
           "label": "Show available sizes on hover",
@@ -441,6 +435,49 @@
         },
         "color_option_name": {
           "label": "Color option name"
+        },
+        "card_info_alignment": {
+          "label": "Info alignment",
+          "options__start": "Left",
+          "options__center": "Center"
+        },
+        "header_image": "Image",
+        "card_gallery": {
+          "label": "Show image gallery arrows",
+          "info": "Customers can browse every product image on the card. Arrows show on hover on desktop; on mobile, customers swipe and small dots show the position."
+        },
+        "card_arrow_style": {
+          "label": "Arrow style",
+          "options__long": "Long arrow",
+          "options__chevron": "Chevron"
+        },
+        "card_arrow_background": {
+          "label": "Show arrow background"
+        },
+        "header_quick_add": "Quick add",
+        "card_quick_add": {
+          "label": "Quick add style",
+          "info": "Size selector on image lists the sizes in a bar at the bottom of the image, and a click adds that size to the cart. Products without a size option show the quick add button instead.",
+          "options__none": "None",
+          "options__quick_view": "Quick view button",
+          "options__size_bar": "Size selector on image"
+        },
+        "card_quick_view": {
+          "label": "Show quick view button",
+          "info": "Products with one variant are added to the cart. Products with options open quick view."
+        },
+        "header_details": "Details",
+        "card_swatches": {
+          "label": "Color swatches",
+          "info": "On touch screens, Show on hover shows the swatches all the time.",
+          "options__always": "Always show",
+          "options__hover": "Show on hover",
+          "options__hide": "Hide"
+        },
+        "card_swatch_size": {
+          "label": "Swatch size",
+          "options__small": "Small",
+          "options__medium": "Medium"
         }
       }
     },

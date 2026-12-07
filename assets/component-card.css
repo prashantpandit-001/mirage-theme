@@ -1,4 +1,9 @@
 /* Product card — image first, quiet name and price. Two art directions: editorial and minimal. */
+product-card {
+  display: block;
+  height: 100%;
+}
+
 .card {
   position: relative;
   display: flex;
@@ -11,6 +16,48 @@
   position: relative;
 }
 
+/* Images sit in a track of slides; the gallery scrolls it, swatches filter it. */
+.card__track {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  overflow: hidden;
+}
+
+.card__slide {
+  position: relative;
+  display: block;
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.card__slide[hidden] {
+  display: none;
+}
+
+.card__slide > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card--gallery .card__track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.card--gallery .card__track::-webkit-scrollbar {
+  display: none;
+}
+
+.card--gallery .card__slide {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
 .card__image {
   transition:
     opacity var(--hover-duration) var(--motion-ease),
@@ -20,7 +67,16 @@
 .card__image--secondary {
   position: absolute;
   inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   opacity: 0;
+  pointer-events: none;
+}
+
+.is-color-shown .card__image--secondary {
+  display: none;
 }
 
 @media (hover: hover) {
@@ -30,6 +86,114 @@
 
   .card:hover .card__image {
     transform: scale(1.03);
+  }
+}
+
+/* Gallery arrows: shown on hover with a mouse. Touch screens swipe and see dots instead. */
+.card__arrows {
+  --arrow-icon: 20px;
+  position: absolute;
+  inset-inline: 0.25rem;
+  inset-block-start: 50%;
+  z-index: 3;
+  display: none;
+  justify-content: space-between;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.card__arrows--background {
+  --arrow-icon: 14px;
+}
+
+.card__arrow {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-foreground);
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.card__arrows--background .card__arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem;
+  border-radius: 50%;
+  background-color: rgb(var(--color-background-rgb));
+  transition: transform var(--hover-duration) var(--motion-ease);
+}
+
+.card__arrows--background .card__arrow:hover::before {
+  transform: scale(1.08);
+}
+
+.card__arrow .icon-arrow {
+  position: relative;
+  display: block;
+  width: var(--arrow-icon);
+  height: var(--arrow-icon);
+}
+
+.card__arrow--prev .icon-arrow,
+[dir='rtl'] .card__arrow--next .icon-arrow {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .card__arrow--prev .icon-arrow {
+  transform: none;
+}
+
+.card__dots {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.75rem;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 0.375rem;
+  pointer-events: none;
+}
+
+.card__dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: rgb(var(--color-foreground-rgb) / 0.3);
+  transition: background-color var(--hover-duration) var(--motion-ease);
+}
+
+.card__dot.is-active {
+  background: rgb(var(--color-foreground-rgb));
+}
+
+[data-single] :is(.card__arrows, .card__dots) {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card__arrows {
+    display: flex;
+  }
+
+  .card__dots {
+    display: none;
+  }
+
+  .card:hover .card__arrow:not(:disabled),
+  .card:focus-within .card__arrow:not(:disabled) {
+    opacity: 1;
+  }
+
+  .card__arrow:disabled {
+    visibility: hidden;
   }
 }
 
@@ -45,6 +209,17 @@
 .card__info {
   display: grid;
   gap: 0.35rem;
+}
+
+.card--align-center .card__info {
+  justify-items: center;
+  text-align: center;
+}
+
+.card--align-center .card__info .price,
+.card--align-center .card__swatches,
+.card--align-center .card__sizes {
+  justify-content: center;
 }
 
 .card__vendor {
@@ -85,14 +260,72 @@
   outline-offset: 6px;
 }
 
+/* Swatches are buttons above the stretched link: hover previews a color, a click selects it. */
 .card__swatches {
+  --swatch-size: 0.875rem;
+  --swatch-target: 1.5rem;
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
-  margin: 0.25rem 0 0;
+  gap: 0.125rem;
+  margin: 0.125rem -0.3125rem 0;
+}
+
+.card__swatches--medium {
+  --swatch-size: 1.25rem;
+  --swatch-target: 2rem;
+  margin-inline: -0.375rem;
+}
+
+.card__swatch {
+  display: inline-grid;
+  place-items: center;
+  width: var(--swatch-target);
+  height: var(--swatch-target);
   padding: 0;
-  list-style: none;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.card__swatch .swatch {
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  box-shadow: inset 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.25);
+  transition: box-shadow var(--hover-duration) var(--motion-ease);
+}
+
+.card__swatch:hover .swatch {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.25),
+    0 0 0 2px rgb(var(--color-background-rgb)),
+    0 0 0 3px rgb(var(--color-foreground-rgb) / 0.35);
+}
+
+.card__swatch[aria-pressed='true'] .swatch {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.25),
+    0 0 0 2px rgb(var(--color-background-rgb)),
+    0 0 0 3px rgb(var(--color-foreground-rgb));
+}
+
+.card__swatch-more {
+  padding-inline-start: 0.25rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--swatches-hover .card__swatches {
+    opacity: 0;
+    transition: opacity var(--hover-duration) var(--motion-ease);
+  }
+
+  .card--swatches-hover:hover .card__swatches,
+  .card--swatches-hover:focus-within .card__swatches {
+    opacity: 1;
+  }
 }
 
 .card__sizes {
@@ -161,6 +394,122 @@
   .quick-add__button {
     --button-bg: transparent;
     --button-border: var(--color-input-border);
+  }
+}
+
+/* Size bar: a white strip on the image; one click adds that size to the cart. */
+.card__size-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 3;
+  background: #fff;
+  color: #1f1a1b;
+}
+
+.card__size-list {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+/* Centered when the sizes fit; scrolls from the first size when they do not. */
+.card__size-button:first-child {
+  margin-inline-start: auto;
+}
+
+.card__size-button:last-child {
+  margin-inline-end: auto;
+}
+
+.card__size-list::-webkit-scrollbar {
+  display: none;
+}
+
+.card__size-button {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color var(--hover-duration) var(--motion-ease),
+    color var(--hover-duration) var(--motion-ease),
+    opacity var(--hover-duration) var(--motion-ease);
+}
+
+.card__size-button:hover:not(:disabled) {
+  background: #1f1a1b;
+  color: #fff;
+}
+
+.card__size-button:focus-visible {
+  outline: 1px solid #1f1a1b;
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.card__size-button:disabled {
+  color: #6f6667;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.card__size-button.is-loading {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+.card__size-button.is-added::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: 0.5rem;
+  height: 1px;
+  background: currentColor;
+}
+
+[aria-busy='true'] .card__size-button {
+  cursor: progress;
+}
+
+.card:has(.card__size-bar) .card__dots {
+  inset-block-end: 3.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card__size-bar {
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity var(--hover-duration) var(--motion-ease),
+      transform var(--hover-duration) var(--motion-ease);
+  }
+
+  .card:hover .card__size-bar,
+  .card:focus-within .card__size-bar {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card__size-bar,
+  .card__arrow,
+  .card__swatches,
+  .card__image {
+    transition: none;
+  }
+
+  .card:hover .card__image {
+    transform: none;
   }
 }
 

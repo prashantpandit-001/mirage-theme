@@ -1,6 +1,8 @@
 {%- doc -%}
   Product card used in grids, sliders, recommendations and search results.
-  Card style (editorial or minimal) is a theme setting.
+  Every option comes from theme settings > Product card. The <product-card> element
+  (assets/product-card.js) adds the image gallery, color swatches and size quick add;
+  sections that render cards load that module.
 
   @param {product} product - The product
   @param {string} [sizes] - The sizes attribute for card images
@@ -10,11 +12,8 @@
 {%- liquid
   assign heading_tag = heading_tag | default: 'h3'
   assign sizes = sizes | default: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
-  assign primary = product.featured_media
-  assign secondary = nil
-  if settings.card_show_secondary_image and product.media.size > 1
-    assign secondary = product.media[1]
-  endif
+  assign widths = '240, 360, 480, 600, 720, 900, 1080'
+
   assign size_name = settings.size_option_name | downcase | strip
   assign color_name = settings.color_option_name | downcase | strip
   assign size_option = nil
@@ -27,81 +26,272 @@
       assign color_option = option
     endif
   endfor
-  assign quick_add = false
-  if settings.card_show_quick_add and product.available
-    assign quick_add = true
+
+  assign current_color = nil
+  if color_option
+    assign color_index = color_option.position | minus: 1
+    assign current_color = product.selected_or_first_available_variant.options[color_index]
+  endif
+
+  assign slides = product.media | where: 'preview_image'
+  assign gallery = false
+  if settings.card_gallery and slides.size > 1
+    assign gallery = true
+  endif
+
+  assign show_swatches = false
+  if settings.card_swatches != 'hide' and color_option and color_option.values.size > 1
+    assign show_swatches = true
+  endif
+
+  comment
+    The first image loads with the page. The others wait in a template until the
+    card is hovered, focused or near the viewport (gallery), or a swatch is used.
+  endcomment
+  assign extra_slides = false
+  if slides.size > 1
+    if gallery or show_swatches
+      assign extra_slides = true
+    endif
+  endif
+
+  assign secondary = nil
+  if gallery == false and settings.card_show_secondary_image and slides.size > 1
+    assign secondary = slides[1]
+  endif
+
+  comment
+    Quick add: the size bar replaces the quick view button. Products without a size
+    option fall back to the quick view button so the card still offers quick add.
+  endcomment
+  assign quick_add = settings.card_quick_add
+  if quick_add == 'size_bar' and size_option == nil
+    assign quick_add = 'quick_view'
+  elsif quick_add == 'quick_view' and settings.card_quick_view == false
+    assign quick_add = 'none'
+  endif
+  unless product.available
+    assign quick_add = 'none'
+  endunless
+
+  assign class = 'card card--align-' | append: settings.card_info_alignment
+  if secondary
+    assign class = class | append: ' card--has-secondary'
+  endif
+  if gallery
+    assign class = class | append: ' card--gallery'
+  endif
+  if show_swatches
+    assign class = class | append: ' card--swatches-' | append: settings.card_swatches
   endif
 -%}
-<article class="card{% if secondary %} card--has-secondary{% endif %}">
-  <div class="card__media media ratio-{{ settings.card_image_ratio }}">
-    {%- if primary -%}
-      {% render 'responsive-image',
-        image: primary.preview_image,
-        sizes: sizes,
-        widths: '240, 360, 480, 600, 720, 900, 1080',
-        priority: priority,
-        alt: product.title,
-        class: 'card__image'
-      %}
-      {%- if secondary -%}
-        {% render 'responsive-image',
-          image: secondary.preview_image,
-          sizes: sizes,
-          widths: '240, 360, 480, 600, 720, 900, 1080',
-          alt: '',
-          class: 'card__image card__image--secondary'
-        %}
-      {%- endif -%}
-    {%- else -%}
-      {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-    {%- endif -%}
+<product-card class="product-card">
+  <article class="{{ class }}">
+    <div class="card__media media ratio-{{ settings.card_image_ratio }}">
+      {%- if slides.size > 0 -%}
+        <div class="card__track" data-card-track>
+          {%- for media in slides limit: 1 -%}
+            <a href="{{ product.url }}" class="card__slide" tabindex="-1" aria-hidden="true" data-position="{{ media.position }}">
+              {%- render 'responsive-image',
+                image: media.preview_image,
+                sizes: sizes,
+                widths: widths,
+                priority: priority,
+                alt: product.title,
+                class: 'card__image'
+              -%}
+            </a>
+          {%- endfor -%}
+          {%- if extra_slides -%}
+            <template data-card-slides>
+              {%- for media in slides offset: 1 limit: 19 -%}
+                <a href="{{ product.url }}" class="card__slide" tabindex="-1" aria-hidden="true" data-position="{{ media.position }}">
+                  {%- render 'responsive-image',
+                    image: media.preview_image,
+                    sizes: sizes,
+                    widths: widths,
+                    alt: '',
+                    class: 'card__image'
+                  -%}
+                </a>
+              {%- endfor -%}
+            </template>
+          {%- endif -%}
+        </div>
 
-    {% render 'product-badges', product: product, class: 'card__badges' %}
-
-    {%- if quick_add -%}
-      <div class="card__actions">
-        {% render 'quick-add', product: product %}
-      </div>
-    {%- endif -%}
-  </div>
-
-  <div class="card__info">
-    {%- if settings.card_show_vendor and product.vendor != blank -%}
-      <p class="card__vendor caption">{{ product.vendor | escape }}</p>
-    {%- endif -%}
-    <{{ heading_tag }} class="card__title">
-      <a href="{{ product.url }}" class="card__link">{{ product.title | escape }}</a>
-    </{{ heading_tag }}>
-    {% render 'price', product: product %}
-
-    {%- if settings.card_show_swatches and color_option and color_option.values.size > 1 -%}
-      <ul class="card__swatches" role="list" aria-label="{{ 'products.card.colors' | t: count: color_option.values.size }}">
-        {%- for value in color_option.values limit: 6 -%}
-          <li>
-            <span class="swatch swatch--small" {% render 'swatch-style', value: value %}>
-              <span class="visually-hidden">{{ value.name | escape }}</span>
-            </span>
-          </li>
-        {%- endfor -%}
-        {%- if color_option.values.size > 6 -%}
-          <li class="caption">+{{ color_option.values.size | minus: 6 }}</li>
+        {%- if secondary -%}
+          {% render 'responsive-image',
+            image: secondary.preview_image,
+            sizes: sizes,
+            widths: widths,
+            alt: '',
+            class: 'card__image card__image--secondary'
+          %}
         {%- endif -%}
-      </ul>
-    {%- endif -%}
+      {%- else -%}
+        {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
 
-    {%- if settings.card_show_sizes and size_option -%}
-      <p class="card__sizes caption">
-        <span class="visually-hidden">{{ 'products.card.sizes' | t }}</span>
-        {%- for value in size_option.values -%}
-          <span class="card__size{% unless value.available %} is-unavailable{% endunless %}">
-            {%- if value.available -%}
-              {{ value.name | escape }}
-            {%- else -%}
-              <s>{{ value.name | escape }}</s><span class="visually-hidden"> {{ 'products.product.sold_out' | t }}</span>
-            {%- endif -%}
-          </span>
-        {%- endfor -%}
-      </p>
+      {%- if gallery -%}
+        {%- liquid
+          if settings.card_arrow_style == 'chevron'
+            capture arrow_icon
+              render 'icon-arrow-chevron'
+            endcapture
+          else
+            capture arrow_icon
+              render 'icon-arrow-long'
+            endcapture
+          endif
+        -%}
+        <div class="card__arrows{% if settings.card_arrow_background %} card__arrows--background{% endif %}">
+          <button
+            type="button"
+            class="card__arrow card__arrow--prev"
+            aria-label="{{ 'products.card.previous_image' | t }}"
+            data-card-prev
+            disabled
+          >
+            {{- arrow_icon -}}
+          </button>
+          <button
+            type="button"
+            class="card__arrow card__arrow--next"
+            aria-label="{{ 'products.card.next_image' | t }}"
+            data-card-next
+          >
+            {{- arrow_icon -}}
+          </button>
+        </div>
+        <div class="card__dots" aria-hidden="true" data-card-dots>
+          {%- for media in slides limit: 20 -%}
+            <span class="card__dot{% if forloop.first %} is-active{% endif %}"></span>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {% render 'product-badges', product: product, class: 'card__badges' %}
+
+      {%- if quick_add == 'size_bar' -%}
+        {%- assign size_index = size_option.position | minus: 1 -%}
+        {%- form 'product', product, class: 'card__size-bar', data-card-size-bar: '' -%}
+          <div class="card__size-list" role="group" aria-label="{{ 'products.card.quick_add_sizes' | t }}">
+            {%- for value in size_option.values -%}
+              {%- liquid
+                comment
+                  The first available variant with this size (and the shown color);
+                  other options take their first available value.
+                endcomment
+                assign size_variant = nil
+                assign size_fallback = nil
+                for variant in product.variants
+                  if variant.options[size_index] != value.name
+                    continue
+                  endif
+                  if current_color and variant.options[color_index] != current_color
+                    continue
+                  endif
+                  if size_fallback == nil
+                    assign size_fallback = variant
+                  endif
+                  if variant.available
+                    assign size_variant = variant
+                    break
+                  endif
+                endfor
+                assign size_label = 'products.card.add_size' | t: size: value.name
+                assign size_disabled = false
+                if size_variant == nil
+                  assign size_variant = size_fallback
+                  assign size_label = 'products.card.size_sold_out' | t: size: value.name
+                  assign size_disabled = true
+                endif
+              -%}
+              <button
+                type="submit"
+                name="id"
+                value="{{ size_variant.id }}"
+                class="card__size-button"
+                aria-label="{{ size_label | escape }}"
+                data-size="{{ value.name | escape }}"
+                {% if size_disabled %}
+                  disabled
+                {% endif %}
+              >
+                {{- value.name | escape -}}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endform -%}
+      {%- elsif quick_add == 'quick_view' -%}
+        <div class="card__actions">
+          {% render 'quick-add', product: product %}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="card__info">
+      {%- if settings.card_show_vendor and product.vendor != blank -%}
+        <p class="card__vendor caption">{{ product.vendor | escape }}</p>
+      {%- endif -%}
+      <{{ heading_tag }} class="card__title">
+        <a href="{{ product.url }}" class="card__link" data-card-link>{{ product.title | escape }}</a>
+      </{{ heading_tag }}>
+      {% render 'price', product: product %}
+
+      {%- if show_swatches -%}
+        <div
+          class="card__swatches card__swatches--{{ settings.card_swatch_size }}"
+          role="group"
+          aria-label="{{ 'products.card.colors' | t: count: color_option.values.size }}"
+          data-card-swatches
+        >
+          {%- for value in color_option.values limit: 6 -%}
+            <button
+              type="button"
+              class="card__swatch"
+              aria-pressed="false"
+              aria-label="{{ value.name | escape }}"
+              data-color="{{ value.name | escape }}"
+            >
+              <span class="swatch" {% render 'swatch-style', value: value %}></span>
+            </button>
+          {%- endfor -%}
+          {%- if color_option.values.size > 6 -%}
+            <span class="card__swatch-more caption">+{{ color_option.values.size | minus: 6 }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if settings.card_show_sizes and size_option and quick_add != 'size_bar' -%}
+        <p class="card__sizes caption">
+          <span class="visually-hidden">{{ 'products.card.sizes' | t }}</span>
+          {%- for value in size_option.values -%}
+            <span class="card__size{% unless value.available %} is-unavailable{% endunless %}">
+              {%- if value.available -%}
+                {{ value.name | escape }}
+              {%- else -%}
+                <s>{{ value.name | escape }}</s><span class="visually-hidden"> {{ 'products.product.sold_out' | t }}</span>
+              {%- endif -%}
+            </span>
+          {%- endfor -%}
+        </p>
+      {%- endif -%}
+    </div>
+
+    {%- if show_swatches or quick_add == 'size_bar' -%}
+      <script type="application/json" data-card-data>
+        {
+          "color": {% if color_option %}{{ color_index }}{% else %}null{% endif %},
+          "size": {% if size_option %}{{ size_option.position | minus: 1 }}{% else %}null{% endif %},
+          "variants": [
+            {%- for variant in product.variants limit: 250 -%}
+              [{{ variant.id }}, {{ variant.available }}, {{ variant.options | json }}, {{ variant.featured_media.position | default: 0 }}]
+              {%- unless forloop.last %},{% endunless -%}
+            {%- endfor -%}
+          ]
+        }
+      </script>
     {%- endif -%}
-  </div>
-</article>
+  </article>
+</product-card>

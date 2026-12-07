@@ -363,7 +363,12 @@
       "quick_add": "Quick add",
       "choose_options": "Choose options",
       "colors": "Available in {{ count }} colors",
-      "sizes": "Sizes in stock:"
+      "sizes": "Sizes in stock:",
+      "quick_add_sizes": "Add to cart in size",
+      "add_size": "Add size {{ size }} to the cart",
+      "size_sold_out": "Size {{ size }}, sold out",
+      "previous_image": "Previous image",
+      "next_image": "Next image"
     },
     "facets": {
       "filter": "Filter",

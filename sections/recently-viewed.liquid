@@ -1,6 +1,7 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'recently-viewed.js' | asset_url }}" type="module"></script>
-{%- if settings.card_show_quick_add -%}
+<script src="{{ 'product-card.js' | asset_url }}" type="module"></script>
+{%- if settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
   <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}

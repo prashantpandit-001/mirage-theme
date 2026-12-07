@@ -22,7 +22,6 @@
       "badge_low_stock_threshold": 3,
       "card_image_ratio": "portrait",
       "card_show_vendor": false,
-      "card_show_swatches": true,
       "input_radius": 2,
       "type_heading_font": "bodoni_moda_n4",
       "heading_weight": "400",
@@ -43,7 +42,6 @@
       "button_radius": 2,
       "card_style": "editorial",
       "card_show_secondary_image": true,
-      "card_show_quick_add": true,
       "card_show_sizes": false,
       "badge_sale_style": "percent",
       "color_schemes": {
@@ -127,7 +125,13 @@
             "badge_label": "#3A2A2C"
           }
         }
-      }
+      },
+      "card_quick_add": "quick_view",
+      "card_quick_view": true,
+      "card_swatches": "always",
+      "card_info_alignment": "start",
+      "card_gallery": false,
+      "card_swatch_size": "small"
     },
     "Udaipur": {
       "logo_width": 150,
@@ -150,7 +154,6 @@
       "badge_low_stock_threshold": 3,
       "card_image_ratio": "portrait",
       "card_show_vendor": false,
-      "card_show_swatches": true,
       "input_radius": 0,
       "type_heading_font": "cormorant_n3",
       "heading_weight": "300",
@@ -171,7 +174,6 @@
       "button_radius": 0,
       "card_style": "minimal",
       "card_show_secondary_image": false,
-      "card_show_quick_add": false,
       "card_show_sizes": true,
       "badge_sale_style": "text",
       "color_schemes": {
@@ -255,7 +257,13 @@
             "badge_label": "#2B3440"
           }
         }
-      }
+      },
+      "card_quick_add": "none",
+      "card_quick_view": true,
+      "card_swatches": "always",
+      "card_info_alignment": "start",
+      "card_gallery": false,
+      "card_swatch_size": "small"
     }
   }
 }

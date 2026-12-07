@@ -40,7 +40,7 @@ Art direction is driven by theme settings, not by duplicated code. Media has squ
 - `assets/utils.js`: `debounce`, `fetchSections` (Section Rendering API), `trapFocus` fallback, `announce`.
 - Each section loads only its own module via `<script src="…" type="module" defer>`:
   `header.js`, `cart.js`, `product-form.js`, `variant-picker.js`, `media-gallery.js`, `facets.js`, `predictive-search.js`,
-  `quick-add.js`, `recently-viewed.js`, `recommendations.js`, `lookbook.js`, `slider.js`, `marquee.js`, `deferred-media.js`.
+  `quick-add.js`, `product-card.js`, `recently-viewed.js`, `recommendations.js`, `lookbook.js`, `slider.js`, `marquee.js`, `deferred-media.js`.
 - Below-the-fold features start on `IntersectionObserver` (recommendations, recently viewed) or user interaction (quick add, search).
 - Budget: < 50 KB JS on first load of any template (uncompressed source).
 
