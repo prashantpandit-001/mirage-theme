@@ -1,0 +1,348 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'section-main-collection.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'facets.js' | asset_url }}" type="module"></script>
+{%- if settings.card_show_quick_add -%}
+  <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{%- liquid
+  assign s = section.settings
+  assign form_id = 'FacetsForm-' | append: section.id
+  assign drawer_id = 'FacetsDrawer-' | append: section.id
+  assign has_filters = false
+  if s.enable_filtering and collection.filters.size > 0
+    assign has_filters = true
+  endif
+  assign use_sidebar = false
+  if has_filters and s.filter_layout == 'sidebar'
+    assign use_sidebar = true
+  endif
+
+  assign active_total = 0
+  for filter in collection.filters
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_total = active_total | plus: 1
+      endif
+    else
+      assign active_total = active_total | plus: filter.active_values.size
+    endif
+  endfor
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+
+  if use_sidebar
+    assign card_sizes = '(min-width: 990px) 22vw, (min-width: 750px) 33vw, 50vw'
+  else
+    assign card_sizes = '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  endif
+-%}
+
+{%- paginate collection.products by s.products_per_page -%}
+  <collection-facets
+    class="section main-collection main-collection--{{ s.filter_layout }} color-{{ s.color_scheme }}"
+    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+    data-section="{{ section.id }}"
+    data-form="{{ form_id }}"
+    data-drawer="{{ drawer_id }}"
+  >
+    {%- if s.show_header -%}
+      {%- assign show_image = false -%}
+      {%- if s.show_image and collection.image -%}{%- assign show_image = true -%}{%- endif -%}
+      <header class="page-width collection-header collection-header--{{ s.header_layout }}{% if show_image %} collection-header--has-image{% endif %}">
+        <div class="collection-header__text content-stack content-align-{{ s.alignment }}">
+          <{{ s.heading_tag }} class="collection-header__title {{ s.heading_size }}">
+            {{- collection.title | escape -}}
+          </{{ s.heading_tag }}>
+          {%- if s.show_description and collection.description != blank -%}
+            <div class="collection-header__description rte text-{{ s.text_size }} text-muted">
+              {{- collection.description -}}
+            </div>
+          {%- endif -%}
+        </div>
+        {%- if show_image -%}
+          <div class="collection-header__media media media--shaped ratio-{% if s.header_layout == 'editorial' %}wide{% else %}portrait{% endif %}">
+            {% render 'responsive-image',
+              image: collection.image,
+              sizes: '(min-width: 990px) 50vw, 100vw',
+              priority: true
+            %}
+          </div>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <div class="page-width">
+      <div class="collection-toolbar">
+        {%- if has_filters -%}
+          <button
+            type="button"
+            class="collection-toolbar__filter{% if use_sidebar %} collection-toolbar__filter--mobile{% endif %}"
+            data-dialog-open="{{ drawer_id }}"
+            data-facets-open
+            aria-haspopup="dialog"
+          >
+            {% render 'icon', icon: 'filter' %}
+            <span class="label">{{ 'products.facets.filter' | t }}</span>
+            <span class="caption" data-update-key="filter-count">
+              {%- if active_total > 0 -%}({{ active_total }}){%- endif -%}
+            </span>
+          </button>
+        {%- endif -%}
+
+        <p class="collection-toolbar__count caption" id="ResultsCount-{{ section.id }}" tabindex="-1" data-update-key="count">
+          {{- 'products.facets.results_count' | t: count: collection.products_count -}}
+        </p>
+
+        {%- if s.enable_sorting -%}
+          <div class="collection-toolbar__sort">
+            <label class="caption" for="SortBy-{{ section.id }}">{{ 'products.facets.sort_by' | t }}</label>
+            <select id="SortBy-{{ section.id }}" class="select select--inline" name="sort_by" form="{{ form_id }}" data-sort>
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>
+                  {{- option.name | escape -}}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="active-facets" data-update-key="active">
+        {%- if active_total > 0 -%}
+          <ul class="active-facets__list" role="list" aria-label="{{ 'products.facets.active_label' | t }}">
+            {%- for filter in collection.filters -%}
+              {%- if filter.type == 'price_range' -%}
+                {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                  <li>
+                    <a href="{{ filter.url_to_remove }}" class="active-facets__chip" data-facet-link>
+                      <span>
+                        {{- filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money -}}
+                      </span>
+                      {% render 'icon', icon: 'close' %}
+                      <span class="visually-hidden">{{ 'products.facets.remove' | t }}</span>
+                    </a>
+                  </li>
+                {%- endif -%}
+              {%- else -%}
+                {%- for value in filter.active_values -%}
+                  <li>
+                    <a href="{{ value.url_to_remove }}" class="active-facets__chip" data-facet-link>
+                      <span>{{ filter.label | escape }}: {{ value.label | escape }}</span>
+                      {% render 'icon', icon: 'close' %}
+                      <span class="visually-hidden">{{ 'products.facets.remove' | t }}</span>
+                    </a>
+                  </li>
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endfor -%}
+            <li>
+              <a href="{{ collection.url }}?sort_by={{ sort_by | url_encode }}" class="active-facets__clear underline-grow" data-facet-link>
+                {{- 'products.facets.clear_all' | t -}}
+              </a>
+            </li>
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <div class="collection-body{% if use_sidebar %} collection-body--sidebar{% endif %}">
+        {%- if use_sidebar -%}
+          <aside class="collection-sidebar" aria-label="{{ 'products.facets.filter' | t }}" data-facets-slot="sidebar">
+            {% render 'facets', results: collection, section_id: section.id, form_id: form_id %}
+          </aside>
+        {%- endif -%}
+
+        <div class="collection-results" data-update-key="results">
+          {%- if collection.products.size == 0 -%}
+            <div class="collection-empty content-stack content-align-center">
+              {%- if active_total > 0 -%}
+                <p class="heading-s">{{ 'products.facets.no_matches' | t }}</p>
+                <a href="{{ collection.url }}" class="button button--secondary" data-facet-link>
+                  <span>{{ 'products.facets.clear_all' | t }}</span>
+                </a>
+              {%- else -%}
+                <p class="heading-s">{{ 'templates.collection.empty' | t }}</p>
+                <a href="{{ routes.all_products_collection_url }}" class="button button--secondary">
+                  <span>{{ 'general.continue_shopping' | t }}</span>
+                </a>
+              {%- endif -%}
+            </div>
+          {%- else -%}
+            <ul
+              id="ProductGrid-{{ section.id }}"
+              class="grid product-grid"
+              role="list"
+              style="--columns: {{ s.columns_desktop }}; --columns-tablet: {{ s.columns_desktop | at_most: 3 }}; --columns-mobile: {{ s.columns_mobile }};"
+              data-product-grid
+            >
+              {%- for product in collection.products -%}
+                {%- liquid
+                  assign card_priority = false
+                  if forloop.index <= 2 and paginate.current_page == 1 and s.show_header == false
+                    assign card_priority = true
+                  endif
+                -%}
+                <li>{% render 'product-card', product: product, sizes: card_sizes, priority: card_priority, heading_tag: 'h2' %}</li>
+              {%- endfor -%}
+            </ul>
+            {% render 'pagination', paginate: paginate, style: s.pagination_type %}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    {%- if has_filters -%}
+      <dialog id="{{ drawer_id }}" class="drawer drawer--start facets-drawer" aria-labelledby="{{ drawer_id }}-title">
+        <div class="dialog__header">
+          <h2 class="dialog__title" id="{{ drawer_id }}-title">{{ 'products.facets.filter' | t }}</h2>
+          <button type="button" class="icon-button" data-dialog-close>
+            {% render 'icon', icon: 'close' %}
+            <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+          </button>
+        </div>
+        <div class="dialog__body facets-drawer__body" data-facets-slot="drawer">
+          {%- unless use_sidebar -%}
+            {% render 'facets', results: collection, section_id: section.id, form_id: form_id %}
+          {%- endunless -%}
+        </div>
+        <div class="facets-drawer__footer">
+          <a href="{{ collection.url }}?sort_by={{ sort_by | url_encode }}" class="button button--secondary" data-facet-link>
+            <span>{{ 'products.facets.clear_all' | t }}</span>
+          </a>
+          <button type="button" class="button" data-dialog-close>
+            <span data-update-key="drawer-count">{{ 'products.facets.view_results' | t: count: collection.products_count }}</span>
+          </button>
+        </div>
+      </dialog>
+    {%- endif -%}
+  </collection-facets>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main_collection.name",
+  "class": "section-main-collection",
+  "tag": "section",
+  "enabled_on": { "templates": ["collection"] },
+  "settings": [
+    { "type": "header", "content": "t:sections.main_collection.settings.header_banner.content" },
+    { "type": "checkbox", "id": "show_header", "label": "t:sections.main_collection.settings.show_header.label", "default": true },
+    {
+      "type": "select",
+      "id": "header_layout",
+      "label": "t:labels.layout",
+      "options": [
+        { "value": "banner", "label": "t:sections.main_collection.settings.header_layout.options__1.label" },
+        { "value": "editorial", "label": "t:sections.main_collection.settings.header_layout.options__2.label" }
+      ],
+      "default": "banner"
+    },
+    { "type": "checkbox", "id": "show_image", "label": "t:sections.main_collection.settings.show_image.label", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "t:sections.main_collection.settings.show_description.label", "default": true },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        { "value": "heading-m", "label": "t:options.size.s" },
+        { "value": "heading-l", "label": "t:options.size.m" },
+        { "value": "heading-xl", "label": "t:options.size.l" },
+        { "value": "heading-2xl", "label": "t:options.size.xl" }
+      ],
+      "default": "heading-xl"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:labels.heading_tag",
+      "info": "t:labels.heading_tag_info",
+      "options": [
+        { "value": "h1", "label": "t:options.heading_tag.h1" },
+        { "value": "h2", "label": "t:options.heading_tag.h2" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        { "value": "s", "label": "t:options.size.s" },
+        { "value": "m", "label": "t:options.size.m" },
+        { "value": "l", "label": "t:options.size.l" }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        { "value": "start", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" }
+      ],
+      "default": "start"
+    },
+    { "type": "header", "content": "t:sections.main_collection.settings.header_grid.content" },
+    { "type": "range", "id": "products_per_page", "min": 8, "max": 48, "step": 4, "label": "t:sections.main_collection.settings.products_per_page.label", "default": 24 },
+    { "type": "range", "id": "columns_desktop", "min": 2, "max": 5, "step": 1, "label": "t:labels.columns_desktop", "default": 4 },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:labels.columns_mobile",
+      "options": [
+        { "value": "1", "label": "t:options.columns.one" },
+        { "value": "2", "label": "t:options.columns.two" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "pagination_type",
+      "label": "t:sections.main_collection.settings.pagination_type.label",
+      "options": [
+        { "value": "numbers", "label": "t:sections.main_collection.settings.pagination_type.options__1.label" },
+        { "value": "load_more", "label": "t:sections.main_collection.settings.pagination_type.options__2.label" }
+      ],
+      "default": "numbers"
+    },
+    { "type": "header", "content": "t:sections.main_collection.settings.header_filters.content" },
+    { "type": "checkbox", "id": "enable_filtering", "label": "t:sections.main_collection.settings.enable_filtering.label", "info": "t:sections.main_collection.settings.enable_filtering.info", "default": true },
+    {
+      "type": "select",
+      "id": "filter_layout",
+      "label": "t:sections.main_collection.settings.filter_layout.label",
+      "options": [
+        { "value": "sidebar", "label": "t:sections.main_collection.settings.filter_layout.options__1.label" },
+        { "value": "drawer", "label": "t:sections.main_collection.settings.filter_layout.options__2.label" }
+      ],
+      "default": "sidebar"
+    },
+    { "type": "checkbox", "id": "enable_sorting", "label": "t:sections.main_collection.settings.enable_sorting.label", "default": true },
+    { "type": "header", "content": "t:labels.header_style" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        { "value": "0", "label": "t:options.spacing.none" },
+        { "value": "0.5", "label": "t:options.size.s" },
+        { "value": "1", "label": "t:options.size.m" }
+      ],
+      "default": "0.5"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        { "value": "0", "label": "t:options.spacing.none" },
+        { "value": "0.5", "label": "t:options.size.s" },
+        { "value": "1", "label": "t:options.size.m" }
+      ],
+      "default": "1"
+    }
+  ]
+}
+{% endschema %}

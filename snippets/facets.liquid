@@ -1,0 +1,141 @@
+{%- doc -%}
+  Storefront filtering form: list, swatch and price range filters. Without JavaScript the
+  form submits normally; facets.js updates results through the Section Rendering API.
+
+  @param {object} results - The collection or search object with filters
+  @param {string} section_id - The section id
+  @param {string} form_id - Id for the facets form
+{%- enddoc -%}
+<form id="{{ form_id }}" class="facets" action="{{ request.path }}" method="get" data-facets-form>
+  {%- if results.terms -%}
+    <input type="hidden" name="q" value="{{ results.terms | escape }}">
+    <input type="hidden" name="options[prefix]" value="last">
+  {%- endif -%}
+
+  {%- for filter in results.filters -%}
+    {%- liquid
+      assign active_count = filter.active_values.size
+      if filter.type == 'price_range'
+        if filter.min_value.value != nil or filter.max_value.value != nil
+          assign active_count = 1
+        endif
+      endif
+      assign group_id = 'Facet-' | append: section_id | append: '-' | append: forloop.index
+    -%}
+    <details
+      class="facet"
+      id="{{ group_id }}"
+      data-facet="{{ filter.param_name | escape }}"
+      {% if forloop.index <= 3 or active_count > 0 %}open{% endif %}
+    >
+      <summary class="facet__summary">
+        <span class="facet__label">{{ filter.label | escape }}</span>
+        <span class="facet__count caption" data-update-key="facet-count-{{ group_id }}">
+          {%- if active_count > 0 -%}({{ active_count }}){%- endif -%}
+        </span>
+        <span class="accordion__toggle" aria-hidden="true"></span>
+      </summary>
+
+      <div class="facet__body" data-update-key="facet-body-{{ group_id }}">
+        {%- case filter.type -%}
+          {%- when 'price_range' -%}
+            {%- liquid
+              assign max_price = filter.range_max | money_without_currency | remove: ','
+              assign min_input_id = group_id | append: '-min'
+              assign max_input_id = group_id | append: '-max'
+            -%}
+            <fieldset class="facet__price">
+              <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+              <div class="field">
+                <label class="field__label caption" for="{{ min_input_id }}">{{ 'products.facets.from' | t }}</label>
+                <div class="facet__price-input">
+                  <span aria-hidden="true">{{ cart.currency.symbol }}</span>
+                  <input
+                    class="input"
+                    type="number"
+                    id="{{ min_input_id }}"
+                    name="{{ filter.min_value.param_name }}"
+                    {% if filter.min_value.value != nil %}value="{{ filter.min_value.value | money_without_currency | remove: ',' }}"{% endif %}
+                    placeholder="0"
+                    min="0"
+                    max="{{ max_price }}"
+                    inputmode="decimal"
+                    data-price-input
+                  >
+                </div>
+              </div>
+              <div class="field">
+                <label class="field__label caption" for="{{ max_input_id }}">{{ 'products.facets.to' | t }}</label>
+                <div class="facet__price-input">
+                  <span aria-hidden="true">{{ cart.currency.symbol }}</span>
+                  <input
+                    class="input"
+                    type="number"
+                    id="{{ max_input_id }}"
+                    name="{{ filter.max_value.param_name }}"
+                    {% if filter.max_value.value != nil %}value="{{ filter.max_value.value | money_without_currency | remove: ',' }}"{% endif %}
+                    placeholder="{{ max_price }}"
+                    min="0"
+                    max="{{ max_price }}"
+                    inputmode="decimal"
+                    data-price-input
+                  >
+                </div>
+              </div>
+              <p class="caption facet__price-hint">{{ 'products.facets.max_price' | t: price: filter.range_max | money }}</p>
+            </fieldset>
+          {%- else -%}
+            {%- liquid
+              assign is_swatch = false
+              if filter.presentation == 'swatch' or filter.presentation == 'image'
+                assign is_swatch = true
+              endif
+            -%}
+            <fieldset class="facet__values{% if is_swatch %} facet__values--swatch{% endif %}">
+              <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+              {%- for value in filter.values -%}
+                {%- assign input_id = group_id | append: '-' | append: forloop.index -%}
+                <label
+                  class="facet__value{% if value.count == 0 and value.active == false %} is-disabled{% endif %}"
+                  for="{{ input_id }}"
+                >
+                  <input
+                    type="checkbox"
+                    id="{{ input_id }}"
+                    name="{{ value.param_name }}"
+                    value="{{ value.value }}"
+                    {% if value.active %}checked{% endif %}
+                    {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                  >
+                  {%- if is_swatch -%}
+                    {%- liquid
+                      assign facet_swatch = ''
+                      if value.swatch.image
+                        assign swatch_url = value.swatch.image | image_url: width: 80
+                        assign facet_swatch = 'url(' | append: swatch_url | append: ')'
+                      elsif value.swatch.color
+                        assign facet_swatch = value.swatch.color
+                      elsif value.image
+                        assign swatch_url = value.image | image_url: width: 80
+                        assign facet_swatch = 'url(' | append: swatch_url | append: ')'
+                      endif
+                    -%}
+                    <span class="swatch" style="--swatch: {{ facet_swatch }};" aria-hidden="true"></span>
+                  {%- endif -%}
+                  <span class="facet__value-label">{{ value.label | escape }}</span>
+                  <span class="facet__value-count caption">
+                    <span aria-hidden="true">{{ value.count }}</span>
+                    <span class="visually-hidden">{{ 'products.facets.product_count' | t: count: value.count }}</span>
+                  </span>
+                </label>
+              {%- endfor -%}
+            </fieldset>
+        {%- endcase -%}
+      </div>
+    </details>
+  {%- endfor -%}
+
+  <noscript>
+    <button type="submit" class="button button--full">{{ 'products.facets.apply' | t }}</button>
+  </noscript>
+</form>
