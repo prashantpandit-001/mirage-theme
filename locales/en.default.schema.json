@@ -622,6 +622,10 @@
           "options__dot": "Dot",
           "options__diamond": "Diamond",
           "options__star": "Star"
+        },
+        "show_pause": {
+          "label": "Show pause/play button",
+          "info": "Recommended. Moving text needs a way to stop it for visitors who use touch or find motion distracting."
         }
       },
       "blocks": {
