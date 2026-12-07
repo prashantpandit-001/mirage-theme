@@ -394,7 +394,7 @@
       "submit": "Search",
       "suggestions": "Search suggestions",
       "products": "Product matches",
-      "no_results": "No results found for \"{{ terms }}\".",
+      "no_results": "No results found for “{{ terms }}”.",
       "results_count": "{{ count }} results",
       "results_for": "Results for \"{{ terms }}\"",
       "no_results_hint": "Check the spelling or try a broader word.",
@@ -410,10 +410,8 @@
         "article": "Article",
         "page": "Page"
       },
-      "clear": "Clear search",
-      "popular": "Popular searches",
       "view_all": "View all",
-      "no_results_drawer": "Nothing matches “{{ terms }}” yet. Try a different word or check the spelling."
+      "view_all_results": "View all results"
     },
     "collection": {
       "empty": "This collection is empty"

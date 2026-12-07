@@ -701,16 +701,6 @@
         "header_search": {
           "content": "Search"
         },
-        "search_display": {
-          "label": "Search display on desktop",
-          "info": "Small screens always show the search icon.",
-          "options__field": "Underlined field",
-          "options__icon": "Icon"
-        },
-        "search_drawer_width": {
-          "label": "Search drawer width",
-          "info": "Share of the screen width on desktop. Small screens use the full screen."
-        },
         "predictive_enabled": {
           "label": "Enable predictive search"
         },
@@ -725,6 +715,12 @@
         },
         "show_empty_count": {
           "label": "Show count when empty"
+        },
+        "search_panel_width": {
+          "label": "Results panel width",
+          "info": "Applies on desktop. Small screens always use the full width.",
+          "options__full": "Full width",
+          "options__narrow": "40% of screen (right aligned)"
         }
       },
       "blocks": {
@@ -737,14 +733,6 @@
             "menu_item": {
               "label": "Main menu item",
               "info": "Enter the menu item name exactly as it appears, for example Women."
-            }
-          }
-        },
-        "popular_search": {
-          "name": "Popular search",
-          "settings": {
-            "term": {
-              "label": "Search term"
             }
           }
         }

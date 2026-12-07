@@ -1,4 +1,4 @@
-/* Search form (search and 404 pages), search drawer and predictive results. */
+/* Search form (search and 404 pages) and the header search with its results panel. */
 .search-form__field {
   position: relative;
   border-block-end: 1px solid var(--color-input-border);
@@ -15,7 +15,7 @@
 }
 
 .search-form__input::-webkit-search-cancel-button,
-.search-drawer__input::-webkit-search-cancel-button {
+.header-search__input::-webkit-search-cancel-button {
   display: none;
 }
 
@@ -26,181 +26,244 @@
   margin-block: auto;
 }
 
-/* ---------- Search drawer: full screen on small screens, a share of the width on desktop ---------- */
-.search-drawer {
-  width: 100vw;
-}
-
-@media (min-width: 990px) {
-  .search-drawer {
-    width: clamp(26.25rem, var(--search-drawer-width, 40vw), 40rem);
-  }
-}
-
-.search-drawer__inner {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-
-.search-drawer__form {
+/* ---------- Header search: inline underlined field on desktop, icon plus bar on small screens ---------- */
+.header-search__form {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1.25rem clamp(1.25rem, 3vw, 2rem);
+  border-block-end: 1px solid currentColor;
 }
 
-.search-drawer__field {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  border-block-end: 1px solid var(--color-input-border);
-}
-
-.search-drawer__input {
+.header-search__input {
   flex: 1;
   min-width: 0;
-  min-height: 3rem;
+  min-height: 2.75rem;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: max(16px, var(--text-m));
+  font-size: max(16px, var(--text-xs));
   letter-spacing: var(--label-letter-spacing);
 }
 
-.search-drawer__input::placeholder {
-  color: var(--color-muted);
-  opacity: 1;
+.header-search__input::placeholder {
+  color: inherit;
+  opacity: 0.7;
   text-transform: uppercase;
 }
 
-.search-drawer__input:focus-visible {
+.header-search__input:focus-visible {
   outline: none;
 }
 
-.search-drawer__field:focus-within {
-  border-block-end-color: var(--color-foreground);
+.header-search__form:focus-within {
+  border-block-end-width: 1px;
+  box-shadow: 0 1px 0 currentColor;
 }
 
-.search-drawer__clear .icon {
-  width: 0.85rem;
-  height: 0.85rem;
+.header-search__submit {
+  margin-inline-end: -0.75rem;
 }
 
-.search-drawer__close {
-  margin-inline-end: -0.65rem;
+/* A small loading cue: the magnifier dims while results load. */
+.header-search[aria-busy] .header-search__submit {
+  opacity: 0.4;
 }
 
-.search-drawer__body {
-  flex: 1;
+@media (min-width: 990px) {
+  .header-search__toggle {
+    display: none;
+  }
+
+  .header-search__form {
+    width: clamp(10rem, 14vw, 14rem);
+    margin-inline: 0.5rem;
+  }
+
+  .header-search__input {
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 989px) {
+  .header-search {
+    --search-bar-height: 3.75rem;
+  }
+
+  .header-search__form {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    z-index: 26;
+    display: none;
+    padding-inline: var(--page-margin);
+    border-block: 1px solid var(--color-border);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    min-height: var(--search-bar-height);
+  }
+
+  .header-search.is-expanded .header-search__form {
+    display: flex;
+  }
+
+  .header-search .search-panel {
+    inset-block-start: calc(100% + var(--search-bar-height));
+  }
+}
+
+/* ---------- Results panel: attached to the header's bottom edge, over the page ---------- */
+.search-panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 25;
+  max-height: 80vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.5rem clamp(1.25rem, 3vw, 2rem) 2rem;
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-foreground);
 }
 
-.search-drawer__heading {
-  margin-block: 0 0.75rem;
-  color: var(--color-muted);
+.search-panel__overlay {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 24;
+  height: 100vh;
+  background: rgb(var(--color-foreground-rgb) / 0.18);
 }
 
-.search-drawer__terms {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+@media (min-width: 990px) {
+  .search-panel--narrow {
+    inset-inline: auto 0;
+    width: max(40vw, 26rem);
+  }
 }
 
-.search-drawer__terms a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding-inline: 1rem;
-  border: 1px solid var(--color-border);
-  font-size: var(--text-s);
-  text-decoration: none;
-  transition: border-color var(--hover-duration) var(--motion-ease);
+@media (prefers-reduced-motion: no-preference) {
+  .search-panel:not([hidden]) {
+    animation: search-panel-in 200ms var(--motion-ease);
+  }
+
+  .search-panel__overlay:not([hidden]) {
+    animation: fade-in 200ms var(--motion-ease);
+  }
 }
 
-.search-drawer__terms a:hover {
-  border-color: var(--color-foreground);
+@keyframes search-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
 }
 
-.search-drawer__loading {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-s);
+.search-panel__inner {
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-predictive-search[aria-busy] .search-drawer__results {
-  opacity: 0.5;
-  transition: opacity var(--hover-duration) var(--motion-ease);
+.search-panel--narrow .search-panel__inner {
+  padding-inline: clamp(1.25rem, 3vw, 2rem);
 }
 
-/* ---------- Predictive results ---------- */
-.predictive-search__group + .predictive-search__group {
-  margin-block-start: 2rem;
+.search-panel__grid {
+  display: grid;
+  gap: 2rem;
 }
 
-.predictive-search__list,
-.predictive-search__products {
+/* Full width on desktop: suggestions at a quarter, products at three quarters. */
+@media (min-width: 990px) {
+  .search-panel--full .search-panel__grid:has(.search-panel__suggestions) {
+    grid-template-columns: 1fr 3fr;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+}
+
+.search-panel__heading {
+  margin: 0 0 1rem;
+  font-family: var(--font-heading-family);
+  font-style: italic;
+  font-weight: var(--font-heading-weight);
+  font-size: var(--text-l);
+  line-height: var(--line-height-heading);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.search-panel__list,
+.search-panel__product-grid {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 /* Shopify marks the typed letters: those stay dark, the rest of the suggestion is muted. */
-.predictive-search__option {
+.search-panel__suggestion {
   display: block;
-  padding: 0.45rem 0.25rem;
+  padding: 0.75rem 0.25rem;
+  line-height: 1.25;
   color: var(--color-muted);
   font-size: var(--text-m);
   text-decoration: none;
 }
 
-.predictive-search__option mark {
+.search-panel__suggestion mark {
   background: none;
   color: var(--color-foreground);
   font-weight: var(--font-body-weight-medium);
 }
 
-.predictive-search__products {
+.search-panel__products-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.search-panel__all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-s);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.search-panel__product-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem 1rem;
 }
 
-.predictive-search__product {
+@media (min-width: 990px) {
+  .search-panel--full .search-panel__product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.search-panel__product {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.4rem;
   padding: 0.25rem;
   font-size: var(--text-s);
   text-decoration: none;
 }
 
-.predictive-search__product .media {
-  margin-block-end: 0.25rem;
+.search-panel__image {
+  margin-block-end: 0.35rem;
+  background: var(--color-surface);
 }
 
-.search-drawer--no-price .predictive-search__product .price {
+.search-panel--no-price .search-panel__product .price {
   display: none;
 }
 
-[role='option'][aria-selected='true'] {
-  background: var(--color-surface);
+.search-panel [role='option'][aria-selected='true'] {
   outline: 1px solid var(--color-foreground);
-  outline-offset: -1px;
+  outline-offset: 2px;
 }
 
-.predictive-search__all {
-  margin-block-start: 2rem;
-}
-
-.predictive-search__empty {
-  margin: 0;
+.search-panel__empty p {
+  margin: 0 0 0.5rem;
   color: var(--color-muted);
 }

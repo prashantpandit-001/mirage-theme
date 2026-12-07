@@ -1,31 +1,57 @@
 /**
- * <predictive-search>: live suggestions and product matches in the search drawer, using the
- * Predictive Search API rendered through the `predictive-search` section.
- * - Debounced input (250 ms); each new request cancels the one in flight.
- * - ARIA combobox with aria-activedescendant, so focus stays in the input.
- * - Enter with no option selected submits the form to the search page.
+ * <predictive-search>: inline header search with a results panel under the header.
+ * - Small screens: the search icon expands a search bar under the header and focuses it.
+ * - Two or more characters fetch results (250 ms debounce); a new request cancels the old one.
+ * - ARIA combobox with aria-activedescendant: arrows move, Enter picks, Escape closes.
+ * - A suggestion fills the field and shows its results; Enter with nothing picked submits.
+ * - Escape, the page overlay, clearing the field or leaving the search closes the panel.
  */
 import { config, debounce, fetchSection, t } from '@theme/utils';
+
+const MIN_CHARS = 2;
 
 class PredictiveSearch extends HTMLElement {
   connectedCallback() {
     this.input = /** @type {HTMLInputElement} */ (this.querySelector('[data-predictive-input]'));
+    this.toggle = this.querySelector('[data-search-toggle]');
+    this.panel = this.querySelector('[data-predictive-panel]');
     this.results = this.querySelector('[data-predictive-results]');
-    this.empty = this.querySelector('[data-predictive-empty]');
-    this.loading = this.querySelector('[data-predictive-loading]');
+    this.overlay = this.querySelector('[data-predictive-overlay]');
     this.status = this.querySelector('[data-predictive-status]');
-    this.clearButton = this.querySelector('[data-predictive-clear]');
     if (!this.input) return;
 
     this.abort = new AbortController();
     const { signal } = this.abort;
-    this.input.addEventListener('input', () => this.onChange(), { signal });
-    this.clearButton?.addEventListener('click', () => this.clear(), { signal });
-    if (!this.hasAttribute('data-enabled') || !this.results) return;
 
-    this.onInput = debounce(() => this.search(), 250);
-    this.input.addEventListener('input', this.onInput, { signal });
-    this.input.addEventListener('keydown', (event) => this.onKeyDown(event), { signal });
+    this.toggle?.addEventListener('click', (event) => {
+      event.preventDefault();
+      this.setExpanded(!this.classList.contains('is-expanded'));
+    }, { signal });
+    this.addEventListener('keydown', (event) => this.onKeyDown(event), { signal });
+    this.addEventListener('focusout', (event) => {
+      if (!this.contains(/** @type {Node|null} */ (event.relatedTarget))) this.close();
+    }, { signal });
+    if (!this.hasAttribute('data-enabled') || !this.panel || !this.results) return;
+
+    const debounced = debounce(() => this.search(), 250);
+    this.input.addEventListener('input', () => {
+      if (this.input.value.trim().length < MIN_CHARS) {
+        this.request?.abort();
+        this.close();
+      } else {
+        debounced();
+      }
+    }, { signal });
+    this.input.addEventListener('focus', () => {
+      if (this.input.value.trim().length >= MIN_CHARS && this.options.length) this.open();
+    }, { signal });
+    this.overlay?.addEventListener('click', () => this.close(), { signal });
+    this.results.addEventListener('click', (event) => {
+      const suggestion = event.target instanceof Element ? event.target.closest('[data-suggestion]') : null;
+      if (!(suggestion instanceof HTMLElement)) return;
+      event.preventDefault();
+      this.useSuggestion(suggestion);
+    }, { signal });
   }
 
   disconnectedCallback() {
@@ -33,31 +59,32 @@ class PredictiveSearch extends HTMLElement {
     this.request?.abort();
   }
 
-  /** Shows the clear button and the popular searches only when they make sense. */
-  onChange() {
-    const hasTerms = this.input.value.trim().length > 0;
-    if (this.clearButton) this.clearButton.hidden = !hasTerms;
-    if (this.empty instanceof HTMLElement) this.empty.hidden = hasTerms;
+  /** Small screens: show or hide the search bar under the header. @param {boolean} expanded */
+  setExpanded(expanded) {
+    this.classList.toggle('is-expanded', expanded);
+    this.toggle?.setAttribute('aria-expanded', String(expanded));
+    if (expanded) {
+      this.input.focus();
+    } else {
+      this.close();
+      if (this.toggle instanceof HTMLElement) this.toggle.focus();
+    }
   }
 
-  clear() {
-    this.input.value = '';
-    this.onChange();
-    this.request?.abort();
-    this.render('');
+  /** @param {HTMLElement} suggestion */
+  useSuggestion(suggestion) {
+    this.input.value = suggestion.dataset.suggestion || '';
     this.input.focus();
+    this.search();
   }
 
   async search() {
     const terms = this.input.value.trim();
     this.request?.abort();
-    if (!terms) {
-      this.render('');
-      return;
-    }
+    if (terms.length < MIN_CHARS) return;
 
     this.request = new AbortController();
-    this.setBusy(true);
+    this.setAttribute('aria-busy', 'true');
     const url = new URL(config.routes.predictiveSearch, window.location.origin);
     url.searchParams.set('q', terms);
     url.searchParams.set('resources[type]', this.dataset.types || 'product');
@@ -67,39 +94,60 @@ class PredictiveSearch extends HTMLElement {
     try {
       const doc = await fetchSection(url.toString(), 'predictive-search', this.request.signal);
       const content = doc.querySelector('[data-predictive-content]');
-      if (!content) return;
-      this.render(content.outerHTML);
-      const count = Number(content.getAttribute('data-count') || 0);
-      if (this.status) this.status.textContent = t('results_count', { count });
-      this.setBusy(false);
+      if (!content || !this.results) return;
+      this.results.innerHTML = content.outerHTML;
+      this.input.removeAttribute('aria-activedescendant');
+      if (this.status) this.status.textContent = t('results_count', { count: Number(content.getAttribute('data-count') || 0) });
+      if (this.input.value.trim().length >= MIN_CHARS) this.open();
+      this.removeAttribute('aria-busy');
     } catch (error) {
-      if (/** @type {Error} */ (error).name !== 'AbortError') this.setBusy(false);
+      if (/** @type {Error} */ (error).name !== 'AbortError') this.removeAttribute('aria-busy');
     }
   }
 
-  /** @param {boolean} busy */
-  setBusy(busy) {
-    this.toggleAttribute('aria-busy', busy);
-    if (this.loading instanceof HTMLElement) this.loading.hidden = !busy;
-  }
-
-  /** @param {string} html */
-  render(html) {
-    if (!this.results) return;
-    this.results.innerHTML = html;
-    this.input.setAttribute('aria-expanded', String(this.options.length > 0));
-    this.input.removeAttribute('aria-activedescendant');
+  get isOpen() {
+    return Boolean(this.panel && !this.panel.hidden);
   }
 
   get options() {
     return /** @type {HTMLElement[]} */ ([...(this.results?.querySelectorAll('[role="option"]') || [])]);
   }
 
+  open() {
+    if (!this.panel) return;
+    this.panel.hidden = false;
+    if (this.overlay instanceof HTMLElement) this.overlay.hidden = false;
+    this.classList.add('is-open');
+    this.input.setAttribute('aria-expanded', 'true');
+  }
+
+  close() {
+    if (!this.panel) return;
+    this.panel.hidden = true;
+    if (this.overlay instanceof HTMLElement) this.overlay.hidden = true;
+    this.classList.remove('is-open');
+    this.input.setAttribute('aria-expanded', 'false');
+    this.input.removeAttribute('aria-activedescendant');
+    this.options.forEach((option) => option.setAttribute('aria-selected', 'false'));
+  }
+
   /** @param {KeyboardEvent} event */
   onKeyDown(event) {
+    if (event.key === 'Escape') {
+      if (this.isOpen) {
+        event.preventDefault();
+        this.close();
+        this.input.focus();
+      } else if (this.classList.contains('is-expanded')) {
+        event.preventDefault();
+        this.setExpanded(false);
+      }
+      return;
+    }
+    if (event.target !== this.input || !this.isOpen) return;
+
     const options = this.options;
     const current = options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
-
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       if (!options.length) return;
       event.preventDefault();
@@ -107,7 +155,9 @@ class PredictiveSearch extends HTMLElement {
       this.select(options, (current + step + options.length) % options.length);
     } else if (event.key === 'Enter' && current >= 0) {
       event.preventDefault();
-      options[current].click();
+      const option = options[current];
+      if (option.hasAttribute('data-suggestion')) this.useSuggestion(option);
+      else option.click();
     }
   }
 

@@ -193,33 +193,7 @@
       {%- endif -%}
 
       {%- if section.settings.show_search -%}
-        {%- if section.settings.search_display == 'field' -%}
-          {%- comment -%} Desktop: looks like an underlined field, opens the search drawer. {%- endcomment -%}
-          <button
-            type="button"
-            class="header__search-field"
-            data-dialog-open="SearchDrawer"
-            aria-haspopup="dialog"
-            aria-controls="SearchDrawer"
-          >
-            <span class="header__search-placeholder">{{ 'sections.header.search' | t }}</span>
-            {% render 'header-icon', icon: 'search' %}
-          </button>
-        {%- endif -%}
-        <button
-          type="button"
-          class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header__search{% if section.settings.search_display == 'field' %} header__search--mobile{% endif %}"
-          data-dialog-open="SearchDrawer"
-          aria-haspopup="dialog"
-          aria-controls="SearchDrawer"
-        >
-          {%- if text_actions -%}
-            <span>{{ 'sections.header.search' | t }}</span>
-          {%- else -%}
-            {% render 'header-icon', icon: 'search' %}
-            <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
-          {%- endif -%}
-        </button>
+        {% render 'header-search', source: section, text_actions: text_actions %}
       {%- endif -%}
 
       {%- if shop.customer_accounts_enabled -%}
@@ -374,9 +348,6 @@
   </div>
 </dialog>
 
-{%- if section.settings.show_search -%}
-  {% render 'search-drawer', source: section %}
-{%- endif -%}
 
 {% schema %}
 {
@@ -502,30 +473,6 @@
       "visible_if": "{{ section.settings.show_search }}"
     },
     {
-      "type": "select",
-      "id": "search_display",
-      "label": "t:sections.header.settings.search_display.label",
-      "info": "t:sections.header.settings.search_display.info",
-      "options": [
-        { "value": "field", "label": "t:sections.header.settings.search_display.options__field" },
-        { "value": "icon", "label": "t:sections.header.settings.search_display.options__icon" }
-      ],
-      "default": "field",
-      "visible_if": "{{ section.settings.show_search }}"
-    },
-    {
-      "type": "range",
-      "id": "search_drawer_width",
-      "min": 30,
-      "max": 60,
-      "step": 5,
-      "unit": "%",
-      "label": "t:sections.header.settings.search_drawer_width.label",
-      "info": "t:sections.header.settings.search_drawer_width.info",
-      "default": 40,
-      "visible_if": "{{ section.settings.show_search }}"
-    },
-    {
       "type": "checkbox",
       "id": "predictive_enabled",
       "label": "t:sections.header.settings.predictive_enabled.label",
@@ -554,6 +501,18 @@
       "id": "predictive_show_suggestions",
       "label": "t:sections.header.settings.predictive_show_suggestions.label",
       "default": true,
+      "visible_if": "{{ section.settings.show_search and section.settings.predictive_enabled }}"
+    },
+    {
+      "type": "select",
+      "id": "search_panel_width",
+      "label": "t:sections.header.settings.search_panel_width.label",
+      "info": "t:sections.header.settings.search_panel_width.info",
+      "options": [
+        { "value": "full", "label": "t:sections.header.settings.search_panel_width.options__full" },
+        { "value": "narrow", "label": "t:sections.header.settings.search_panel_width.options__narrow" }
+      ],
+      "default": "full",
       "visible_if": "{{ section.settings.show_search and section.settings.predictive_enabled }}"
     },
     {
@@ -591,18 +550,6 @@
     }
   ],
   "blocks": [
-    {
-      "type": "popular_search",
-      "name": "t:sections.header.blocks.popular_search.name",
-      "settings": [
-        {
-          "type": "text",
-          "id": "term",
-          "label": "t:sections.header.blocks.popular_search.settings.term.label",
-          "default": "Linen dresses"
-        }
-      ]
-    },
     {
       "type": "mega_tile",
       "name": "t:sections.header.blocks.mega_tile.name",

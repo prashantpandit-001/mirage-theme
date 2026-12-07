@@ -1,0 +1,82 @@
+{%- doc -%}
+  Inline header search. Desktop shows an underlined field; small screens show an icon
+  that expands a search bar under the header. Typing two or more characters opens a
+  results panel attached to the header's bottom edge (predictive search).
+  Without JavaScript the field is a plain search form and the icon links to the search page.
+
+  @param {object} source - The header section
+  @param {boolean} text_actions - Show a text label instead of the icon on small screens
+{%- enddoc -%}
+{%- liquid
+  assign predictive = source.settings.predictive_enabled
+  assign resource_types = 'product'
+  if source.settings.predictive_show_suggestions
+    assign resource_types = 'query,product'
+  endif
+-%}
+{{ 'component-search.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'predictive-search.js' | asset_url }}" type="module"></script>
+
+<predictive-search
+  class="header-search"
+  {% if predictive %}
+    data-enabled
+    data-limit="{{ source.settings.predictive_limit }}"
+    data-types="{{ resource_types }}"
+  {% endif %}
+>
+  <a
+    href="{{ routes.search_url }}"
+    class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header-search__toggle"
+    aria-controls="HeaderSearchForm"
+    aria-expanded="false"
+    data-search-toggle
+  >
+    {%- if text_actions -%}
+      <span>{{ 'sections.header.search' | t }}</span>
+    {%- else -%}
+      {% render 'header-icon', icon: 'search' %}
+      <span class="visually-hidden">{{ 'sections.header.search' | t }}</span>
+    {%- endif -%}
+  </a>
+
+  <form id="HeaderSearchForm" action="{{ routes.search_url }}" method="get" role="search" class="header-search__form">
+    <label for="HeaderSearchInput" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
+    <input
+      type="search"
+      id="HeaderSearchInput"
+      name="q"
+      class="header-search__input"
+      placeholder="{{ 'sections.header.search' | t }}"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      data-predictive-input
+      {% if predictive %}
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="HeaderSearchResults"
+        aria-autocomplete="list"
+      {% endif %}
+    >
+    <input type="hidden" name="type" value="product">
+    <input type="hidden" name="options[prefix]" value="last">
+    <button type="submit" class="icon-button header-search__submit">
+      {% render 'header-icon', icon: 'search' %}
+      <span class="visually-hidden">{{ 'templates.search.submit' | t }}</span>
+    </button>
+  </form>
+
+  {%- if predictive -%}
+    <div class="search-panel__overlay" data-predictive-overlay hidden></div>
+    <div
+      id="HeaderSearchResults"
+      class="search-panel search-panel--{{ source.settings.search_panel_width }}{% unless source.settings.predictive_show_price %} search-panel--no-price{% endunless %}"
+      data-predictive-panel
+      hidden
+    >
+      <div class="search-panel__inner{% if source.settings.search_panel_width == 'full' %} page-width{% endif %}" data-predictive-results></div>
+    </div>
+    <span class="visually-hidden" role="status" aria-live="polite" data-predictive-status></span>
+  {%- endif -%}
+</predictive-search>
