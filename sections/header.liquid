@@ -12,10 +12,15 @@
   if section.settings.show_language_selector and localization.available_languages.size > 1
     assign show_localization = true
   endif
+  assign transparent = false
+  if section.settings.transparent_home and request.page_type == 'index'
+    assign transparent = true
+  endif
 -%}
 
 <header-bar
-  class="header header--{{ layout }} color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} header--sticky{% endif %}"
+  class="header header--{{ layout }} color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} header--sticky{% endif %}{% if transparent %} header--transparent{% endif %}"
+  {% if transparent %}style="--header-transparent-fg: {{ section.settings.transparent_color_scheme.settings.foreground }};"{% endif %}
 >
   <div class="header__inner page-width">
     <button
@@ -53,6 +58,18 @@
               alt: shop.name,
               class: 'header__logo-image'
           }}
+          {%- if transparent and section.settings.transparent_logo != blank -%}
+            {{
+              section.settings.transparent_logo
+              | image_url: width: 600
+              | image_tag:
+                widths: '120, 180, 240, 300, 360, 450, 600',
+                sizes: '(min-width: 750px) var(--logo-width), var(--logo-width-mobile)',
+                loading: 'eager',
+                alt: '',
+                class: 'header__logo-image header__logo-image--transparent'
+            }}
+          {%- endif -%}
         {%- else -%}
           <span class="header__wordmark">{{ shop.name }}</span>
         {%- endif -%}
@@ -120,7 +137,7 @@
                             {%- if link_tiles contains block.id -%}
                               <li class="mega__tile" {{ block.shopify_attributes }}>
                                 <a href="{{ block.settings.link | default: link.url }}" class="mega__tile-link">
-                                  <span class="media media--shaped ratio-portrait">
+                                  <span class="media media--shaped media--zoom ratio-portrait">
                                     {%- if block.settings.image -%}
                                       {{
                                         block.settings.image
@@ -135,7 +152,7 @@
                                       {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
                                     {%- endif -%}
                                   </span>
-                                  <span class="mega__tile-heading">{{ block.settings.heading | escape }}</span>
+                                  <span class="mega__tile-heading"><span>{{ block.settings.heading | escape }}</span></span>
                                 </a>
                               </li>
                             {%- endif -%}
@@ -187,7 +204,7 @@
       {%- if shop.customer_accounts_enabled -%}
         <shopify-account
           class="header__account"
-          menu="{{ section.settings.customer_account_menu.handle }}"
+          {% if section.settings.customer_account_menu.links.size > 0 %}menu="{{ section.settings.customer_account_menu.handle }}"{% endif %}
         ></shopify-account>
       {%- endif -%}
 
@@ -320,8 +337,14 @@
       "label": "t:sections.header.settings.layout.label",
       "info": "t:sections.header.settings.layout.info",
       "options": [
-        { "value": "center_mega", "label": "t:sections.header.settings.layout.options__1.label" },
-        { "value": "left_drawer", "label": "t:sections.header.settings.layout.options__2.label" }
+        {
+          "value": "center_mega",
+          "label": "t:sections.header.settings.layout.options__1.label"
+        },
+        {
+          "value": "left_drawer",
+          "label": "t:sections.header.settings.layout.options__2.label"
+        }
       ],
       "default": "center_mega"
     },
@@ -342,6 +365,31 @@
       "id": "sticky",
       "label": "t:sections.header.settings.sticky.label",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header_transparent.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_home",
+      "label": "t:sections.header.settings.transparent_home.label",
+      "info": "t:sections.header.settings.transparent_home.info",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "transparent_color_scheme",
+      "label": "t:sections.header.settings.transparent_color_scheme.label",
+      "info": "t:sections.header.settings.transparent_color_scheme.info",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.transparent_home }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "transparent_logo",
+      "label": "t:sections.header.settings.transparent_logo.label",
+      "visible_if": "{{ section.settings.transparent_home }}"
     },
     {
       "type": "checkbox",
@@ -418,7 +466,9 @@
     }
   ],
   "enabled_on": {
-    "groups": ["header"]
+    "groups": [
+      "header"
+    ]
   }
 }
 {% endschema %}

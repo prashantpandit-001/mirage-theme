@@ -1,4 +1,7 @@
 {{ 'section-announcement.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.mode == 'rotate' -%}
+  <script src="{{ 'announcement.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {%- liquid
   assign announcements = section.blocks | where: 'type', 'announcement'
@@ -40,6 +43,32 @@
           <span class="visually-hidden">{{ 'accessibility.pause_announcements' | t }}</span>
         </label>
       </div>
+    {%- elsif mode == 'rotate' -%}
+      <announcement-rotator class="announcement__rotator page-width" data-interval="{{ section.settings.interval | times: 1000 }}">
+        {%- if announcements.size > 1 -%}
+          <button type="button" class="icon-button announcement__arrow" data-rotate="-1">
+            {% render 'icon', icon: 'chevron-left' %}
+            <span class="visually-hidden">{{ 'sections.announcement.previous' | t }}</span>
+          </button>
+        {%- endif -%}
+        <ul class="announcement__slides" role="list" aria-live="off" data-slides>
+          {%- for block in announcements -%}
+            <li class="announcement__slide" {% unless forloop.first %}hidden{% endunless %} {{ block.shopify_attributes }}>
+              {%- if block.settings.link != blank -%}
+                <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
+              {%- else -%}
+                <span>{{ block.settings.text | escape }}</span>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if announcements.size > 1 -%}
+          <button type="button" class="icon-button announcement__arrow" data-rotate="1">
+            {% render 'icon', icon: 'chevron-right' %}
+            <span class="visually-hidden">{{ 'sections.announcement.next' | t }}</span>
+          </button>
+        {%- endif -%}
+      </announcement-rotator>
     {%- else -%}
       <ul class="announcement__static page-width">
         {%- for block in announcements -%}
@@ -67,10 +96,20 @@
       "id": "mode",
       "label": "t:sections.announcement_bar.settings.mode.label",
       "options": [
-        { "value": "marquee", "label": "t:sections.announcement_bar.settings.mode.options__1.label" },
-        { "value": "static", "label": "t:sections.announcement_bar.settings.mode.options__2.label" }
+        {
+          "value": "rotate",
+          "label": "t:sections.announcement_bar.settings.mode.options__3.label"
+        },
+        {
+          "value": "marquee",
+          "label": "t:sections.announcement_bar.settings.mode.options__1.label"
+        },
+        {
+          "value": "static",
+          "label": "t:sections.announcement_bar.settings.mode.options__2.label"
+        }
       ],
-      "default": "marquee"
+      "default": "rotate"
     },
     {
       "type": "range",
@@ -83,6 +122,17 @@
       "info": "t:sections.announcement_bar.settings.speed.info",
       "default": 40,
       "visible_if": "{{ section.settings.mode == 'marquee' }}"
+    },
+    {
+      "type": "range",
+      "id": "interval",
+      "min": 4,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "t:sections.announcement_bar.settings.interval.label",
+      "default": 6,
+      "visible_if": "{{ section.settings.mode == 'rotate' }}"
     },
     {
       "type": "color_scheme",
@@ -114,13 +164,25 @@
     {
       "name": "t:sections.announcement_bar.presets.name",
       "blocks": [
-        { "type": "announcement", "settings": { "text": "Free shipping on orders over $150" } },
-        { "type": "announcement", "settings": { "text": "Easy 30-day returns" } }
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Free shipping on orders over $150"
+          }
+        },
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Easy 30-day returns"
+          }
+        }
       ]
     }
   ],
   "enabled_on": {
-    "groups": ["header"]
+    "groups": [
+      "header"
+    ]
   }
 }
 {% endschema %}

@@ -1,5 +1,6 @@
 /**
- * <header-bar>: mega menu disclosure behavior and header height tracking.
+ * <header-bar>: mega menu disclosure behavior, header height tracking and the scrolled
+ * state (adds .is-scrolled once the page moves, used for the shrink and transparent styles).
  * Mega menus use native <details>, so Enter/Space toggle them. This adds:
  * - only one menu open at a time
  * - Escape closes the open menu and returns focus to its summary
@@ -21,6 +22,22 @@ class HeaderBar extends HTMLElement {
 
     this.observer = new ResizeObserver(() => this.setHeight());
     this.observer.observe(this);
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      this.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(update);
+      },
+      { signal, passive: true }
+    );
+    update();
   }
 
   disconnectedCallback() {

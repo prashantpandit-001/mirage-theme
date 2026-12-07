@@ -139,3 +139,47 @@
     overflow-x: auto;
   }
 }
+
+/* Rotating: one quiet message at a time, with small arrows. */
+.announcement--rotate {
+  min-height: 2.25rem;
+}
+
+.announcement__rotator {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  width: min(100% - var(--page-margin) * 2, 40rem);
+}
+
+.announcement__slides {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.announcement__slide {
+  padding-block: 0.5rem;
+}
+
+.announcement__slide:not([hidden]) {
+  animation: fade-in var(--motion-duration) var(--motion-ease);
+}
+
+.announcement__arrow {
+  /* 44px wide, 36px tall: a slim bar that still meets the 24px target minimum. */
+  min-width: 2.75rem;
+  min-height: 2.25rem;
+  opacity: 0.7;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.announcement__arrow:hover {
+  opacity: 1;
+}
+
+.announcement__arrow .icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}

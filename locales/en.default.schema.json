@@ -601,11 +601,17 @@
           },
           "options__2": {
             "label": "Static"
+          },
+          "options__3": {
+            "label": "Rotate"
           }
         },
         "speed": {
           "label": "Scroll duration",
           "info": "Time for one full loop. Higher is slower."
+        },
+        "interval": {
+          "label": "Time per announcement"
         }
       },
       "blocks": {
@@ -648,6 +654,20 @@
         },
         "menu_color_scheme": {
           "label": "Menu and drawer color scheme"
+        },
+        "header_transparent": {
+          "content": "Transparent header"
+        },
+        "transparent_home": {
+          "label": "Show over the home page hero",
+          "info": "Applies when the first section on the home page is a hero with the full-width image layout."
+        },
+        "transparent_color_scheme": {
+          "label": "Text color scheme over the hero",
+          "info": "Uses the scheme's text color. Pick one that contrasts with your hero image and overlay."
+        },
+        "transparent_logo": {
+          "label": "Logo over the hero"
         }
       },
       "blocks": {

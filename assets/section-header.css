@@ -400,3 +400,105 @@ details[open] > .header__nav-link .icon {
     display: none;
   }
 }
+
+/* ---------- Scrolled state: the bar tucks up slightly and the logo scales down. ---------- */
+.header {
+  transition:
+    background-color var(--hover-duration) var(--motion-ease),
+    border-color var(--hover-duration) var(--motion-ease),
+    color var(--hover-duration) var(--motion-ease);
+}
+
+.header__logo-link {
+  transform-origin: center;
+  transition: transform calc(var(--hover-duration) * 1.2) var(--motion-ease);
+}
+
+.section-header:has(.header--sticky) {
+  transition: transform calc(var(--hover-duration) * 1.2) var(--motion-ease);
+}
+
+@media (min-width: 990px) {
+  .header--sticky.is-scrolled .header__logo-link {
+    transform: scale(0.84);
+  }
+
+  .header--left_drawer.is-scrolled .header__logo-link {
+    transform-origin: left center;
+  }
+
+  /* Centered layout: hide the extra space above the logo once scrolled (transform only, no reflow). */
+  .section-header:has(.header--sticky.header--center_mega.is-scrolled) {
+    transform: translateY(-0.75rem);
+  }
+}
+
+.header--sticky.is-scrolled {
+  border-block-end-color: var(--color-border);
+}
+
+/* ---------- Transparent over a full-bleed hero (home page only, set in the header settings). ---------- */
+.header__logo-image--transparent {
+  display: none;
+}
+
+.template-index:has(#MainContent > .shopify-section:first-child .hero--full_bleed) .section-header:has(.header--transparent) {
+  margin-block-end: calc(var(--header-height, 0px) * -1);
+}
+
+.template-index:has(#MainContent > .shopify-section:first-child .hero--full_bleed)
+  .header--transparent:not(.is-scrolled):not(:hover):not(:has(.mega[open])) {
+  background: transparent;
+  border-block-end-color: transparent;
+  color: var(--header-transparent-fg);
+}
+
+.template-index:has(#MainContent > .shopify-section:first-child .hero--full_bleed)
+  .header--transparent:not(.is-scrolled):not(:hover):not(:has(.mega[open]))
+  .header__logo-image--transparent {
+  display: block;
+}
+
+.template-index:has(#MainContent > .shopify-section:first-child .hero--full_bleed)
+  .header--transparent:not(.is-scrolled):not(:hover):not(:has(.mega[open]))
+  .header__logo-image:has(+ .header__logo-image--transparent) {
+  display: none;
+}
+
+/* Keep hero copy clear of the transparent header. */
+.template-index:has(.header--transparent) #MainContent > .shopify-section:first-child .hero--full_bleed .hero__overlay {
+  padding-block-start: calc(var(--header-height, 0px) + 1rem);
+}
+
+/* ---------- Mega menu refinements ---------- */
+@media (min-width: 990px) {
+  /* A soft scrim below an open menu, drawn by a clipped spread; clicks outside close it (header.js). */
+  .mega__panel {
+    background: var(--color-background);
+    box-shadow: 0 0 0 100vmax rgb(var(--color-foreground-rgb) / 0.1);
+    clip-path: inset(0 0 -100vmax 0);
+  }
+
+  .mega__tiles {
+    grid-auto-columns: minmax(0, 15rem);
+    gap: var(--grid-gap);
+  }
+
+  .mega__tile-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: start;
+  }
+
+  .mega__tile-heading > span {
+    background: linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat;
+    padding-block: 0.15em;
+    transition: background-size var(--hover-duration) var(--motion-ease);
+  }
+
+  .mega__tile-link:hover .mega__tile-heading > span,
+  .mega__tile-link:focus-visible .mega__tile-heading > span {
+    background-size: 100% 1px;
+  }
+}
