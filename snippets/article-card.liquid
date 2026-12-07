@@ -1,0 +1,40 @@
+{%- doc -%}
+  Article card for the blog page and article sections.
+
+  @param {object} article - The article
+  @param {string} [sizes] - The sizes attribute for the image
+  @param {boolean} [show_image] - Show the featured image. Default true.
+  @param {boolean} [show_date] - Show the publish date
+  @param {boolean} [show_author] - Show the author
+  @param {boolean} [show_excerpt] - Show the excerpt
+  @param {string} [ratio] - Image ratio class suffix: portrait, landscape or square
+  @param {string} [heading_size] - Heading size class
+  @param {boolean} [priority] - Load the image as the LCP image
+{%- enddoc -%}
+{%- liquid
+  assign ratio = ratio | default: 'landscape'
+  assign heading_size = heading_size | default: 'heading-s'
+-%}
+<article class="article-card">
+  {%- if show_image != false and article.image -%}
+    <a href="{{ article.url }}" class="article-card__media media media--shaped ratio-{{ ratio }}" tabindex="-1" aria-hidden="true">
+      {% render 'responsive-image', image: article.image, sizes: sizes, priority: priority, alt: '' %}
+    </a>
+  {%- endif -%}
+  <div class="article-card__info">
+    {%- if show_date or show_author -%}
+      <p class="article-card__meta caption text-muted">
+        {%- if show_date -%}{{ article.published_at | time_tag: format: 'date' }}{%- endif -%}
+        {%- if show_date and show_author %} · {% endif -%}
+        {%- if show_author -%}{{ article.author | escape }}{%- endif -%}
+      </p>
+    {%- endif -%}
+    <h2 class="article-card__title {{ heading_size }}">
+      <a href="{{ article.url }}" class="article-card__link">{{ article.title | escape }}</a>
+    </h2>
+    {%- if show_excerpt -%}
+      <p class="article-card__excerpt text-muted">{{ article.excerpt_or_content | strip_html | truncatewords: 30 }}</p>
+    {%- endif -%}
+    <span class="article-card__more button-link" aria-hidden="true"><span>{{ 'blogs.article.read_more' | t }}</span></span>
+  </div>
+</article>

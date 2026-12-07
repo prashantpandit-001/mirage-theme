@@ -1,0 +1,310 @@
+{{ 'section-content.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign prefix = 'CommentForm-' | append: section.id
+  assign id_author = prefix | append: '-author'
+  assign id_email = prefix | append: '-email'
+  assign id_body = prefix | append: '-body'
+  assign l_name = 'blogs.comments.name' | t
+  assign l_email = 'blogs.comments.email' | t
+  assign priority = false
+  if section.index == 1
+    assign priority = true
+  endif
+-%}
+<article
+  class="section main-article color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+>
+  <div class="page-width--narrow">
+    {%- if settings.show_breadcrumbs -%}
+      {% render 'breadcrumbs' %}
+    {%- endif -%}
+    <header class="content-header main-article__header content-stack content-align-{{ s.alignment }}">
+      {%- if s.show_date or s.show_author -%}
+        <p class="caption text-muted">
+          {%- if s.show_date -%}{{ article.published_at | time_tag: format: 'date' }}{%- endif -%}
+          {%- if s.show_date and s.show_author %} · {% endif -%}
+          {%- if s.show_author -%}{{ article.author | escape }}{%- endif -%}
+        </p>
+      {%- endif -%}
+      <h1 class="content-header__title {{ s.heading_size }}">{{ article.title | escape }}</h1>
+    </header>
+  </div>
+
+  {%- if s.show_image and article.image -%}
+    <div class="page-width main-article__media">
+      <div class="media ratio-{{ s.image_ratio }}">
+        {% render 'responsive-image', image: article.image, sizes: '(min-width: 1360px) 1300px, 100vw', priority: priority %}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="page-width--narrow">
+    <div class="rte main-article__content text-{{ s.text_size }}">{{ article.content }}</div>
+
+    {%- if s.show_tags and article.tags.size > 0 -%}
+      <ul class="main-article__tags" role="list" aria-label="{{ 'blogs.article.tags' | t }}">
+        {%- for tag in article.tags -%}
+          <li><a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="chip"><span>{{ tag | escape }}</span></a></li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if s.show_share -%}
+      {% render 'share-links', url: article.url, title: article.title, image: article.image %}
+    {%- endif -%}
+
+    {%- if blog.previous_article or blog.next_article -%}
+      <nav class="main-article__pager" aria-label="{{ 'blogs.article.pager_label' | t }}">
+        {%- if blog.previous_article -%}
+          <a href="{{ blog.previous_article.url }}" class="main-article__pager-link" rel="prev">
+            <span class="caption text-muted">{{ 'blogs.article.newer' | t }}</span>
+            <span class="heading-s">{{ blog.previous_article.title | escape }}</span>
+          </a>
+        {%- endif -%}
+        {%- if blog.next_article -%}
+          <a href="{{ blog.next_article.url }}" class="main-article__pager-link main-article__pager-link--next" rel="next">
+            <span class="caption text-muted">{{ 'blogs.article.older' | t }}</span>
+            <span class="heading-s">{{ blog.next_article.title | escape }}</span>
+          </a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+
+    {%- if blog.comments_enabled? -%}
+      <section class="main-article__comments" id="Comments-{{ section.id }}" aria-labelledby="CommentsTitle-{{ section.id }}">
+        <h2 class="heading-m" id="CommentsTitle-{{ section.id }}">
+          {{- 'blogs.comments.title' | t: count: article.comments_count -}}
+        </h2>
+        {%- paginate article.comments by 10 -%}
+          {%- if article.comments.size > 0 -%}
+            <ul class="main-article__comment-list" role="list">
+              {%- for comment in article.comments -%}
+                <li class="main-article__comment" id="{{ comment.id }}">
+                  <div class="rte">{{ comment.content }}</div>
+                  <p class="caption text-muted">
+                    {{ comment.author | escape }} · {{ comment.created_at | time_tag: format: 'date' }}
+                  </p>
+                </li>
+              {%- endfor -%}
+            </ul>
+            {% render 'pagination', paginate: paginate, style: 'numbers' %}
+          {%- endif -%}
+        {%- endpaginate -%}
+
+        {%- form 'new_comment', article, id: prefix, class: 'contact-form__form main-article__comment-form' -%}
+          <h3 class="heading-s">{{ 'blogs.comments.form_title' | t }}</h3>
+          {%- if form.posted_successfully? -%}
+            <p class="form-message" role="status">
+              {% render 'icon', icon: 'check' %}
+              <span>
+                {%- if blog.moderated? -%}
+                  {{- 'blogs.comments.success_moderated' | t -}}
+                {%- else -%}
+                  {{- 'blogs.comments.success' | t -}}
+                {%- endif -%}
+              </span>
+            </p>
+          {%- endif -%}
+          {% render 'form-errors', form: form, id_prefix: prefix %}
+          <div class="form-row">
+            {% render 'form-field', id: id_author, name: 'comment[author]', label: l_name, value: form.author, autocomplete: 'name', required: true, invalid: form.errors.author %}
+            {% render 'form-field', id: id_email, name: 'comment[email]', type: 'email', label: l_email, value: form.email, autocomplete: 'email', required: true, invalid: form.errors.email %}
+          </div>
+          <div class="field">
+            <label class="field__label" for="{{ id_body }}">{{ 'blogs.comments.message' | t }} <span aria-hidden="true">*</span></label>
+            <textarea class="textarea" id="{{ id_body }}" name="comment[body]" rows="5" required aria-required="true"{% if form.errors.body %} aria-invalid="true"{% endif %}>{{ form.body }}</textarea>
+          </div>
+          {%- if blog.moderated? -%}
+            <p class="caption text-muted">{{ 'blogs.comments.moderated' | t }}</p>
+          {%- endif -%}
+          <button type="submit" class="button"><span>{{ 'blogs.comments.submit' | t }}</span></button>
+        {%- endform -%}
+      </section>
+    {%- endif -%}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "t:sections.main_article.name",
+  "class": "section-main-article",
+  "enabled_on": {
+    "templates": [
+      "article"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "t:sections.main_article.settings.show_image.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        {
+          "value": "wide",
+          "label": "t:options.ratio.wide"
+        },
+        {
+          "value": "landscape",
+          "label": "t:options.ratio.landscape"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.ratio.adapt"
+        }
+      ],
+      "default": "wide"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:sections.main_blog.settings.show_date.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "t:sections.main_blog.settings.show_author.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:sections.main_article.settings.show_tags.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share",
+      "label": "t:sections.main_article.settings.show_share.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-m",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.l"
+        },
+        {
+          "value": "heading-2xl",
+          "label": "t:options.size.xl"
+        }
+      ],
+      "default": "heading-xl"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "0.5"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    }
+  ]
+}
+{% endschema %}

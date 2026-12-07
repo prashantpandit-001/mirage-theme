@@ -1,6 +1,6 @@
 {%- doc -%}
   Outputs JSON-LD structured data: Organization and WebSite on the home page,
-  Product on product pages, and BreadcrumbList on product, collection, blog, page and article pages.
+  Product on product pages, Article on article pages, and BreadcrumbList on product, collection, blog, page and article pages.
 {%- enddoc -%}
 {%- if request.page_type == 'index' -%}
   {%- liquid
@@ -42,6 +42,12 @@
         "query-input": "required name=search_term_string"
       }
     }
+  </script>
+{%- endif -%}
+
+{%- if request.page_type == 'article' -%}
+  <script type="application/ld+json">
+    {{ article | structured_data }}
   </script>
 {%- endif -%}
 

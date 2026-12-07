@@ -1,13 +1,4 @@
 {
-  "blog": {
-    "article_comments": "Comments",
-    "article_metadata_html": "{{ date }} by {{ author }}",
-    "comment_form_body": "Comment",
-    "comment_form_email": "Email",
-    "comment_form_name": "Name",
-    "comment_form_submit": "Post",
-    "comment_form_title": "Add a comment"
-  },
   "cart": {
     "checkout": "Checkout",
     "title": "Cart",
@@ -182,6 +173,12 @@
       "page": "Page {{ number }}",
       "load_more": "Load more",
       "showing": "Showing {{ shown }} of {{ total }}"
+    },
+    "share": {
+      "label": "Share",
+      "facebook": "Share on Facebook",
+      "x": "Share on X",
+      "pinterest": "Pin on Pinterest"
     }
   },
   "accessibility": {
@@ -423,6 +420,35 @@
       "required": "Fields marked * are required.",
       "submit": "Send message",
       "success": "Thank you. We received your message and will reply soon."
+    }
+  },
+  "blogs": {
+    "blog": {
+      "all": "All",
+      "tags_label": "Filter articles by tag",
+      "rss": "Subscribe with RSS",
+      "empty": "There are no articles here yet."
+    },
+    "article": {
+      "read_more": "Read article",
+      "tags": "Article tags",
+      "pager_label": "More articles",
+      "newer": "Newer article",
+      "older": "Older article"
+    },
+    "comments": {
+      "title": {
+        "one": "{{ count }} comment",
+        "other": "{{ count }} comments"
+      },
+      "form_title": "Leave a comment",
+      "name": "Name",
+      "email": "Email",
+      "message": "Comment",
+      "submit": "Post comment",
+      "moderated": "Comments are reviewed before they are published.",
+      "success": "Thank you. Your comment was posted.",
+      "success_moderated": "Thank you. Your comment will appear once it is approved."
     }
   }
 }

@@ -38,3 +38,220 @@
   max-width: 28rem;
   margin-block: 1rem;
 }
+
+/* Blog */
+.main-blog__header {
+  gap: 0.75rem;
+}
+
+.main-blog__tags {
+  margin-block-end: clamp(2rem, 4vw, 3rem);
+}
+
+.main-blog__tag-list,
+.main-article__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip[aria-current='page'] {
+  border-color: var(--color-foreground);
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.main-blog__grid {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem) var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 750px) {
+  .main-blog--grid .main-blog__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main-blog--grid .main-blog__item--featured {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 990px) {
+  .main-blog--grid .main-blog__grid {
+    grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+  }
+}
+
+.article-card {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.article-card__info {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+.article-card__meta,
+.article-card__title,
+.article-card__excerpt {
+  margin: 0;
+}
+
+.article-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.article-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.article-card__link:focus-visible {
+  outline: none;
+}
+
+.article-card:has(.article-card__link:focus-visible) {
+  outline: 1px solid var(--color-foreground);
+  outline-offset: 6px;
+}
+
+.article-card:hover .article-card__more::after {
+  transform: translateX(0.3rem);
+}
+
+/* Featured first article and the list layout: image beside the text on larger screens. */
+@media (min-width: 990px) {
+  .main-blog__item--featured .article-card,
+  .main-blog--list .article-card {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    align-items: center;
+  }
+
+  .main-blog__item--featured .article-card__media {
+    grid-column: 1 / span 7;
+  }
+
+  .main-blog__item--featured .article-card__info {
+    grid-column: 9 / span 4;
+  }
+
+  .main-blog--list .article-card__media {
+    grid-column: 1 / span 5;
+  }
+
+  .main-blog--list .article-card__info {
+    grid-column: 7 / span 6;
+  }
+
+  .main-blog--list .main-blog__item + .main-blog__item {
+    padding-block-start: clamp(2.5rem, 5vw, 4rem);
+    border-block-start: 1px solid var(--color-border);
+  }
+}
+
+/* Article */
+.main-article__media {
+  margin-block-end: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.main-article__content {
+  margin-block-end: clamp(2rem, 5vw, 3rem);
+}
+
+.main-article__tags {
+  margin-block-end: 2rem;
+}
+
+.share-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--color-border);
+}
+
+.share-links .label {
+  margin: 0;
+}
+
+.share-links__list {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main-article__pager {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: clamp(2rem, 5vw, 3rem);
+}
+
+@media (min-width: 750px) {
+  .main-article__pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main-article__pager-link--next {
+    grid-column: 2;
+    text-align: end;
+  }
+}
+
+.main-article__pager-link {
+  display: grid;
+  gap: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.main-article__pager-link:hover .heading-s {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.main-article__comments {
+  display: grid;
+  gap: 2rem;
+  margin-block-start: clamp(3rem, 6vw, 4.5rem);
+  padding-block-start: clamp(2rem, 4vw, 3rem);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.main-article__comments :is(h2, h3) {
+  margin: 0;
+}
+
+.main-article__comment-list {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main-article__comment {
+  display: grid;
+  gap: 0.5rem;
+  padding-block-end: 1.5rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.main-article__comment p {
+  margin: 0;
+}
