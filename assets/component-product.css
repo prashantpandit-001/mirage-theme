@@ -409,69 +409,6 @@
   font-style: normal;
 }
 
-/* Accordions */
-.accordion {
-  border-block-end: 1px solid var(--color-border);
-}
-
-.accordion__summary {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3.5rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.accordion__summary::-webkit-details-marker {
-  display: none;
-}
-
-.accordion__summary .icon {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.accordion__title {
-  flex: 1;
-  font-size: var(--text-xs);
-  font-weight: var(--font-body-weight-medium);
-  letter-spacing: var(--label-letter-spacing);
-  text-transform: var(--label-text-transform);
-}
-
-.accordion__toggle {
-  position: relative;
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-.accordion__toggle::before,
-.accordion__toggle::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 1px;
-  background: currentColor;
-  transition: transform var(--hover-duration) var(--motion-ease);
-}
-
-.accordion__toggle::after {
-  transform: rotate(90deg);
-}
-
-.accordion[open] .accordion__toggle::after {
-  transform: rotate(0deg);
-}
-
-.accordion__content {
-  padding-block-end: 1.5rem;
-}
-
-.accordion__content > :first-child {
-  margin-block-start: 0;
-}
-
 /* Size guide */
 .product-size-guide__open {
   display: inline-flex;

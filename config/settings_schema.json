@@ -687,6 +687,35 @@
         "label": "t:settings_schema.cart.settings.free_shipping_threshold.label",
         "info": "t:settings_schema.cart.settings.free_shipping_threshold.info",
         "default": 150
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_discount_codes",
+        "label": "t:settings_schema.cart.settings.cart_show_discount_codes.label",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_additional_buttons",
+        "label": "t:settings_schema.cart.settings.cart_show_additional_buttons.label",
+        "info": "t:settings_schema.cart.settings.cart_show_additional_buttons.info",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.cart.settings.header_terms.content"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_terms_enable",
+        "label": "t:settings_schema.cart.settings.cart_terms_enable.label",
+        "info": "t:settings_schema.cart.settings.cart_terms_enable.info",
+        "default": false
+      },
+      {
+        "type": "page",
+        "id": "cart_terms_page",
+        "label": "t:settings_schema.cart.settings.cart_terms_page.label"
       }
     ]
   },

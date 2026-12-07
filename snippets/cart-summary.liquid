@@ -1,0 +1,129 @@
+{%- doc -%}
+  Cart summary: free shipping progress, notes, discount codes, totals, terms agreement
+  and checkout buttons. Shared by the cart drawer and the cart page.
+
+  @param {string} context - drawer or page, used for unique ids
+  @param {string} form_id - Id of the cart form
+{%- enddoc -%}
+{%- if cart.item_count > 0 -%}
+  <div class="cart-summary" data-cart-region="summary">
+    {%- if settings.cart_show_notes -%}
+      <details class="cart-summary__note accordion"{% if cart.note != blank %} open{% endif %}>
+        <summary class="accordion__summary">
+          <span class="accordion__title">{{ 'cart.note.label' | t }}</span>
+          <span class="accordion__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="accordion__content">
+          <label class="visually-hidden" for="CartNote-{{ context }}">{{ 'cart.note.label' | t }}</label>
+          <textarea
+            class="textarea"
+            id="CartNote-{{ context }}"
+            name="note"
+            form="{{ form_id }}"
+            rows="3"
+            placeholder="{{ 'cart.note.placeholder' | t | escape }}"
+            data-cart-note
+          >{{ cart.note }}</textarea>
+        </div>
+      </details>
+    {%- endif -%}
+
+    {%- if settings.cart_show_discount_codes -%}
+      <details class="cart-summary__discounts accordion"{% if cart.discount_codes.size > 0 %} open{% endif %}>
+        <summary class="accordion__summary">
+          <span class="accordion__title">{{ 'cart.discount.label' | t }}</span>
+          <span class="accordion__toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="accordion__content">
+          <div class="cart-discount" data-cart-discount>
+            <label class="visually-hidden" for="CartDiscount-{{ context }}">{{ 'cart.discount.label' | t }}</label>
+            <input
+              class="input"
+              type="text"
+              id="CartDiscount-{{ context }}"
+              placeholder="{{ 'cart.discount.placeholder' | t | escape }}"
+              autocomplete="off"
+              data-discount-input
+            >
+            <button type="button" class="button button--secondary" data-discount-apply>
+              <span>{{ 'cart.discount.apply' | t }}</span>
+            </button>
+          </div>
+          <p class="form-message form-message--error" role="alert" data-discount-error hidden></p>
+          {%- if cart.discount_codes.size > 0 -%}
+            <ul class="cart-discount__codes" role="list">
+              {%- for discount in cart.discount_codes -%}
+                <li>
+                  <button
+                    type="button"
+                    class="chip"
+                    data-discount-remove="{{ discount.code | escape }}"
+                  >
+                    <span>{{ discount.code | escape }}</span>
+                    {% render 'icon', icon: 'close' %}
+                    <span class="visually-hidden">{{ 'cart.discount.remove' | t }}</span>
+                  </button>
+                  {%- unless discount.applicable -%}
+                    <span class="caption">{{ 'cart.discount.not_applicable' | t }}</span>
+                  {%- endunless -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </details>
+    {%- endif -%}
+
+    <div class="cart-summary__totals">
+      {%- if cart.cart_level_discount_applications.size > 0 -%}
+        <ul class="cart-summary__discount-list" role="list">
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <li class="cart-summary__row">
+              <span>{{ discount.title | escape }}</span>
+              <span>−{{ discount.total_allocated_amount | money }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+      <p class="cart-summary__row cart-summary__subtotal">
+        <span>{{ 'cart.subtotal' | t }}</span>
+        <span>{{ cart.total_price | money_with_currency }}</span>
+      </p>
+      <p class="caption cart-summary__taxes">
+        {%- if cart.duties_included and cart.taxes_included -%}
+          {{- 'cart.duties_and_taxes_included_shipping_at_checkout' | t -}}
+        {%- elsif cart.taxes_included -%}
+          {{- 'cart.taxes_included_shipping_at_checkout' | t -}}
+        {%- else -%}
+          {{- 'cart.taxes_and_shipping_at_checkout' | t -}}
+        {%- endif -%}
+      </p>
+    </div>
+
+    {%- if settings.cart_terms_enable -%}
+      <label class="checkbox cart-summary__terms" for="CartTerms-{{ context }}">
+        <input type="checkbox" id="CartTerms-{{ context }}" form="{{ form_id }}" required data-cart-terms>
+        <span>
+          {%- if settings.cart_terms_page != blank -%}
+            {{- 'cart.terms.agree_html' | t: link: settings.cart_terms_page.url, title: settings.cart_terms_page.title -}}
+          {%- else -%}
+            {{- 'cart.terms.agree' | t -}}
+          {%- endif -%}
+        </span>
+      </label>
+    {%- endif -%}
+
+    <div class="cart-summary__actions">
+      <button type="submit" name="checkout" form="{{ form_id }}" class="button button--full">
+        <span>{{ 'cart.checkout' | t }}</span>
+      </button>
+      {%- if settings.cart_show_additional_buttons and additional_checkout_buttons -%}
+        <div class="cart-summary__dynamic">
+          {{ content_for_additional_checkout_buttons }}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- else -%}
+  <div data-cart-region="summary"></div>
+{%- endif -%}

@@ -1,0 +1,31 @@
+{%- doc -%}
+  Free shipping progress. Shows only when a threshold is set and the cart uses the store's
+  currency, so the amount is never converted incorrectly. The threshold is a message only:
+  the free shipping rate itself is set up in Shopify shipping settings.
+{%- enddoc -%}
+{%- liquid
+  assign threshold = settings.free_shipping_threshold | default: 0 | times: 100
+  assign show = false
+  if threshold > 0 and cart.item_count > 0 and cart.currency.iso_code == shop.currency
+    assign show = true
+  endif
+-%}
+<div class="free-shipping" data-cart-region="free-shipping">
+  {%- if show -%}
+    {%- liquid
+      assign remaining = threshold | minus: cart.total_price
+      assign percent = cart.total_price | times: 100 | divided_by: threshold | at_most: 100
+      assign remaining_money = remaining | money
+    -%}
+    <p class="free-shipping__text caption">
+      {%- if remaining > 0 -%}
+        {{- 'cart.free_shipping.remaining_html' | t: amount: remaining_money -}}
+      {%- else -%}
+        {{- 'cart.free_shipping.reached' | t -}}
+      {%- endif -%}
+    </p>
+    <div class="free-shipping__bar" aria-hidden="true">
+      <span class="free-shipping__fill" style="--progress: {{ percent }}%;"></span>
+    </div>
+  {%- endif -%}
+</div>

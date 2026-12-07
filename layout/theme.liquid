@@ -33,7 +33,9 @@
           "@theme/product-form": "{{ 'product-form.js' | asset_url }}",
           "@theme/variant-picker": "{{ 'variant-picker.js' | asset_url }}",
           "@theme/media-gallery": "{{ 'media-gallery.js' | asset_url }}",
-          "@theme/deferred-media": "{{ 'deferred-media.js' | asset_url }}"
+          "@theme/deferred-media": "{{ 'deferred-media.js' | asset_url }}",
+          "@theme/quantity-input": "{{ 'quantity-input.js' | asset_url }}",
+          "@theme/cart": "{{ 'cart.js' | asset_url }}"
         }
       }
     </script>
@@ -67,7 +69,11 @@
           pause: {{ 'accessibility.pause' | t | json }},
           close: {{ 'accessibility.close' | t | json }},
           quick_view: {{ 'accessibility.quick_view' | t | json }},
-          play: {{ 'accessibility.play' | t | json }}
+          play: {{ 'accessibility.play' | t | json }},
+          cart_updated: {{ 'cart.updated' | t | json }},
+          cart_item_removed: {{ 'cart.item_removed' | t | json }},
+          cart_quantity_limit: {{ 'cart.quantity_limit' | t | json }},
+          discount_not_applicable: {{ 'cart.discount.not_applicable_code' | t | json }}
         }
       };
     </script>
@@ -86,6 +92,10 @@
     </main>
 
     {% sections 'footer-group' %}
+
+    {%- if settings.cart_type == 'drawer' -%}
+      {% section 'cart-drawer' %}
+    {%- endif -%}
 
     <div id="A11yLiveRegion" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 

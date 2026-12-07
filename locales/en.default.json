@@ -17,7 +17,39 @@
     "checkout": "Checkout",
     "title": "Cart",
     "update": "Update",
-    "remove": "Remove"
+    "remove": "Remove",
+    "items_label": "Items in your cart",
+    "summary_label": "Order summary",
+    "empty": "Your cart is empty",
+    "login_html": "Have an account? <a href=\"{{ link }}\">Log in</a> to check out faster.",
+    "quantity_label": "Quantity for {{ title }}",
+    "updated": "Cart updated",
+    "item_removed": "{{ title }} removed from your cart",
+    "quantity_limit": "Only {{ quantity }} of {{ title }} could be added to your cart.",
+    "subtotal": "Subtotal",
+    "taxes_and_shipping_at_checkout": "Taxes, discounts and shipping calculated at checkout.",
+    "taxes_included_shipping_at_checkout": "Taxes included. Discounts and shipping calculated at checkout.",
+    "duties_and_taxes_included_shipping_at_checkout": "Duties and taxes included. Discounts and shipping calculated at checkout.",
+    "note": {
+      "label": "Order note",
+      "placeholder": "Add a note for the studio"
+    },
+    "discount": {
+      "label": "Discount code",
+      "placeholder": "Enter a code",
+      "apply": "Apply",
+      "remove": "Remove discount code",
+      "not_applicable": "Not valid for this cart",
+      "not_applicable_code": "The code {{ code }} can't be applied to this cart."
+    },
+    "free_shipping": {
+      "remaining_html": "You're <strong>{{ amount }}</strong> away from free shipping.",
+      "reached": "Your order qualifies for free shipping."
+    },
+    "terms": {
+      "agree": "I agree with the terms and conditions.",
+      "agree_html": "I agree with the <a href=\"{{ link }}\" target=\"_blank\">{{ title }}</a>."
+    }
   },
   "customers": {
     "login": {

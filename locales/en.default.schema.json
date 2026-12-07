@@ -510,6 +510,23 @@
         "free_shipping_threshold": {
           "label": "Free shipping threshold",
           "info": "In your store currency. Set to 0 to hide the progress bar."
+        },
+        "cart_show_discount_codes": {
+          "label": "Show discount code field"
+        },
+        "cart_show_additional_buttons": {
+          "label": "Show accelerated checkout buttons",
+          "info": "Customers who use these buttons skip the terms checkbox."
+        },
+        "header_terms": {
+          "content": "Terms and conditions"
+        },
+        "cart_terms_enable": {
+          "label": "Require agreement to terms before checkout",
+          "info": "Adds a required checkbox above the checkout button."
+        },
+        "cart_terms_page": {
+          "label": "Terms page"
         }
       }
     },
@@ -1171,6 +1188,12 @@
           }
         }
       }
+    },
+    "cart_drawer": {
+      "name": "Cart drawer"
+    },
+    "main_cart": {
+      "name": "Cart"
     }
   },
   "blocks": {

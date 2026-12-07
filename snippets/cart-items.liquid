@@ -1,0 +1,147 @@
+{%- doc -%}
+  Cart line items, shared by the cart drawer and the cart page. Lives inside the cart form,
+  so quantities still update without JavaScript. cart.js updates lines through the Ajax Cart API.
+
+  @param {string} context - drawer or page, used for unique ids
+{%- enddoc -%}
+<div class="cart-items" data-cart-region="items">
+  {%- if cart.item_count > 0 -%}
+    <ul class="cart-items__list" role="list" aria-label="{{ 'cart.items_label' | t }}">
+      {%- for item in cart.items -%}
+        {%- liquid
+          assign line = forloop.index
+          assign item_id = 'CartItem-' | append: context | append: '-' | append: line
+          assign rule = item.variant.quantity_rule
+        -%}
+        <li class="cart-item" id="{{ item_id }}" data-line="{{ line }}">
+          <a href="{{ item.url }}" class="cart-item__media media ratio-portrait" tabindex="-1" aria-hidden="true">
+            {%- if item.image -%}
+              {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 180, 240', sizes: '6rem', alt: '' }}
+            {%- endif -%}
+          </a>
+
+          <div class="cart-item__details">
+            <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title | escape }}</a>
+
+            {%- unless item.product.has_only_default_variant -%}
+              <dl class="cart-item__options caption">
+                {%- for option in item.options_with_values -%}
+                  <div><dt>{{ option.name | escape }}:</dt> <dd>{{ option.value | escape }}</dd></div>
+                {%- endfor -%}
+              </dl>
+            {%- endunless -%}
+
+            {%- if item.selling_plan_allocation -%}
+              <p class="cart-item__plan caption">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+            {%- endif -%}
+
+            {%- assign visible_properties = '' -%}
+            {%- for property in item.properties -%}
+              {%- assign first_char = property.first | slice: 0 -%}
+              {%- if property.last != blank and first_char != '_' -%}
+                {%- assign visible_properties = 'yes' -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if visible_properties != blank -%}
+              <dl class="cart-item__options caption">
+                {%- for property in item.properties -%}
+                  {%- assign first_char = property.first | slice: 0 -%}
+                  {%- if property.last != blank and first_char != '_' -%}
+                    <div>
+                      <dt>{{ property.first | escape }}:</dt>
+                      <dd>
+                        {%- if property.last contains '/uploads/' -%}
+                          <a href="{{ property.last }}" class="underline-grow">{{ property.last | split: '/' | last | escape }}</a>
+                        {%- else -%}
+                          {{ property.last | escape }}
+                        {%- endif -%}
+                      </dd>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </dl>
+            {%- endif -%}
+
+            <div class="cart-item__price price">
+              {%- if item.original_line_price != item.final_line_price -%}
+                <span class="visually-hidden">{{ 'products.price.sale_price' | t }}</span>
+                <span class="price__current">{{ item.final_line_price | money }}</span>
+                <s class="price__compare">
+                  <span class="visually-hidden">{{ 'products.price.regular_price' | t }}</span>
+                  {{- item.original_line_price | money -}}
+                </s>
+              {%- else -%}
+                <span class="price__current">{{ item.final_line_price | money }}</span>
+              {%- endif -%}
+              {%- if item.unit_price_measurement -%}
+                <span class="price__unit">
+                  {{- item.unit_price | money -}}
+                  <span aria-hidden="true">/</span>
+                  <span class="visually-hidden">{{ 'accessibility.unit_price_separator' | t }}</span>
+                  {%- if item.unit_price_measurement.reference_value != 1 -%}{{ item.unit_price_measurement.reference_value }}{%- endif -%}
+                  {{- item.unit_price_measurement.reference_unit -}}
+                </span>
+              {%- endif -%}
+            </div>
+
+            {%- if item.line_level_discount_allocations.size > 0 -%}
+              <ul class="cart-item__discounts caption" role="list">
+                {%- for allocation in item.line_level_discount_allocations -%}
+                  <li>{{ allocation.discount_application.title | escape }} (−{{ allocation.amount | money }})</li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+
+            <div class="cart-item__actions">
+              <quantity-input class="quantity quantity--small">
+                <button type="button" class="icon-button quantity__button" data-step="-1">
+                  {% render 'icon', icon: 'minus' %}
+                  <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: title: item.product.title | escape }}</span>
+                </button>
+                <input
+                  class="quantity__input"
+                  type="number"
+                  id="{{ item_id }}-quantity"
+                  name="updates[]"
+                  value="{{ item.quantity }}"
+                  min="0"
+                  {% if rule.max %}max="{{ rule.max }}"{% endif %}
+                  step="{{ rule.increment }}"
+                  inputmode="numeric"
+                  aria-label="{{ 'cart.quantity_label' | t: title: item.product.title | escape }}"
+                  data-line="{{ line }}"
+                >
+                <button type="button" class="icon-button quantity__button" data-step="1">
+                  {% render 'icon', icon: 'plus' %}
+                  <span class="visually-hidden">{{ 'products.product.quantity.increase' | t: title: item.product.title | escape }}</span>
+                </button>
+              </quantity-input>
+              <a
+                href="{{ item.url_to_remove }}"
+                class="cart-item__remove underline-grow caption"
+                id="{{ item_id }}-remove"
+                data-cart-remove="{{ line }}"
+              >
+                {{- 'cart.remove' | t -}}
+                <span class="visually-hidden">: {{ item.product.title | escape }}</span>
+              </a>
+            </div>
+            <p class="cart-item__error form-message form-message--error" role="alert" data-line-error="{{ line }}" hidden></p>
+          </div>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- else -%}
+    <div class="cart-empty content-stack content-align-center">
+      <p class="heading-s">{{ 'cart.empty' | t }}</p>
+      <a href="{{ routes.all_products_collection_url }}" class="button">
+        <span>{{ 'general.continue_shopping' | t }}</span>
+      </a>
+      {%- if shop.customer_accounts_enabled and customer == nil -%}
+        <p class="caption">
+          {{- 'cart.login_html' | t: link: routes.account_login_url -}}
+        </p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
