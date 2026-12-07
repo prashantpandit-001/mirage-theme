@@ -177,7 +177,7 @@ Page, blog, article, search, 404, gift card, password
 
 ## 18. Naming
 - [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Mirage")
-- [x] 18.2 One preset named after the theme: presets are "Mirage" (default, Jaipur design direction) and "Udaipur"
+- [x] 18.2 One preset named after the theme: presets are "Mirage" (default) and "Udaipur"
 - [ ] 18.6 "Mirage" is already a preset name of the Sahara theme on the Theme Store; names must be unique, so confirm availability in the Partner Dashboard or choose another name **(manual)**
 - [ ] 18.3 `/listings/<preset>/templates` for each preset
 - [ ] 18.4 Preset install state matches demo store **(manual)**

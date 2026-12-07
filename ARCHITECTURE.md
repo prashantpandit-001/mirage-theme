@@ -8,8 +8,7 @@ blocks/        theme blocks (product info blocks, text, button, group, accordion
 config/        settings_schema.json, settings_data.json (presets: Mirage, Udaipur)
 layout/        theme.liquid, password.liquid
 listings/      per-preset templates and section groups (Theme Store multi-preset format)
-  jaipur/templates/*.json     jaipur/sections/*.json
-  udaipur/templates/*.json    udaipur/sections/*.json
+  udaipur/templates/*.json    udaipur/sections/*.json   (Mirage, the default preset, uses the root templates/ and sections/)
 locales/       en.default.json (storefront), en.default.schema.json (editor)
 sections/      sections + header-group.json / footer-group.json / overlay-group.json
 snippets/      shared partials (product-card, price, icon, image, facets, cart-items…)
@@ -58,7 +57,7 @@ Art direction is driven by theme settings, not by duplicated code:
 
 All values are color-scheme or theme settings, so merchants can change them.
 
-### Mirage preset (Jaipur direction) — soft rose, warm
+### Mirage preset (default) — soft rose, warm
 | Scheme | Background | Text | Muted | Accent / CTA | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 Ivory | `#FBF6F1` | `#3A2A2C` (12.6:1) | `#6E5B5D` (5.9:1) | `#9E4A56`, white label 5.9:1 | Default |
