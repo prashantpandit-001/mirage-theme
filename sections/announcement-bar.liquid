@@ -1,8 +1,20 @@
 {%- liquid
   assign announcements = section.blocks | where: 'type', 'announcement'
   assign mode = section.settings.mode
+  # Free shipping message: only in the store currency, so the amount is never a wrong conversion.
+  assign show_shipping = false
+  assign threshold = settings.free_shipping_threshold | default: 0 | times: 100
+  if section.settings.show_free_shipping and threshold > 0 and cart.currency.iso_code == shop.currency
+    assign show_shipping = true
+    assign threshold_money = threshold | money
+  endif
+  assign message_count = announcements.size
+  if show_shipping
+    assign message_count = message_count | plus: 1
+  endif
+
   assign show_bar = true
-  if announcements.size == 0
+  if message_count == 0
     assign show_bar = false
   endif
   if section.settings.show_on == 'home' and template.name != 'index'
@@ -12,6 +24,9 @@
 
   # The scrolling loop repeats the messages until one copy is wider than a large screen.
   assign message_chars = 0
+  if show_shipping
+    assign message_chars = 40
+  endif
   for block in announcements
     assign plain = block.settings.text | strip_html
     assign message_chars = message_chars | plus: plain.size | plus: 12
@@ -36,6 +51,21 @@
   {%- endcase -%}
 {%- endcapture -%}
 
+{%- capture shipping_message -%}
+  <span class="announcement__message">
+    {%- render 'icon', icon: 'truck', class: 'announcement__icon' -%}
+    <span class="announcement__text">{{ 'sections.announcement.free_shipping' | t: amount: threshold_money }}</span>
+  </span>
+{%- endcapture -%}
+
+{%- capture separator_markup -%}
+  {%- if section.settings.separator != 'none' -%}
+    <span class="announcement__separator announcement__separator--{{ section.settings.separator }}" aria-hidden="true">
+      {{- separator -}}
+    </span>
+  {%- endif -%}
+{%- endcapture -%}
+
 {%- if show_bar -%}
   {{ 'section-announcement.css' | asset_url | stylesheet_tag }}
   {%- if mode == 'rotate' or section.settings.dismissible -%}
@@ -54,6 +84,11 @@
     aria-label="{{ 'sections.announcement.label' | t }}"
     style="--marquee-speed: {{ section.settings.speed }}s; --announcement-align: {{ section.settings.text_alignment }};"
   >
+    {%- if section.settings.show_social -%}
+      <div class="announcement__utility announcement__utility--start">
+        {%- render 'social-icons' -%}
+      </div>
+    {%- endif -%}
     {%- if mode == 'marquee' -%}
       <div class="announcement__viewport">
         <div class="announcement__marquee">
@@ -62,17 +97,22 @@
               {%- for i in (1..repeats) -%}
                 {%- assign is_original = false -%}
                 {%- if forloop.parentloop.first and forloop.first -%}{%- assign is_original = true -%}{%- endif -%}
+                {%- if show_shipping -%}
+                  <li
+                    class="announcement__item{% unless is_original %} announcement__item--repeat{% endunless %}"
+                    {% if is_original == false and forloop.parentloop.first %}aria-hidden="true" inert{% endif %}
+                  >
+                    {{- shipping_message -}}
+                    {{- separator_markup -}}
+                  </li>
+                {%- endif -%}
                 {%- for block in announcements -%}
                   <li
                     class="announcement__item{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}{% unless is_original %} announcement__item--repeat{% endunless %}"
                     {% if is_original %}{{ block.shopify_attributes }}{% elsif forloop.parentloop.parentloop.first %}aria-hidden="true" inert{% endif %}
                   >
                     {% render 'announcement-message', block: block %}
-                    {%- if section.settings.separator != 'none' -%}
-                      <span class="announcement__separator announcement__separator--{{ section.settings.separator }}" aria-hidden="true">
-                        {{- separator -}}
-                      </span>
-                    {%- endif -%}
+                    {{- separator_markup -}}
                   </li>
                 {%- endfor -%}
               {%- endfor -%}
@@ -93,7 +133,7 @@
     {%- elsif mode == 'rotate' -%}
       {%- liquid
         assign autoplay = section.settings.autoplay
-        if announcements.size < 2
+        if message_count < 2
           assign autoplay = false
         endif
       -%}
@@ -102,24 +142,33 @@
         {% if autoplay %}data-autoplay data-interval="{{ section.settings.interval | times: 1000 }}"{% endif %}
         {% if section.settings.pause_on_hover %}data-hover-pause{% endif %}
       >
-        {%- if announcements.size > 1 and section.settings.show_arrows -%}
+        {%- if message_count > 1 and section.settings.show_arrows -%}
           <button type="button" class="icon-button announcement__arrow" data-rotate="-1">
             {% render 'icon', icon: 'chevron-left' %}
             <span class="visually-hidden">{{ 'sections.announcement.previous' | t }}</span>
           </button>
         {%- endif -%}
         <ul class="announcement__slides" role="list" aria-live="{% if autoplay %}off{% else %}polite{% endif %}" data-slides>
+          {%- if show_shipping -%}
+            <li class="announcement__slide is-active">{{ shipping_message }}</li>
+          {%- endif -%}
           {%- for block in announcements -%}
+            {%- liquid
+              assign active = false
+              if forloop.first and show_shipping == false
+                assign active = true
+              endif
+            -%}
             <li
-              class="announcement__slide{% if forloop.first %} is-active{% endif %}{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
-              {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+              class="announcement__slide{% if active %} is-active{% endif %}{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
+              {% unless active %}aria-hidden="true" inert{% endunless %}
               {{ block.shopify_attributes }}
             >
               {% render 'announcement-message', block: block %}
             </li>
           {%- endfor -%}
         </ul>
-        {%- if announcements.size > 1 and section.settings.show_arrows -%}
+        {%- if message_count > 1 and section.settings.show_arrows -%}
           <button type="button" class="icon-button announcement__arrow" data-rotate="1">
             {% render 'icon', icon: 'chevron-right' %}
             <span class="visually-hidden">{{ 'sections.announcement.next' | t }}</span>
@@ -135,20 +184,30 @@
       </announcement-rotator>
     {%- else -%}
       <ul class="announcement__static page-width" role="list">
+        {%- if show_shipping -%}
+          <li class="announcement__item">
+            {{- shipping_message -}}
+            {%- if announcements.size > 0 -%}{{ separator_markup }}{%- endif -%}
+          </li>
+        {%- endif -%}
         {%- for block in announcements -%}
           <li
             class="announcement__item{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
             {{ block.shopify_attributes }}
           >
             {% render 'announcement-message', block: block %}
-            {%- if section.settings.separator != 'none' and forloop.last == false -%}
-              <span class="announcement__separator announcement__separator--{{ section.settings.separator }}" aria-hidden="true">
-                {{- separator -}}
-              </span>
-            {%- endif -%}
+            {%- unless forloop.last -%}{{ separator_markup }}{%- endunless -%}
           </li>
         {%- endfor -%}
       </ul>
+    {%- endif -%}
+    {%- if section.settings.show_country or section.settings.show_language -%}
+      <div class="announcement__utility announcement__utility--end">
+        {%- liquid
+          assign form_id = 'AnnouncementLocalization-' | append: section.id
+          render 'localization-form', id: form_id, show_country: section.settings.show_country, show_language: section.settings.show_language, compact: true
+        -%}
+      </div>
     {%- endif -%}
     {%- if section.settings.dismissible -%}
       <announcement-dismiss class="announcement__close-wrap" data-key="{{ dismiss_key }}">
@@ -288,6 +347,39 @@
         { "value": "mobile", "label": "t:sections.announcement_bar.settings.devices.options__mobile" }
       ],
       "default": "both"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.announcement_bar.settings.header_extras.content",
+      "info": "t:sections.announcement_bar.settings.header_extras.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_free_shipping",
+      "label": "t:sections.announcement_bar.settings.show_free_shipping.label",
+      "info": "t:sections.announcement_bar.settings.show_free_shipping.info",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "t:sections.announcement_bar.settings.show_social.label",
+      "info": "t:sections.announcement_bar.settings.show_social.info",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country",
+      "label": "t:labels.show_country_selector",
+      "info": "t:sections.announcement_bar.settings.show_country.info",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "label": "t:labels.show_language_selector",
+      "info": "t:sections.announcement_bar.settings.show_language.info",
+      "default": false
     },
     {
       "type": "header",

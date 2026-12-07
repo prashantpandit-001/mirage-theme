@@ -214,7 +214,8 @@
       "label": "Announcements",
       "previous": "Previous announcement",
       "next": "Next announcement",
-      "close": "Close announcement bar"
+      "close": "Close announcement bar",
+      "free_shipping": "Free shipping on orders over {{ amount }}"
     },
     "header": {
       "menu": "Menu",

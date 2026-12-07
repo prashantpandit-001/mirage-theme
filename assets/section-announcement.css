@@ -431,3 +431,51 @@
   width: 0.85rem;
   height: 0.85rem;
 }
+
+/* ----- Extras: social media icons and country or language selectors (desktop only;
+   the header and mobile menu already carry them on small screens) ----- */
+.announcement__utility {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--page-margin);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.announcement__utility .social-icons {
+  flex-wrap: nowrap;
+  gap: 0;
+  margin-inline-start: -0.5rem;
+}
+
+.announcement__utility .icon-button {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+.announcement__utility .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.announcement__utility .disclosure__panel {
+  inset-block: calc(100% + 0.25rem) auto;
+  inset-inline: auto 0;
+}
+
+.announcement__static,
+.announcement__rotator {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.announcement__rotator {
+  margin-inline: auto;
+}
+
+@media (max-width: 989px) {
+  .announcement__utility {
+    display: none;
+  }
+}

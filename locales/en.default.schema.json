@@ -706,6 +706,24 @@
           "options__both": "Desktop and mobile",
           "options__desktop": "Desktop only",
           "options__mobile": "Mobile only"
+        },
+        "header_extras": {
+          "content": "Extras",
+          "info": "Extras show on desktop. On mobile, the header menu already includes them."
+        },
+        "show_free_shipping": {
+          "label": "Show free shipping message",
+          "info": "Uses the free shipping amount from theme settings. Shows only to visitors who shop in your store currency."
+        },
+        "show_social": {
+          "label": "Show social media icons",
+          "info": "Add social media links in theme settings."
+        },
+        "show_country": {
+          "info": "To add a country or region, go to your market settings."
+        },
+        "show_language": {
+          "info": "To add a language, go to your language settings."
         }
       },
       "blocks": {
