@@ -40,7 +40,18 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(0 0 0 / var(--overlay)), rgb(0 0 0 / calc(var(--overlay) * 0.4)) 60%, transparent);
+  /* Never fully clear where the copy sits, so white text keeps its contrast on light images. */
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / max(var(--overlay), 0.3)),
+    rgb(0 0 0 / calc(max(var(--overlay), 0.3) * 0.45)) 55%,
+    rgb(0 0 0 / calc(var(--overlay) * 0.3))
+  );
+}
+
+.hero__overlay--center ~ .hero__media::after,
+.hero--full_bleed:has(.hero__overlay--center) .hero__media::after {
+  background: rgb(0 0 0 / max(var(--overlay), 0.3));
 }
 
 .hero__overlay {
@@ -148,16 +159,6 @@
   margin-block-end: 15%;
 }
 
-.hero__arches::before {
-  content: '';
-  position: absolute;
-  inset: auto -0.5rem -1rem auto;
-  width: 45%;
-  height: 0.75rem;
-  background-color: var(--color-decorative);
-  -webkit-mask: var(--divider-motif) center / auto 100% repeat-x;
-  mask: var(--divider-motif) center / auto 100% repeat-x;
-}
 
 .hero--arch_split .hero__content {
   max-width: 34rem;
@@ -175,5 +176,81 @@
   from {
     opacity: 0;
     transform: translateY(calc(var(--motion-distance) * 2));
+  }
+}
+
+/* ---------- Premium pass: editorial type, buttons side by side, slow settle, arch frame ---------- */
+
+/* The largest heading size becomes a display size inside the hero. */
+.hero .heading-2xl {
+  font-size: var(--heading-display);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--heading-letter-spacing);
+}
+
+/* Buttons sit side by side; every other block takes a full line. */
+.hero__content {
+  flex-flow: row wrap;
+  column-gap: 0.75rem;
+  row-gap: 1.25rem;
+  justify-content: var(--align, flex-start);
+}
+
+.hero__content > * {
+  flex: 0 0 100%;
+}
+
+.hero__content > :is(.button, .button-link, .shopify-block:has(> :is(.button, .button-link))) {
+  flex: 0 0 auto;
+  margin-block-start: 0.75rem;
+}
+
+/* Slow, subtle settle on the main image (transform only, so the LCP paints at once). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__arch--main img {
+    animation: hero-settle calc(var(--motion-duration) * 6) var(--motion-ease) both;
+  }
+
+  .hero--full_bleed .hero__media img {
+    animation-duration: calc(var(--motion-duration) * 6);
+  }
+}
+
+/* Each arch sits in its own wrapper, which is the size container the arch mask measures. */
+.hero__arch-wrap {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+.hero__arch-wrap--offset {
+  margin-block-end: 15%;
+}
+
+.hero__arch-wrap--offset .hero__arch--offset {
+  margin-block-end: 0;
+}
+
+/* A quiet offset silhouette behind the main arch, in the scheme's decorative color. */
+.hero__arches-frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-decorative);
+  opacity: 0.55;
+  transform: translate(1.25rem, -1.25rem);
+  pointer-events: none;
+}
+
+@media (max-width: 989px) {
+  /* Mobile: image first, slightly narrower, copy below. */
+  .hero--arch_split .hero__arches {
+    order: -1;
+    width: min(calc(100% - 1.5rem), 26rem);
+    margin-inline: auto;
+  }
+
+  .hero--arch_split .hero__arches-frame {
+    transform: translate(0.75rem, -0.75rem);
   }
 }

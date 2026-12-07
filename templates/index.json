@@ -38,13 +38,22 @@
             "link": "shopify://collections/all",
             "style": "primary"
           }
+        },
+        "button_secondary": {
+          "type": "button",
+          "settings": {
+            "label": "Browse collections",
+            "link": "shopify://collections",
+            "style": "secondary"
+          }
         }
       },
       "block_order": [
         "eyebrow",
         "heading",
         "text",
-        "button"
+        "button",
+        "button_secondary"
       ]
     },
     "marquee": {

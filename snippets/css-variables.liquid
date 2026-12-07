@@ -55,6 +55,7 @@
   assign h_l = base | times: r4 | times: heading_factor
   assign h_xl = base | times: r5 | times: heading_factor
   assign h_2xl = base | times: r6 | times: heading_factor
+  assign h_display = h_2xl | times: 1.12
 
   capture scale_tokens
     echo 'text-xs:' | append: size_xs | append: ':1,'
@@ -65,7 +66,8 @@
     echo 'heading-m:' | append: h_m | append: ':0.76,'
     echo 'heading-l:' | append: h_l | append: ':0.68,'
     echo 'heading-xl:' | append: h_xl | append: ':0.6,'
-    echo 'heading-2xl:' | append: h_2xl | append: ':0.52'
+    echo 'heading-2xl:' | append: h_2xl | append: ':0.52,'
+    echo 'heading-display:' | append: h_display | append: ':0.46'
   endcapture
   assign scale_list = scale_tokens | strip | split: ','
 
