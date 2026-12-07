@@ -255,3 +255,66 @@
 .main-article__comment p {
   margin: 0;
 }
+
+/* Password page: centered brand, message, signup; the password form sits in a disclosure. */
+.password {
+  display: grid;
+  min-height: 100svh;
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+
+.password__inner {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: clamp(2rem, 5vw, 3rem);
+  width: min(100% - var(--page-margin) * 2, 34rem);
+  text-align: center;
+}
+
+.password__brand {
+  display: flex;
+  justify-content: center;
+}
+
+.password__logo {
+  max-width: 100%;
+  height: auto;
+}
+
+.password__shop-name {
+  margin: 0;
+}
+
+.password__content {
+  align-self: center;
+  gap: 1.25rem;
+}
+
+.password__content :is(h1, p) {
+  margin: 0;
+}
+
+.password__signup {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  margin-block-start: 1rem;
+}
+
+.password__entry {
+  text-align: start;
+}
+
+.password__form {
+  display: grid;
+  gap: 1rem;
+}
+
+.password__footer {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.password__footer p {
+  margin: 0;
+}

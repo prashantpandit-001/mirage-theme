@@ -1309,6 +1309,17 @@
           "label": "Show share links"
         }
       }
+    },
+    "main_password": {
+      "name": "Password page",
+      "settings": {
+        "heading": {
+          "default": "Opening soon"
+        },
+        "show_newsletter": {
+          "label": "Show email signup"
+        }
+      }
     }
   },
   "blocks": {

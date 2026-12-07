@@ -148,12 +148,23 @@
     "card": "Gift card",
     "expired": "This gift card has expired",
     "expires_on": "Expires on {{ expires_on }}",
-    "use_at_checkout": "Use this gift card at checkout"
+    "use_at_checkout": "Use this gift card at checkout",
+    "title": "Your gift card for {{ shop }}",
+    "initial_value": "Initial value {{ value }}",
+    "disabled": "This gift card is disabled",
+    "code_label": "Gift card code",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "qr_label": "QR code for this gift card",
+    "shop": "Start shopping",
+    "print": "Print this gift card"
   },
   "password": {
-    "title": "This shop is private",
     "password": "Password",
-    "enter": "Enter"
+    "enter": "Enter",
+    "entry": "Enter using password",
+    "signup_text": "Be the first to know when we open.",
+    "owner_html": "Are you the store owner? <a href=\"{{ link }}\">Log in here</a>"
   },
   "general": {
     "error_generic": "Something went wrong. Please try again.",

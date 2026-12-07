@@ -1,0 +1,110 @@
+/* Gift card page */
+.gift-card {
+  display: grid;
+  min-height: 100svh;
+  padding-block: clamp(2rem, 6vw, 4rem);
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.gift-card__inner {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3rem);
+  align-content: center;
+  width: min(100% - var(--page-margin) * 2, 34rem);
+  text-align: center;
+}
+
+.gift-card__brand {
+  display: flex;
+  justify-content: center;
+}
+
+.gift-card__logo {
+  max-width: 100%;
+  height: auto;
+}
+
+.gift-card__shop-name {
+  margin: 0;
+}
+
+.gift-card__card {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.gift-card__card :is(h1, p) {
+  margin: 0;
+}
+
+.gift-card__balance--inactive {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.gift-card__code {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  padding-block: 1rem;
+  border-block: 1px solid var(--color-border);
+}
+
+.gift-card__code-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.gift-card__code-value {
+  font-size: var(--text-l);
+  font-weight: var(--font-body-weight-medium);
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
+/* The QR library draws a canvas and an img; keep at least 120px and a white quiet zone. */
+.gift-card__qr {
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  background: #fff;
+}
+
+.gift-card__qr :is(img, canvas) {
+  width: 160px;
+  min-width: 120px;
+  height: auto;
+}
+
+.gift-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.gift-card__wallet img {
+  display: block;
+  height: 2.75rem;
+  width: auto;
+}
+
+@media print {
+  .gift-card__actions,
+  [data-copy] {
+    display: none !important;
+  }
+
+  .gift-card__card {
+    border-color: #000;
+  }
+}
