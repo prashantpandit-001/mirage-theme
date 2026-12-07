@@ -65,15 +65,26 @@
             <span class="badge badge--soft">{{ 'products.product.sold_out' | t }}</span>
           {%- when 'sale' -%}
             <span class="badge badge--sale">
-              {%- if settings.badge_sale_style == 'percent' -%}
-                {%- liquid
-                  assign saving = product.compare_at_price | minus: product.price | times: 100.0
-                  assign percent = saving | divided_by: product.compare_at_price | round
-                -%}
-                {{- 'products.badges.percent_off' | t: percent: percent -}}
-              {%- else -%}
-                {{- 'products.badges.sale' | t -}}
-              {%- endif -%}
+              {%- liquid
+                # Use the shown variant's prices when it is on sale, so the badge matches the price.
+                assign sale_price = product.price
+                assign sale_compare = product.compare_at_price
+                if target.compare_at_price > target.price
+                  assign sale_price = target.price
+                  assign sale_compare = target.compare_at_price
+                endif
+                assign saving = sale_compare | minus: sale_price
+              -%}
+              {%- case settings.badge_sale_style -%}
+                {%- when 'percent' -%}
+                  {%- assign percent = saving | times: 100.0 | divided_by: sale_compare | round -%}
+                  {{- 'products.badges.percent_off' | t: percent: percent -}}
+                {%- when 'amount' -%}
+                  {%- assign saving_money = saving | money_without_trailing_zeros -%}
+                  {{- 'products.badges.amount_off' | t: amount: saving_money -}}
+                {%- else -%}
+                  {{- 'products.badges.sale' | t -}}
+              {%- endcase -%}
             </span>
           {%- when 'preorder' -%}
             <span class="badge">{{ 'products.badges.preorder' | t }}</span>

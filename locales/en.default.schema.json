@@ -479,6 +479,9 @@
           },
           "options__2": {
             "label": "Percentage off"
+          },
+          "options__3": {
+            "label": "Amount saved"
           }
         },
         "badge_show_new": {

@@ -342,7 +342,8 @@
       "percent_off": "{{ percent }}% off",
       "preorder": "Pre-order",
       "low_stock": "Only {{ count }} left",
-      "new": "New"
+      "new": "New",
+      "amount_off": "Save {{ amount }}"
     },
     "card": {
       "quick_add": "Quick add",

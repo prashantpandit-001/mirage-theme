@@ -625,6 +625,10 @@
           {
             "value": "percent",
             "label": "t:settings_schema.badges.settings.badge_sale_style.options__2.label"
+          },
+          {
+            "value": "amount",
+            "label": "t:settings_schema.badges.settings.badge_sale_style.options__3.label"
           }
         ],
         "default": "percent"
