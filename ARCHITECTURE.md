@@ -5,7 +5,7 @@
 ```
 assets/        base.css (critical), component CSS, ES module JS, SVG icons
 blocks/        theme blocks (product info blocks, text, button, group, accordion, custom liquid…)
-config/        settings_schema.json, settings_data.json (presets: Jaipur, Udaipur)
+config/        settings_schema.json, settings_data.json (presets: Mirage, Udaipur)
 layout/        theme.liquid, password.liquid
 listings/      per-preset templates and section groups (Theme Store multi-preset format)
   jaipur/templates/*.json     jaipur/sections/*.json
@@ -13,7 +13,7 @@ listings/      per-preset templates and section groups (Theme Store multi-preset
 locales/       en.default.json (storefront), en.default.schema.json (editor)
 sections/      sections + header-group.json / footer-group.json / overlay-group.json
 snippets/      shared partials (product-card, price, icon, image, facets, cart-items…)
-templates/     JSON templates (default = Jaipur preset), gift_card.liquid, customers/*
+templates/     JSON templates (default = Mirage preset), gift_card.liquid, customers/*
 ```
 
 ## 2. CSS variable system
@@ -58,7 +58,7 @@ Art direction is driven by theme settings, not by duplicated code:
 
 All values are color-scheme or theme settings, so merchants can change them.
 
-### Jaipur — soft rose, warm
+### Mirage preset (Jaipur direction) — soft rose, warm
 | Scheme | Background | Text | Muted | Accent / CTA | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 Ivory | `#FBF6F1` | `#3A2A2C` (12.6:1) | `#6E5B5D` (5.9:1) | `#9E4A56`, white label 5.9:1 | Default |
@@ -90,7 +90,7 @@ Other tokens: `--line-height-heading|body|tight`, `--heading-letter-spacing`,
 
 ## 6. Structural differences between presets
 
-| Area | Jaipur | Udaipur |
+| Area | Mirage | Udaipur |
 | --- | --- | --- |
 | Header | Centered logo, mega menu with image tiles, marquee announcement | Left logo, minimal inline links, slide-in drawer menu, static announcement |
 | Home order | Marquee → arched hero → collection list (arches) → featured collection (4 col) → lookbook → block-print divider → testimonials → image with text → newsletter | Full-bleed hero → rich text (large whitespace) → asymmetric image with text → featured collection (3 col) → video → multicolumn → lookbook → newsletter |
