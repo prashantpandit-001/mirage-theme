@@ -29,7 +29,7 @@ completed in the codebase and are the merchant/partner's responsibility.
 - [ ] 4.2 Item- and order-level discounts shown in cart (page and drawer)
 - [ ] 4.3 Accelerated checkout buttons on product and cart, enabled by default, unmodified colors — *product page done; cart in Phase 5*
 - [ ] 4.4 Faceted filtering on collection and search (availability, price, type, vendor, variant options) — *collection done; search in Phase 5*
-- [ ] 4.5 Gift card template (gift_card.liquid)
+- [x] 4.5 Gift card template (gift_card.liquid)
 - [ ] 4.6 Image focal points supported (`image.presentation.focal_point` / image_tag)
 - [ ] 4.7 Social sharing image uses `page_image`
 - [ ] 4.8 Country/region (currency) selector following country-language UX guidelines
@@ -49,7 +49,7 @@ completed in the codebase and are the merchant/partner's responsibility.
 - [ ] 4.22 `<shopify-account>` component in desktop and mobile header
 
 ## 5. Templates, sections and blocks
-- [ ] 5.1 Required templates: 404, article, blog, cart, collection, index, list-collections, page, page.contact, password, product, search (JSON) + gift_card.liquid + customers/*
+- [x] 5.1 Required templates: 404, article, blog, cart, collection, index, list-collections, page, page.contact, password, product, search (JSON) + gift_card.liquid + customers/*
 - [ ] 5.2 Custom Liquid section (liquid setting) available on all templates
 - [ ] 5.3 Header and footer rendered in section groups
 - [x] 5.4 Main product elements are individual blocks
@@ -90,21 +90,21 @@ Collection list page
 - [x] 7.18 Title, featured image with fallback to first product image, pagination
 
 Cart page
-- [ ] 7.19 Line item title, unit price, image, final price, quantity, options
-- [ ] 7.20 Total price and `cart.taxes_included`
-- [ ] 7.21 Checkout button submits the cart form
-- [ ] 7.22 Quantity change refreshes all line items and totals
-- [ ] 7.23 Empty cart message
-- [ ] 7.24 Cart notes, selling plans, automatic discounts, accelerated checkout
+- [x] 7.19 Line item title, unit price, image, final price, quantity, options
+- [x] 7.20 Total price and `cart.taxes_included`
+- [x] 7.21 Checkout button submits the cart form
+- [x] 7.22 Quantity change refreshes all line items and totals
+- [x] 7.23 Empty cart message
+- [x] 7.24 Cart notes, selling plans, automatic discounts, accelerated checkout
 
 Page, blog, article, search, 404, gift card, password
-- [ ] 7.25 Page shows title and content; contact template (page.contact)
-- [ ] 7.26 Blog: title, article title (linked), image, `excerpt_or_content`, pagination
-- [ ] 7.27 Article: title, comments, `published_at`, paginated comments, all success/error messages
-- [ ] 7.28 Search: no-results message, multiple object types, `object_type`, pagination
-- [ ] 7.29 404: message plus search or home link
-- [ ] 7.30 Gift card: Apple Wallet, code, QR code ≥ 120px, logo or shop name
-- [ ] 7.31 Password: logo or shop name, `shop.password_message`, password form
+- [x] 7.25 Page shows title and content; contact template (page.contact)
+- [x] 7.26 Blog: title, article title (linked), image, `excerpt_or_content`, pagination
+- [x] 7.27 Article: title, comments, `published_at`, paginated comments, all success/error messages
+- [x] 7.28 Search: no-results message, multiple object types, `object_type`, pagination
+- [x] 7.29 404: message plus search or home link
+- [x] 7.30 Gift card: Apple Wallet, code, QR code ≥ 120px, logo or shop name
+- [x] 7.31 Password: logo or shop name, `shop.password_message`, password form
 
 ## 8. Consistency and functionality
 - [ ] 8.1 Rich text (h1–h6, blockquote, ul, ol) styled consistently everywhere (`.rte`)
@@ -216,7 +216,7 @@ Page, blog, article, search, 404, gift card, password
 - [x] Q.7 No hard-coded `/products/`, `/collections/` or `/cart` paths; always `routes.*` or object `.url` (Markets locale prefixes)
 - [x] Q.8 BreadcrumbList, Organization and WebSite structured data
 - [x] Q.9 `settings_schema.json` valid JSON with every range default on a step (verified by a store push)
-- [ ] Q.10 All base templates present, including customers/* and page.contact
+- [x] Q.10 All base templates present, including customers/* and page.contact
 - [ ] Q.11 No countdowns or time-limited claims in demo content
 
 ## Opportunities (Mirage differentiators)
@@ -234,21 +234,21 @@ Page, blog, article, search, 404, gift card, password
 ## Gap plan items (added after market research)
 - [x] G.1 Terms and conditions checkbox before checkout (cart drawer and cart page, optional)
 - [x] G.2 Visible breadcrumbs (theme setting) on product and collection pages
-- [ ] G.3 Collapsible content (FAQ) section with optional FAQPage structured data
-- [ ] G.4 Article structured data on blog posts
-- [ ] G.5 Apps section (generic `@app` container) available on every template
-- [ ] G.6 Complementary products block inside the product information column
-- [ ] G.7 "View in your space" (AR) button for 3D model media
-- [ ] G.8 Sale badge option to show the amount saved
+- [x] G.3 Collapsible content (FAQ) section with optional FAQPage structured data
+- [x] G.4 Article structured data on blog posts
+- [x] G.5 Apps section (generic `@app` container) available on every template
+- [x] G.6 Complementary products block inside the product information column
+- [x] G.7 "View in your space" (AR) button for 3D model media
+- [x] G.8 Sale badge option to show the amount saved
 - [ ] G.9 Hero slideshow layout (no autoplay by default, pause control) and background video layout (poster as LCP, pause control)
 - [ ] G.10 Alternate templates: pre-order product, gift card product, collection without filters, FAQ and about pages
 - [ ] G.11 Logo list section (merchant-uploaded logos only)
 - [ ] G.12 Storefront and editor translations: fr, de, es, it, pt-BR
 - [ ] G.13 Audit: every `settings.*` used in Liquid exists in the schema
 - [ ] G.14 Audit: Product structured data includes a Brand object and validates in the Rich Results test
-- [ ] G.15 Featured product section with the product information blocks and an app block slot
-- [ ] G.16 Quantity rules and volume pricing shown on the product page, updated per variant (B2B)
-- [ ] G.17 Blog: featured first post, tag filter, RSS link. Article: share links, previous and next article
+- [x] G.15 Featured product section with the product information blocks and an app block slot
+- [x] G.16 Quantity rules and volume pricing shown on the product page, updated per variant (B2B)
+- [x] G.17 Blog: featured first post, tag filter, RSS link. Article: share links, previous and next article
 - [ ] G.18 App blocks on the account, sign in and create account sections, and in the footer
 - [ ] G.19 Cart drawer cross-sell from complementary recommendations (lazy, hidden when empty)
 - [ ] G.20 Optional shipping rates estimator on the cart page
