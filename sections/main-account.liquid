@@ -73,6 +73,14 @@
           <span>{{ 'customers.account.view_addresses' | t: count: customer.addresses_count }}</span>
         </a>
       </aside>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="customer__apps">
+        {%- for block in section.blocks -%}
+          {% render block %}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
     </div>
   </div>
 </div>
@@ -153,6 +161,11 @@
         }
       ],
       "default": "1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
     }
   ]
 }

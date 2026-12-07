@@ -63,6 +63,14 @@
         <span class="text-muted">{{ 'customers.register.have_account' | t }}</span>
         <a href="{{ routes.account_login_url }}" class="button-link"><span>{{ 'customers.login.submit' | t }}</span></a>
       </p>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="customer__apps">
+        {%- for block in section.blocks -%}
+          {% render block %}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
     </div>
   </div>
 </div>
@@ -143,6 +151,11 @@
         }
       ],
       "default": "1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
     }
   ]
 }

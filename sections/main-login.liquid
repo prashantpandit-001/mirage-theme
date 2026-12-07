@@ -92,6 +92,14 @@
           {%- endform -%}
         </div>
       {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="customer__apps">
+        {%- for block in section.blocks -%}
+          {% render block %}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
     </div>
   </div>
 </div>
@@ -172,6 +180,11 @@
         }
       ],
       "default": "1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
     }
   ]
 }

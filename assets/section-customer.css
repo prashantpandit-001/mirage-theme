@@ -278,3 +278,9 @@
 .customer-addresses__delete {
   margin: 0;
 }
+
+.customer__apps {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-start: clamp(2rem, 5vw, 3rem);
+}
