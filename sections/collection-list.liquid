@@ -130,7 +130,7 @@
 {%- endcapture -%}
 
 <{{ root_tag }}
-  class="section collection-list collection-list--desktop-{{ layout_desktop }} collection-list--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }} collection-list--text-{{ text_alignment }} color-{{ s.color_scheme }}"
+  class="section collection-list collection-list--desktop-{{ layout_desktop }} collection-list--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }} collection-list--text-{{ text_alignment }}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
   {% if has_carousel %}
     data-desktop="{{ layout_desktop }}"
     data-mobile="{{ layout_mobile }}"

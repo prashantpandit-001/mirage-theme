@@ -859,7 +859,7 @@
         },
         "overlay_opacity": {
           "label": "Overlay opacity",
-          "info": "A light shade always stays so the text remains readable."
+          "info": "0 shows the image with no shade. Higher values darken it so the white text reads more easily."
         },
         "header_carousel": {
           "content": "Desktop carousel"

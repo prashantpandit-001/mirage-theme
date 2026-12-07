@@ -163,13 +163,23 @@ collection-carousel {
   letter-spacing: var(--heading-letter-spacing);
   line-height: var(--line-height-heading);
   text-transform: var(--heading-text-transform);
-  /* Underline that grows on hover. */
-  background: linear-gradient(currentColor 0 0) 0 100% / 0 1px no-repeat;
-  transition: background-size var(--hover-duration) var(--motion-ease);
 }
 
-a.collection-tile:hover .collection-tile__title {
-  background-size: 100% 1px;
+/* No underline on the cards in any state: hover feedback is the image zoom alone.
+   Scoped to the cards, so links elsewhere keep their own underline styles. */
+.collection-tile,
+.collection-tile:hover,
+.collection-tile:focus-visible,
+.collection-tile :is(.collection-tile__title, .collection-tile__count) {
+  text-decoration: none;
+  border-block-end: 0;
+  background-image: none;
+}
+
+/* Keyboard focus: a ring around the whole card instead. */
+.collection-tile:focus-visible {
+  outline: 1px solid var(--color-foreground);
+  outline-offset: 4px;
 }
 
 .collection-list--text-center .collection-tile__info {
@@ -179,7 +189,6 @@ a.collection-tile:hover .collection-tile__title {
 
 .collection-list--text-center .collection-tile__title {
   justify-self: center;
-  background-position: 50% 100%;
 }
 
 /* ---------- Info on the image, vertically centered ---------- */
@@ -197,8 +206,9 @@ a.collection-tile:hover .collection-tile__title {
   align-self: center;
   padding: clamp(0.75rem, 6%, 1.5rem);
   color: #fff;
-  /* A soft glow, not a hard shadow: keeps white text legible on busy photos at low overlay. */
-  text-shadow: 0 0 1rem rgb(0 0 0 / 0.35);
+  /* A tight, light shadow on the letters only: it helps white text on busy photos at low
+     overlay values without shading the image around it. */
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   --color-muted: rgb(255 255 255 / 0.9);
 }
 
@@ -209,14 +219,15 @@ a.collection-tile:hover .collection-tile__title {
   overflow: hidden;
 }
 
-/* A quiet shade over the image, only when there is text to read. It never goes fully
-   clear, so white text keeps its contrast on light images. */
-.collection-list--info-overlay .collection-tile--has-info .collection-tile__media::after {
+/* The shade over the image is exactly the "Overlay opacity" setting (30 = 0.3). At 0 the
+   section has no has-overlay class, so no shade renders at all. It sits above a card's
+   video too, so image and video cards look the same. */
+.collection-list--has-overlay.collection-list--info-overlay .collection-tile--has-info .collection-tile__media::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgb(0 0 0 / max(var(--overlay, 0.3), 0.2));
+  background: rgb(0 0 0 / var(--overlay));
   pointer-events: none;
 }
 
