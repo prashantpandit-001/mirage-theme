@@ -35,7 +35,7 @@
 
 {%- if announcements.size > 0 -%}
   <aside
-    class="announcement color-{{ section.settings.color_scheme }} announcement--{{ mode }}"
+    class="announcement color-{{ section.settings.color_scheme }} announcement--{{ mode }}{% if mode == 'marquee' %} announcement--{{ section.settings.direction }}{% if section.settings.edge_fade %} announcement--fade{% endif %}{% endif %}{% if section.settings.pause_on_hover %} announcement--hover-pause{% endif %}"
     aria-label="{{ 'sections.announcement.label' | t }}"
     style="--marquee-speed: {{ section.settings.speed }}s;"
   >
@@ -65,6 +65,7 @@
           {%- endfor -%}
         </div>
       </div>
+      {%- if section.settings.show_pause -%}
       <div class="announcement__toggle">
         <input type="checkbox" id="AnnouncementPause-{{ section.id }}" class="visually-hidden announcement__pause-input">
         <label for="AnnouncementPause-{{ section.id }}" class="icon-button announcement__pause">
@@ -73,6 +74,7 @@
           <span class="visually-hidden">{{ 'accessibility.pause_announcements' | t }}</span>
         </label>
       </div>
+      {%- endif -%}
     {%- elsif mode == 'rotate' -%}
       <announcement-rotator class="announcement__rotator page-width" data-interval="{{ section.settings.interval | times: 1000 }}">
         {%- if announcements.size > 1 -%}
@@ -152,6 +154,39 @@
       "label": "t:sections.announcement_bar.settings.speed.label",
       "info": "t:sections.announcement_bar.settings.speed.info",
       "default": 40,
+      "visible_if": "{{ section.settings.mode == 'marquee' }}"
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "t:sections.announcement_bar.settings.direction.label",
+      "options": [
+        { "value": "left", "label": "t:options.alignment.left" },
+        { "value": "right", "label": "t:options.alignment.right" }
+      ],
+      "default": "left",
+      "visible_if": "{{ section.settings.mode == 'marquee' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "edge_fade",
+      "label": "t:sections.announcement_bar.settings.edge_fade.label",
+      "default": true,
+      "visible_if": "{{ section.settings.mode == 'marquee' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "t:sections.announcement_bar.settings.pause_on_hover.label",
+      "default": true,
+      "visible_if": "{{ section.settings.mode != 'static' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pause",
+      "label": "t:sections.announcement_bar.settings.show_pause.label",
+      "info": "t:sections.announcement_bar.settings.show_pause.info",
+      "default": true,
       "visible_if": "{{ section.settings.mode == 'marquee' }}"
     },
     {

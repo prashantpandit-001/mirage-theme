@@ -633,6 +633,19 @@
           "options__slash": "Slash",
           "options__block": "Block-print motif",
           "options__none": "None"
+        },
+        "direction": {
+          "label": "Direction"
+        },
+        "edge_fade": {
+          "label": "Fade the edges"
+        },
+        "pause_on_hover": {
+          "label": "Pause on hover and focus"
+        },
+        "show_pause": {
+          "label": "Show pause button",
+          "info": "Lets visitors stop moving text. Recommended for accessibility."
         }
       },
       "blocks": {

@@ -130,13 +130,10 @@
 }
 
 .announcement__toggle {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block: 0;
+  flex: none;
   display: flex;
   align-items: center;
   padding-inline: 0.25rem 0.5rem;
-  background: var(--color-background);
 }
 
 .announcement__pause {
@@ -164,9 +161,20 @@
 }
 
 .announcement:has(.announcement__pause-input:checked) .announcement__track,
-.announcement:hover .announcement__track,
-.announcement:focus-within .announcement__track {
+.announcement--hover-pause:hover .announcement__track,
+.announcement--hover-pause:focus-within .announcement__track {
   animation-play-state: paused;
+}
+
+/* Moving right plays the same loop backwards, so the seam stays invisible. */
+.announcement--right .announcement__track {
+  animation-direction: reverse;
+}
+
+/* Soft fade at both edges (mask only, no extra elements). */
+.announcement--fade .announcement__viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
 }
 
 .announcement__static {
@@ -202,19 +210,38 @@
   }
 }
 
+/* Reduced motion: no movement. The original messages sit still, centered; copies are hidden. */
 @media (prefers-reduced-motion: reduce) {
   .announcement__track {
+    flex-wrap: wrap;
+    justify-content: center;
+    flex-shrink: 1;
+    width: 100%;
     animation: none;
   }
 
   .announcement__track[aria-hidden='true'],
+  .announcement__item--repeat,
   .announcement__toggle {
     display: none;
   }
 
   .announcement__marquee {
     width: 100%;
-    overflow-x: auto;
+  }
+
+  .announcement--fade .announcement__viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .announcement__track {
+    gap: 0.25rem 2rem;
+    padding-block: 0.5rem;
+  }
+
+  .announcement__track .announcement__separator {
+    display: none;
   }
 }
 
