@@ -232,8 +232,8 @@ Page, blog, article, search, 404, gift card, password
 - [ ] O.10 Documented storefront events for developers and apps (`cart:add`, `cart:updated`, `variant:change`, `cart:open`, `cart:close`, `cart:refresh`)
 
 ## Gap plan items (added after market research)
-- [ ] G.1 Terms and conditions checkbox before checkout (cart drawer and cart page, optional)
-- [ ] G.2 Visible breadcrumbs (theme setting) on product and collection pages
+- [x] G.1 Terms and conditions checkbox before checkout (cart drawer and cart page, optional)
+- [x] G.2 Visible breadcrumbs (theme setting) on product and collection pages
 - [ ] G.3 Collapsible content (FAQ) section with optional FAQPage structured data
 - [ ] G.4 Article structured data on blog posts
 - [ ] G.5 Apps section (generic `@app` container) available on every template
@@ -247,3 +247,14 @@ Page, blog, article, search, 404, gift card, password
 - [ ] G.13 Audit: every `settings.*` used in Liquid exists in the schema
 - [ ] G.14 Audit: Product structured data includes a Brand object and validates in the Rich Results test
 - [ ] G.15 Featured product section with the product information blocks and an app block slot
+- [ ] G.16 Quantity rules and volume pricing shown on the product page, updated per variant (B2B)
+- [ ] G.17 Blog: featured first post, tag filter, RSS link. Article: share links, previous and next article
+- [ ] G.18 App blocks on the account, sign in and create account sections, and in the footer
+- [ ] G.19 Cart drawer cross-sell from complementary recommendations (lazy, hidden when empty)
+- [ ] G.20 Optional shipping rates estimator on the cart page
+- [ ] G.21 Optional SKU and vendor product blocks (SKU updates per variant)
+- [ ] G.22 Collection quick links (sub-collection chips) from a menu
+- [ ] G.23 Opt-in page transitions, disabled under reduced motion
+- [ ] G.24 Audit: strict JSON parse of every config, template, locale and schema block; every color scheme id used exists
+- [ ] G.25 Demo content has no expiring timers or unverifiable shipping or refund promises
+- [ ] G.26 Combined listings tested with the variant picker and documented
