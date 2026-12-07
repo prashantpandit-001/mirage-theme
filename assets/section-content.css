@@ -1,0 +1,40 @@
+/* Content pages: page, contact form, 404, blog and article. */
+.content-header {
+  margin-block-end: clamp(2rem, 5vw, 3.5rem);
+}
+
+.content-header__title {
+  margin: 0;
+}
+
+.content-header .rte {
+  max-width: 40rem;
+}
+
+.content-align-center.content-header .rte {
+  margin-inline: auto;
+}
+
+.contact-form__form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.contact-form__form .button {
+  justify-self: start;
+}
+
+.main-404__inner {
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.main-404__inner :is(h1, p) {
+  margin: 0;
+}
+
+.main-404__search {
+  width: 100%;
+  max-width: 28rem;
+  margin-block: 1rem;
+}

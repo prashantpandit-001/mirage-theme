@@ -360,6 +360,10 @@
         },
         "grid_gap": {
           "label": "Grid spacing"
+        },
+        "show_breadcrumbs": {
+          "label": "Show breadcrumbs",
+          "info": "Shown on product, collection, blog, article and page templates."
         }
       }
     },
@@ -1226,6 +1230,20 @@
     },
     "main_addresses": {
       "name": "Addresses"
+    },
+    "main_page": {
+      "name": "Page"
+    },
+    "main_404": {
+      "name": "Page not found"
+    },
+    "contact_form": {
+      "name": "Contact form",
+      "settings": {
+        "heading": {
+          "default": "Get in touch"
+        }
+      }
     }
   },
   "blocks": {

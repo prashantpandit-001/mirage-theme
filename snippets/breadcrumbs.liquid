@@ -1,0 +1,45 @@
+{%- doc -%}
+  Visible breadcrumb trail for product, collection, blog, article and page templates.
+  Shown when the Show breadcrumbs theme setting is on. The matching BreadcrumbList
+  structured data is output by the structured-data snippet.
+{%- enddoc -%}
+{%- liquid
+  assign parent_title = blank
+  assign parent_url = blank
+  assign current_title = blank
+  case request.page_type
+    when 'product'
+      assign current_title = product.title
+      if collection
+        assign parent_title = collection.title
+        assign parent_url = collection.url
+      endif
+    when 'collection'
+      assign current_title = collection.title
+    when 'blog'
+      assign current_title = blog.title
+    when 'article'
+      assign parent_title = blog.title
+      assign parent_url = blog.url
+      assign current_title = article.title
+    when 'page'
+      assign current_title = page.title
+  endcase
+-%}
+{%- if current_title != blank -%}
+  <nav class="breadcrumbs caption" aria-label="{{ 'general.breadcrumbs.label' | t }}">
+    <ol class="breadcrumbs__list" role="list">
+      <li class="breadcrumbs__item">
+        <a href="{{ routes.root_url }}" class="underline-grow">{{ 'general.breadcrumbs.home' | t }}</a>
+      </li>
+      {%- if parent_title != blank -%}
+        <li class="breadcrumbs__item">
+          <a href="{{ parent_url }}" class="underline-grow">{{ parent_title | escape }}</a>
+        </li>
+      {%- endif -%}
+      <li class="breadcrumbs__item">
+        <span aria-current="page">{{ current_title | escape }}</span>
+      </li>
+    </ol>
+  </nav>
+{%- endif -%}

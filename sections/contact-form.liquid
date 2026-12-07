@@ -1,0 +1,240 @@
+{{ 'section-content.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign prefix = 'ContactForm-' | append: section.id
+  assign id_name = prefix | append: '-name'
+  assign id_email = prefix | append: '-email'
+  assign id_phone = prefix | append: '-phone'
+  assign id_body = prefix | append: '-body'
+  assign l_name = 'contact.form.name' | t
+  assign l_email = 'contact.form.email' | t
+  assign l_phone = 'contact.form.phone' | t
+-%}
+<div
+  class="section contact-form color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+>
+  <div class="page-width--narrow">
+    {%- if s.heading != blank or s.text != blank -%}
+      <div class="content-header content-stack content-align-{{ s.alignment }}">
+        {%- if s.heading != blank -%}
+          <{{ s.heading_tag }} class="content-header__title {{ s.heading_size }}">{{ s.heading }}</{{ s.heading_tag }}>
+        {%- endif -%}
+        {%- if s.text != blank -%}
+          <div class="rte text-{{ s.text_size }} text-muted">{{ s.text }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- form 'contact', id: prefix, class: 'contact-form__form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="form-message" role="status" tabindex="-1" autofocus>
+          {% render 'icon', icon: 'check' %}
+          <span>{{ 'contact.form.success' | t }}</span>
+        </p>
+      {%- endif -%}
+      {% render 'form-errors', form: form, id_prefix: prefix %}
+
+      <div class="form-row">
+        {% render 'form-field', id: id_name, name: 'contact[name]', label: l_name, value: form.name, autocomplete: 'name' %}
+        {% render 'form-field',
+          id: id_email,
+          name: 'contact[email]',
+          type: 'email',
+          label: l_email,
+          value: form.email,
+          autocomplete: 'email',
+          required: true,
+          invalid: form.errors.email
+        %}
+      </div>
+      {% render 'form-field', id: id_phone, name: 'contact[phone]', type: 'tel', label: l_phone, value: form.phone, autocomplete: 'tel' %}
+      <div class="field">
+        <label class="field__label" for="{{ id_body }}">{{ 'contact.form.message' | t }} <span aria-hidden="true">*</span></label>
+        <textarea
+          class="textarea"
+          id="{{ id_body }}"
+          name="contact[body]"
+          rows="6"
+          required
+          aria-required="true"
+          {% if form.errors.body %}aria-invalid="true"{% endif %}
+        >{{ form.body }}</textarea>
+      </div>
+      <p class="caption text-muted">{{ 'contact.form.required' | t }}</p>
+      <button type="submit" class="button">
+        <span>{{ 'contact.form.submit' | t }}</span>
+      </button>
+    {%- endform -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.contact_form.name",
+  "class": "section-contact-form",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "t:sections.contact_form.settings.heading.default"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-m",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.l"
+        },
+        {
+          "value": "heading-2xl",
+          "label": "t:options.size.xl"
+        }
+      ],
+      "default": "heading-l"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:labels.heading_tag",
+      "info": "t:labels.heading_tag_info",
+      "options": [
+        {
+          "value": "h1",
+          "label": "t:options.heading_tag.h1"
+        },
+        {
+          "value": "h2",
+          "label": "t:options.heading_tag.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.heading_tag.h3"
+        },
+        {
+          "value": "p",
+          "label": "t:options.heading_tag.p"
+        }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "0.5"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.contact_form.name"
+    }
+  ]
+}
+{% endschema %}

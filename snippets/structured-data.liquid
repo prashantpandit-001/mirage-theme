@@ -1,6 +1,6 @@
 {%- doc -%}
   Outputs JSON-LD structured data: Organization and WebSite on the home page,
-  Product on product pages, and BreadcrumbList on product, collection, page and article pages.
+  Product on product pages, and BreadcrumbList on product, collection, blog, page and article pages.
 {%- enddoc -%}
 {%- if request.page_type == 'index' -%}
   {%- liquid
@@ -65,6 +65,9 @@
     when 'collection'
       assign crumb_name = collection.title
       assign crumb_url = collection.url
+    when 'blog'
+      assign crumb_name = blog.title
+      assign crumb_url = blog.url
     when 'page'
       assign crumb_name = page.title
       assign crumb_url = page.url

@@ -26,18 +26,18 @@
   assign l_phone = 'customers.addresses.phone' | t
 -%}
 {% render 'form-errors', form: form %}
-<div class="customer__row">
+<div class="form-row">
   {% render 'form-field', id: id_first_name, name: 'address[first_name]', label: l_first, value: form.first_name, autocomplete: 'given-name' %}
   {% render 'form-field', id: id_last_name, name: 'address[last_name]', label: l_last, value: form.last_name, autocomplete: 'family-name' %}
 </div>
 {% render 'form-field', id: id_company, name: 'address[company]', label: l_company, value: form.company, autocomplete: 'organization' %}
 {% render 'form-field', id: id_address1, name: 'address[address1]', label: l_address1, value: form.address1, autocomplete: 'address-line1' %}
 {% render 'form-field', id: id_address2, name: 'address[address2]', label: l_address2, value: form.address2, autocomplete: 'address-line2' %}
-<div class="customer__row">
+<div class="form-row">
   {% render 'form-field', id: id_city, name: 'address[city]', label: l_city, value: form.city, autocomplete: 'address-level2' %}
   {% render 'form-field', id: id_zip, name: 'address[zip]', label: l_zip, value: form.zip, autocomplete: 'postal-code' %}
 </div>
-<div class="customer__row" data-address-region>
+<div class="form-row" data-address-region>
   <div class="field">
     <label class="field__label" for="{{ p }}-country">{{ 'customers.addresses.country' | t }}</label>
     <select class="select" id="{{ p }}-country" name="address[country]" autocomplete="country-name" data-default="{{ form.country | escape }}" data-address-country>

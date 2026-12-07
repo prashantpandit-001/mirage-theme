@@ -24,6 +24,9 @@
   data-product-root
   data-recently-viewed-url="{{ product.url }}"
 >
+  {%- if settings.show_breadcrumbs -%}
+    <div class="page-width">{% render 'breadcrumbs' %}</div>
+  {%- endif -%}
   <div class="page-width main-product__grid">
     <div class="main-product__media">
       {% render 'product-media-gallery',

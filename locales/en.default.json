@@ -1,9 +1,4 @@
 {
-  "404": {
-    "title": "404",
-    "not_found": "Page not found.",
-    "back_to_shopping": "Back to shopping"
-  },
   "blog": {
     "article_comments": "Comments",
     "article_metadata_html": "{{ date }} by {{ author }}",
@@ -407,6 +402,22 @@
     },
     "product_size_guide": {
       "empty": "Choose a page or add text for the size guide."
+    }
+  },
+  "not_found": {
+    "label": "Error 404",
+    "title": "This page has wandered off",
+    "text": "The page you are looking for does not exist or has moved. Try a search or keep browsing."
+  },
+  "contact": {
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone number",
+      "message": "Message",
+      "required": "Fields marked * are required.",
+      "submit": "Send message",
+      "success": "Thank you. We received your message and will reply soon."
     }
   }
 }

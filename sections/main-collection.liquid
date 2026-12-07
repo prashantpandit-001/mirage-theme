@@ -46,6 +46,9 @@
     data-form="{{ form_id }}"
     data-drawer="{{ drawer_id }}"
   >
+    {%- if settings.show_breadcrumbs -%}
+      <div class="page-width">{% render 'breadcrumbs' %}</div>
+    {%- endif -%}
     {%- if s.show_header -%}
       {%- assign show_image = false -%}
       {%- if s.show_image and collection.image -%}{%- assign show_image = true -%}{%- endif -%}
