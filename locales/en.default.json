@@ -74,13 +74,6 @@
     "password": "Password",
     "enter": "Enter"
   },
-  "search": {
-    "title": "Search",
-    "placeholder": "Search articles, pages, or products",
-    "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
-  },
   "general": {
     "error_generic": "Something went wrong. Please try again.",
     "meta": {
@@ -290,7 +283,21 @@
       "products": "Products",
       "no_results": "No results found for \"{{ terms }}\".",
       "search_for": "Search for \"{{ terms }}\"",
-      "results_count": "{{ count }} results"
+      "results_count": "{{ count }} results",
+      "results_for": "Results for \"{{ terms }}\"",
+      "no_results_hint": "Check the spelling or try a broader word.",
+      "results_found": {
+        "one": "{{ count }} result",
+        "other": "{{ count }} results"
+      },
+      "view_results": {
+        "one": "View {{ count }} result",
+        "other": "View {{ count }} results"
+      },
+      "types": {
+        "article": "Article",
+        "page": "Page"
+      }
     },
     "collection": {
       "empty": "This collection is empty"

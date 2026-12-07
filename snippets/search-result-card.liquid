@@ -1,0 +1,37 @@
+{%- doc -%}
+  Card for an article or page in search results. Products use the product card.
+
+  @param {object} result - An article or page search result
+  @param {string} [sizes] - The sizes attribute for the image
+{%- enddoc -%}
+{%- liquid
+  assign image = nil
+  assign excerpt = result.content
+  if result.object_type == 'article'
+    assign image = result.image
+    assign excerpt = result.excerpt_or_content
+  endif
+  assign excerpt = excerpt | strip_html | truncatewords: 24
+-%}
+<article class="card result-card{% unless image %} result-card--text{% endunless %}">
+  {%- if image -%}
+    <div class="card__media media media--shaped ratio-{{ settings.card_image_ratio }}">
+      {% render 'responsive-image', image: image, sizes: sizes %}
+    </div>
+  {%- endif -%}
+  <div class="card__info">
+    <p class="label result-card__type">
+      {%- if result.object_type == 'article' -%}
+        {{- 'templates.search.types.article' | t -}}
+      {%- else -%}
+        {{- 'templates.search.types.page' | t -}}
+      {%- endif -%}
+    </p>
+    <h2 class="card__title">
+      <a href="{{ result.url }}" class="card__link">{{ result.title | escape }}</a>
+    </h2>
+    {%- if excerpt != blank -%}
+      <p class="result-card__excerpt caption text-muted">{{ excerpt }}</p>
+    {%- endif -%}
+  </div>
+</article>
