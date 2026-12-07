@@ -135,9 +135,32 @@
         "spacing_top": "0.5",
         "spacing_bottom": "1"
       }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "intent": "related",
+        "products_to_show": 4,
+        "columns": 4,
+        "heading": "You may also like",
+        "alignment": "center",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "recently_viewed": {
+      "type": "recently-viewed",
+      "settings": {
+        "products_to_show": 4,
+        "columns": 4,
+        "heading": "Recently viewed",
+        "alignment": "center",
+        "color_scheme": "scheme-2"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "recommendations",
+    "recently_viewed"
   ]
 }
