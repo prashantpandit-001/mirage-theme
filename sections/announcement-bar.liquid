@@ -1,32 +1,17 @@
 {%- liquid
   assign announcements = section.blocks | where: 'type', 'announcement'
   assign mode = section.settings.mode
-  # Free shipping message: only in the store currency, so the amount is never a wrong conversion.
-  assign show_shipping = false
-  assign threshold = settings.free_shipping_threshold | default: 0 | times: 100
-  if section.settings.show_free_shipping and threshold > 0 and cart.currency.iso_code == shop.currency
-    assign show_shipping = true
-    assign threshold_money = threshold | money
+  assign rotating = false
+  if mode == 'rotate' and announcements.size > 1
+    assign rotating = true
   endif
-  assign message_count = announcements.size
-  if show_shipping
-    assign message_count = message_count | plus: 1
+  assign autoplay = false
+  if rotating and section.settings.autoplay
+    assign autoplay = true
   endif
 
-  assign show_bar = true
-  if message_count == 0
-    assign show_bar = false
-  endif
-  if section.settings.show_on == 'home' and template.name != 'index'
-    assign show_bar = false
-  endif
-  assign dismiss_key = 'jaipur:announcement-dismissed:' | append: section.id
-
-  # The scrolling loop repeats the messages until one copy is wider than a large screen.
+  # The loop repeats the messages until one copy is wider than a large screen.
   assign message_chars = 0
-  if show_shipping
-    assign message_chars = 40
-  endif
   for block in announcements
     assign plain = block.settings.text | strip_html
     assign message_chars = message_chars | plus: plain.size | plus: 12
@@ -38,185 +23,109 @@
 -%}
 
 {%- capture separator -%}
-  {%- case section.settings.separator -%}
-    {%- when 'star' -%}
-      <svg viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M8 1.5 9.3 6.7 14.5 8 9.3 9.3 8 14.5 6.7 9.3 1.5 8 6.7 6.7z" fill="currentColor"/></svg>
-    {%- when 'block' -%}
+  <span class="announcement__separator" aria-hidden="true">
+    {%- if settings.divider_style == 'block_print' -%}
       <svg viewBox="0 0 20 20" width="20" height="20" focusable="false" fill="currentColor">
         <circle cx="10" cy="10" r="2"/>
         <ellipse cx="10" cy="4.6" rx="1.6" ry="2.6"/><ellipse cx="10" cy="15.4" rx="1.6" ry="2.6"/>
         <ellipse cx="4.6" cy="10" rx="2.6" ry="1.6"/><ellipse cx="15.4" cy="10" rx="2.6" ry="1.6"/>
-        <circle cx="5" cy="5" r=".9"/><circle cx="15" cy="5" r=".9"/><circle cx="5" cy="15" r=".9"/><circle cx="15" cy="15" r=".9"/>
       </svg>
-  {%- endcase -%}
-{%- endcapture -%}
-
-{%- capture shipping_message -%}
-  <span class="announcement__message">
-    {%- render 'icon', icon: 'truck', class: 'announcement__icon' -%}
-    <span class="announcement__text">{{ 'sections.announcement.free_shipping' | t: amount: threshold_money }}</span>
+    {%- endif -%}
   </span>
 {%- endcapture -%}
 
-{%- capture separator_markup -%}
-  {%- if section.settings.separator != 'none' -%}
-    <span class="announcement__separator announcement__separator--{{ section.settings.separator }}" aria-hidden="true">
-      {{- separator -}}
-    </span>
-  {%- endif -%}
-{%- endcapture -%}
-
-{%- if show_bar -%}
+{%- if announcements.size > 0 -%}
   {{ 'section-announcement.css' | asset_url | stylesheet_tag }}
-  {%- if mode == 'rotate' or section.settings.dismissible -%}
+  {%- if rotating -%}
     <script src="{{ 'announcement.js' | asset_url }}" type="module"></script>
   {%- endif -%}
-  {%- if section.settings.dismissible and request.design_mode == false -%}
-    {%- comment -%} Runs before the bar is drawn, so a dismissed bar never flashes or shifts the page. {%- endcomment -%}
-    <script>
-      try {
-        if (sessionStorage.getItem('{{ dismiss_key }}')) document.documentElement.classList.add('announcement-dismissed');
-      } catch (error) {}
-    </script>
-  {%- endif -%}
+
   <aside
-    class="announcement color-{{ section.settings.color_scheme }} announcement--{{ mode }}{% if mode == 'marquee' %} announcement--{{ section.settings.direction }}{% if section.settings.edge_fade %} announcement--fade{% endif %}{% endif %}{% if section.settings.pause_on_hover %} announcement--hover-pause{% endif %} announcement--{{ section.settings.bar_size }} announcement--text-{{ section.settings.text_size }} announcement--spacing-{{ section.settings.letter_spacing }}{% if section.settings.uppercase %} announcement--uppercase{% endif %}{% if section.settings.show_border %} announcement--border{% endif %}{% if section.settings.sticky == 'header' %} announcement--sticky{% endif %}{% if section.settings.devices != 'both' %} announcement--{{ section.settings.devices }}-only{% endif %}{% if section.settings.dismissible %} announcement--dismissible{% endif %}"
+    class="announcement announcement--{{ mode }} color-{{ section.settings.color_scheme }}"
     aria-label="{{ 'sections.announcement.label' | t }}"
-    style="--marquee-speed: {{ section.settings.speed }}s; --announcement-align: {{ section.settings.text_alignment }};"
+    {% if mode == 'marquee' %}
+      style="--marquee-speed: {{ section.settings.speed }}s;"
+    {% endif %}
   >
-    {%- if section.settings.show_social -%}
-      <div class="announcement__utility announcement__utility--start">
-        {%- render 'social-icons' -%}
-      </div>
-    {%- endif -%}
-    {%- if mode == 'marquee' -%}
-      <div class="announcement__viewport">
-        <div class="announcement__marquee">
-          {%- for copy in (1..2) -%}
-            <ul class="announcement__track" role="list" {% unless forloop.first %}aria-hidden="true" inert{% endunless %}>
-              {%- for i in (1..repeats) -%}
-                {%- assign is_original = false -%}
-                {%- if forloop.parentloop.first and forloop.first -%}{%- assign is_original = true -%}{%- endif -%}
-                {%- if show_shipping -%}
-                  <li
-                    class="announcement__item{% unless is_original %} announcement__item--repeat{% endunless %}"
-                    {% if is_original == false and forloop.parentloop.first %}aria-hidden="true" inert{% endif %}
-                  >
-                    {{- shipping_message -}}
-                    {{- separator_markup -}}
-                  </li>
-                {%- endif -%}
-                {%- for block in announcements -%}
-                  <li
-                    class="announcement__item{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}{% unless is_original %} announcement__item--repeat{% endunless %}"
-                    {% if is_original %}{{ block.shopify_attributes }}{% elsif forloop.parentloop.parentloop.first %}aria-hidden="true" inert{% endif %}
-                  >
-                    {% render 'announcement-message', block: block %}
-                    {{- separator_markup -}}
-                  </li>
+    {%- case mode -%}
+      {%- when 'marquee' -%}
+        <div class="announcement__viewport">
+          <div class="announcement__marquee">
+            {%- for copy in (1..2) -%}
+              <ul class="announcement__track" role="list" {% unless forloop.first %}aria-hidden="true" inert{% endunless %}>
+                {%- for i in (1..repeats) -%}
+                  {%- assign is_original = false -%}
+                  {%- if forloop.parentloop.first and forloop.first -%}{%- assign is_original = true -%}{%- endif -%}
+                  {%- for block in announcements -%}
+                    <li
+                      class="announcement__item{% unless is_original %} announcement__item--copy{% endunless %}"
+                      {% if is_original %}{{ block.shopify_attributes }}{% elsif forloop.parentloop.parentloop.first %}aria-hidden="true" inert{% endif %}
+                    >
+                      {% render 'announcement-message', block: block %}
+                      {{- separator -}}
+                    </li>
+                  {%- endfor -%}
                 {%- endfor -%}
-              {%- endfor -%}
-            </ul>
-          {%- endfor -%}
+              </ul>
+            {%- endfor -%}
+          </div>
         </div>
-      </div>
-      {%- if section.settings.show_pause -%}
-      <div class="announcement__toggle">
         <input type="checkbox" id="AnnouncementPause-{{ section.id }}" class="visually-hidden announcement__pause-input">
         <label for="AnnouncementPause-{{ section.id }}" class="icon-button announcement__pause">
           <span class="announcement__icon-pause">{% render 'icon', icon: 'pause' %}</span>
           <span class="announcement__icon-play">{% render 'icon', icon: 'play' %}</span>
           <span class="visually-hidden">{{ 'accessibility.pause_announcements' | t }}</span>
         </label>
-      </div>
-      {%- endif -%}
-    {%- elsif mode == 'rotate' -%}
-      {%- liquid
-        assign autoplay = section.settings.autoplay
-        if message_count < 2
-          assign autoplay = false
-        endif
-      -%}
-      <announcement-rotator
-        class="announcement__rotator page-width announcement__rotator--{{ section.settings.transition }}"
-        {% if autoplay %}data-autoplay data-interval="{{ section.settings.interval | times: 1000 }}"{% endif %}
-        {% if section.settings.pause_on_hover %}data-hover-pause{% endif %}
-      >
-        {%- if message_count > 1 and section.settings.show_arrows -%}
-          <button type="button" class="icon-button announcement__arrow" data-rotate="-1">
-            {% render 'icon', icon: 'chevron-left' %}
-            <span class="visually-hidden">{{ 'sections.announcement.previous' | t }}</span>
-          </button>
-        {%- endif -%}
-        <ul class="announcement__slides" role="list" aria-live="{% if autoplay %}off{% else %}polite{% endif %}" data-slides>
-          {%- if show_shipping -%}
-            <li class="announcement__slide is-active">{{ shipping_message }}</li>
+
+      {%- when 'rotate' -%}
+        <announcement-rotator
+          class="announcement__rotator page-width"
+          {% if autoplay %}
+            data-interval="{{ section.settings.interval | times: 1000 }}"
+          {% endif %}
+        >
+          {%- if rotating -%}
+            <button type="button" class="icon-button announcement__control" data-rotate="-1">
+              {% render 'icon', icon: 'chevron-left' %}
+              <span class="visually-hidden">{{ 'sections.announcement.previous' | t }}</span>
+            </button>
           {%- endif -%}
+          <ul class="announcement__slides" role="list" aria-live="{% if autoplay %}off{% else %}polite{% endif %}">
+            {%- for block in announcements -%}
+              <li
+                class="announcement__slide{% if forloop.first %} is-active{% endif %}"
+                {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+                {{ block.shopify_attributes }}
+              >
+                {% render 'announcement-message', block: block %}
+              </li>
+            {%- endfor -%}
+          </ul>
+          {%- if rotating -%}
+            <button type="button" class="icon-button announcement__control" data-rotate="1">
+              {% render 'icon', icon: 'chevron-right' %}
+              <span class="visually-hidden">{{ 'sections.announcement.next' | t }}</span>
+            </button>
+          {%- endif -%}
+          {%- if autoplay -%}
+            <button type="button" class="icon-button announcement__control announcement__pause" data-pause aria-pressed="false">
+              <span class="announcement__icon-pause">{% render 'icon', icon: 'pause' %}</span>
+              <span class="announcement__icon-play">{% render 'icon', icon: 'play' %}</span>
+              <span class="visually-hidden">{{ 'accessibility.pause_announcements' | t }}</span>
+            </button>
+          {%- endif -%}
+        </announcement-rotator>
+
+      {%- else -%}
+        <ul class="announcement__static page-width" role="list">
           {%- for block in announcements -%}
-            {%- liquid
-              assign active = false
-              if forloop.first and show_shipping == false
-                assign active = true
-              endif
-            -%}
-            <li
-              class="announcement__slide{% if active %} is-active{% endif %}{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
-              {% unless active %}aria-hidden="true" inert{% endunless %}
-              {{ block.shopify_attributes }}
-            >
+            <li class="announcement__item" {{ block.shopify_attributes }}>
               {% render 'announcement-message', block: block %}
+              {%- unless forloop.last -%}{{ separator }}{%- endunless -%}
             </li>
           {%- endfor -%}
         </ul>
-        {%- if message_count > 1 and section.settings.show_arrows -%}
-          <button type="button" class="icon-button announcement__arrow" data-rotate="1">
-            {% render 'icon', icon: 'chevron-right' %}
-            <span class="visually-hidden">{{ 'sections.announcement.next' | t }}</span>
-          </button>
-        {%- endif -%}
-        {%- if autoplay and section.settings.show_pause -%}
-          <button type="button" class="icon-button announcement__pause" data-pause aria-pressed="false">
-            <span class="announcement__icon-pause">{% render 'icon', icon: 'pause' %}</span>
-            <span class="announcement__icon-play">{% render 'icon', icon: 'play' %}</span>
-            <span class="visually-hidden">{{ 'accessibility.pause_announcements' | t }}</span>
-          </button>
-        {%- endif -%}
-      </announcement-rotator>
-    {%- else -%}
-      <ul class="announcement__static page-width" role="list">
-        {%- if show_shipping -%}
-          <li class="announcement__item">
-            {{- shipping_message -}}
-            {%- if announcements.size > 0 -%}{{ separator_markup }}{%- endif -%}
-          </li>
-        {%- endif -%}
-        {%- for block in announcements -%}
-          <li
-            class="announcement__item{% if block.settings.use_scheme %} announcement__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
-            {{ block.shopify_attributes }}
-          >
-            {% render 'announcement-message', block: block %}
-            {%- unless forloop.last -%}{{ separator_markup }}{%- endunless -%}
-          </li>
-        {%- endfor -%}
-      </ul>
-    {%- endif -%}
-    {%- if section.settings.show_country or section.settings.show_language -%}
-      <div class="announcement__utility announcement__utility--end">
-        {%- liquid
-          assign form_id = 'AnnouncementLocalization-' | append: section.id
-          render 'localization-form', id: form_id, show_country: section.settings.show_country, show_language: section.settings.show_language, compact: true
-        -%}
-      </div>
-    {%- endif -%}
-    {%- if section.settings.dismissible -%}
-      <announcement-dismiss class="announcement__close-wrap" data-key="{{ dismiss_key }}">
-        <button type="button" class="icon-button announcement__close">
-          {% render 'icon', icon: 'close' %}
-          <span class="visually-hidden">{{ 'sections.announcement.close' | t }}</span>
-        </button>
-      </announcement-dismiss>
-    {%- endif -%}
+    {%- endcase -%}
   </aside>
 {%- endif -%}
 
@@ -224,7 +133,7 @@
 {
   "name": "t:sections.announcement_bar.name",
   "class": "section-announcement",
-  "max_blocks": 10,
+  "max_blocks": 5,
   "settings": [
     {
       "type": "select",
@@ -232,159 +141,16 @@
       "label": "t:sections.announcement_bar.settings.mode.label",
       "options": [
         { "value": "marquee", "label": "t:sections.announcement_bar.settings.mode.options__1.label" },
-        { "value": "static", "label": "t:sections.announcement_bar.settings.mode.options__2.label" },
-        { "value": "rotate", "label": "t:sections.announcement_bar.settings.mode.options__3.label" }
+        { "value": "rotate", "label": "t:sections.announcement_bar.settings.mode.options__3.label" },
+        { "value": "static", "label": "t:sections.announcement_bar.settings.mode.options__2.label" }
       ],
-      "default": "rotate"
+      "default": "marquee"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-2"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.announcement_bar.settings.header_appearance.content"
-    },
-    {
-      "type": "select",
-      "id": "bar_size",
-      "label": "t:sections.announcement_bar.settings.bar_size.label",
-      "options": [
-        { "value": "compact", "label": "t:sections.announcement_bar.settings.bar_size.options__compact" },
-        { "value": "standard", "label": "t:sections.announcement_bar.settings.bar_size.options__standard" },
-        { "value": "spacious", "label": "t:sections.announcement_bar.settings.bar_size.options__spacious" }
-      ],
-      "default": "standard"
-    },
-    {
-      "type": "select",
-      "id": "text_size",
-      "label": "t:labels.text_size",
-      "options": [
-        { "value": "s", "label": "t:options.size.s" },
-        { "value": "m", "label": "t:options.size.m" },
-        { "value": "l", "label": "t:options.size.l" }
-      ],
-      "default": "s"
-    },
-    {
-      "type": "select",
-      "id": "letter_spacing",
-      "label": "t:sections.announcement_bar.settings.letter_spacing.label",
-      "options": [
-        { "value": "normal", "label": "t:sections.announcement_bar.settings.letter_spacing.options__normal" },
-        { "value": "wide", "label": "t:sections.announcement_bar.settings.letter_spacing.options__wide" },
-        { "value": "wider", "label": "t:sections.announcement_bar.settings.letter_spacing.options__wider" }
-      ],
-      "default": "wide"
-    },
-    {
-      "type": "checkbox",
-      "id": "uppercase",
-      "label": "t:sections.announcement_bar.settings.uppercase.label",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_border",
-      "label": "t:sections.announcement_bar.settings.show_border.label",
-      "info": "t:sections.announcement_bar.settings.show_border.info",
-      "default": false
-    },
-    {
-      "type": "select",
-      "id": "text_alignment",
-      "label": "t:labels.alignment",
-      "options": [
-        { "value": "flex-start", "label": "t:options.alignment.left" },
-        { "value": "center", "label": "t:options.alignment.center" },
-        { "value": "flex-end", "label": "t:options.alignment.right" }
-      ],
-      "default": "center",
-      "visible_if": "{{ section.settings.mode == 'static' }}"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.announcement_bar.settings.header_behavior.content"
-    },
-    {
-      "type": "select",
-      "id": "sticky",
-      "label": "t:sections.announcement_bar.settings.sticky.label",
-      "options": [
-        { "value": "scroll", "label": "t:sections.announcement_bar.settings.sticky.options__scroll" },
-        { "value": "header", "label": "t:sections.announcement_bar.settings.sticky.options__header" }
-      ],
-      "default": "scroll",
-      "info": "t:sections.announcement_bar.settings.sticky.info"
-    },
-    {
-      "type": "checkbox",
-      "id": "dismissible",
-      "label": "t:sections.announcement_bar.settings.dismissible.label",
-      "info": "t:sections.announcement_bar.settings.dismissible.info",
-      "default": false
-    },
-    {
-      "type": "select",
-      "id": "show_on",
-      "label": "t:sections.announcement_bar.settings.show_on.label",
-      "options": [
-        { "value": "all", "label": "t:sections.announcement_bar.settings.show_on.options__all" },
-        { "value": "home", "label": "t:sections.announcement_bar.settings.show_on.options__home" }
-      ],
-      "default": "all"
-    },
-    {
-      "type": "select",
-      "id": "devices",
-      "label": "t:sections.announcement_bar.settings.devices.label",
-      "options": [
-        { "value": "both", "label": "t:sections.announcement_bar.settings.devices.options__both" },
-        { "value": "desktop", "label": "t:sections.announcement_bar.settings.devices.options__desktop" },
-        { "value": "mobile", "label": "t:sections.announcement_bar.settings.devices.options__mobile" }
-      ],
-      "default": "both"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.announcement_bar.settings.header_extras.content",
-      "info": "t:sections.announcement_bar.settings.header_extras.info"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_free_shipping",
-      "label": "t:sections.announcement_bar.settings.show_free_shipping.label",
-      "info": "t:sections.announcement_bar.settings.show_free_shipping.info",
-      "default": false
-    },
-    {
-      "type": "checkbox",
-      "id": "show_social",
-      "label": "t:sections.announcement_bar.settings.show_social.label",
-      "info": "t:sections.announcement_bar.settings.show_social.info",
-      "default": false
-    },
-    {
-      "type": "checkbox",
-      "id": "show_country",
-      "label": "t:labels.show_country_selector",
-      "info": "t:sections.announcement_bar.settings.show_country.info",
-      "default": false
-    },
-    {
-      "type": "checkbox",
-      "id": "show_language",
-      "label": "t:labels.show_language_selector",
-      "info": "t:sections.announcement_bar.settings.show_language.info",
-      "default": false
-    },
-    {
-      "type": "header",
-      "content": "t:sections.announcement_bar.settings.header_marquee.content",
-      "visible_if": "{{ section.settings.mode == 'marquee' }}"
     },
     {
       "type": "range",
@@ -397,44 +163,6 @@
       "info": "t:sections.announcement_bar.settings.speed.info",
       "default": 40,
       "visible_if": "{{ section.settings.mode == 'marquee' }}"
-    },
-    {
-      "type": "select",
-      "id": "direction",
-      "label": "t:sections.announcement_bar.settings.direction.label",
-      "options": [
-        { "value": "left", "label": "t:options.alignment.left" },
-        { "value": "right", "label": "t:options.alignment.right" }
-      ],
-      "default": "left",
-      "visible_if": "{{ section.settings.mode == 'marquee' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "edge_fade",
-      "label": "t:sections.announcement_bar.settings.edge_fade.label",
-      "default": true,
-      "visible_if": "{{ section.settings.mode == 'marquee' }}"
-    },
-    {
-      "type": "select",
-      "id": "separator",
-      "label": "t:sections.announcement_bar.settings.separator.label",
-      "options": [
-        { "value": "dot", "label": "t:sections.announcement_bar.settings.separator.options__dot" },
-        { "value": "diamond", "label": "t:sections.announcement_bar.settings.separator.options__diamond" },
-        { "value": "star", "label": "t:sections.announcement_bar.settings.separator.options__star" },
-        { "value": "slash", "label": "t:sections.announcement_bar.settings.separator.options__slash" },
-        { "value": "block", "label": "t:sections.announcement_bar.settings.separator.options__block" },
-        { "value": "none", "label": "t:sections.announcement_bar.settings.separator.options__none" }
-      ],
-      "default": "diamond",
-      "visible_if": "{{ section.settings.mode != 'rotate' }}"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.announcement_bar.settings.header_rotate.content",
-      "visible_if": "{{ section.settings.mode == 'rotate' }}"
     },
     {
       "type": "checkbox",
@@ -451,46 +179,8 @@
       "step": 1,
       "unit": "s",
       "label": "t:sections.announcement_bar.settings.interval.label",
-      "default": 6,
+      "default": 5,
       "visible_if": "{{ section.settings.mode == 'rotate' and section.settings.autoplay }}"
-    },
-    {
-      "type": "select",
-      "id": "transition",
-      "label": "t:sections.announcement_bar.settings.transition.label",
-      "options": [
-        { "value": "fade", "label": "t:sections.announcement_bar.settings.transition.options__fade" },
-        { "value": "slide", "label": "t:sections.announcement_bar.settings.transition.options__slide" }
-      ],
-      "default": "fade",
-      "visible_if": "{{ section.settings.mode == 'rotate' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_arrows",
-      "label": "t:sections.announcement_bar.settings.show_arrows.label",
-      "default": true,
-      "visible_if": "{{ section.settings.mode == 'rotate' }}"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.announcement_bar.settings.header_motion.content",
-      "visible_if": "{{ section.settings.mode == 'marquee' or section.settings.mode == 'rotate' and section.settings.autoplay }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "pause_on_hover",
-      "label": "t:sections.announcement_bar.settings.pause_on_hover.label",
-      "default": true,
-      "visible_if": "{{ section.settings.mode == 'marquee' or section.settings.mode == 'rotate' and section.settings.autoplay }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_pause",
-      "label": "t:sections.announcement_bar.settings.show_pause.label",
-      "info": "t:sections.announcement_bar.settings.show_pause.info",
-      "default": true,
-      "visible_if": "{{ section.settings.mode == 'marquee' or section.settings.mode == 'rotate' and section.settings.autoplay }}"
     }
   ],
   "blocks": [
@@ -507,37 +197,7 @@
         {
           "type": "url",
           "id": "link",
-          "label": "t:labels.link",
-          "info": "t:sections.announcement_bar.blocks.announcement.settings.link.info"
-        },
-        {
-          "type": "select",
-          "id": "icon",
-          "label": "t:labels.icon",
-          "options": [
-            { "value": "none", "label": "t:options.icon.none" },
-            { "value": "truck", "label": "t:options.icon.truck" },
-            { "value": "return", "label": "t:options.icon.return" },
-            { "value": "gift", "label": "t:options.icon.gift" },
-            { "value": "star", "label": "t:options.icon.star" },
-            { "value": "heart", "label": "t:options.icon.heart" },
-            { "value": "tag", "label": "t:options.icon.tag" },
-            { "value": "sparkle", "label": "t:options.icon.sparkle" }
-          ],
-          "default": "none"
-        },
-        {
-          "type": "checkbox",
-          "id": "use_scheme",
-          "label": "t:sections.announcement_bar.blocks.announcement.settings.use_scheme.label",
-          "default": false
-        },
-        {
-          "type": "color_scheme",
-          "id": "color_scheme",
-          "label": "t:labels.color_scheme",
-          "default": "scheme-4",
-          "visible_if": "{{ block.settings.use_scheme }}"
+          "label": "t:labels.link"
         }
       ]
     }
@@ -546,20 +206,8 @@
     {
       "name": "t:sections.announcement_bar.presets.name",
       "blocks": [
-        {
-          "type": "announcement",
-          "settings": {
-            "text": "Free shipping on orders over $150",
-            "icon": "truck"
-          }
-        },
-        {
-          "type": "announcement",
-          "settings": {
-            "text": "Easy 30-day returns",
-            "icon": "return"
-          }
-        }
+        { "type": "announcement", "settings": { "text": "Free shipping on orders over $150" } },
+        { "type": "announcement", "settings": { "text": "Easy 30-day returns" } }
       ]
     }
   ],

@@ -9,16 +9,14 @@
           "type": "announcement",
           "settings": {
             "text": "Free shipping on orders over $150",
-            "link": "",
-            "icon": "truck"
+            "link": ""
           }
         },
         "announcement-2": {
           "type": "announcement",
           "settings": {
             "text": "Easy 30-day returns",
-            "link": "",
-            "icon": "return"
+            "link": ""
           }
         }
       },
@@ -28,20 +26,10 @@
       ],
       "settings": {
         "mode": "static",
-        "separator": "dot",
         "color_scheme": "scheme-2",
-        "bar_size": "standard",
-        "text_size": "s",
-        "letter_spacing": "normal",
-        "uppercase": false,
-        "show_border": false,
-        "text_alignment": "center",
+        "speed": 40,
         "autoplay": true,
-        "interval": 6,
-        "transition": "fade",
-        "show_arrows": true,
-        "pause_on_hover": true,
-        "show_pause": true
+        "interval": 5
       }
     },
     "header": {

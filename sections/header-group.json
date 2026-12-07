@@ -5,12 +5,40 @@
     "announcement": {
       "type": "announcement-bar",
       "blocks": {
-        "announcement-1": { "type": "announcement", "settings": { "text": "Free shipping on orders over $150", "link": "", "icon": "truck" } },
-        "announcement-2": { "type": "announcement", "settings": { "text": "Easy 30-day returns", "link": "", "icon": "return" } },
-        "announcement-3": { "type": "announcement", "settings": { "text": "New arrivals every week", "link": "", "icon": "sparkle" } }
+        "announcement-1": {
+          "type": "announcement",
+          "settings": {
+            "text": "Free shipping on orders over $150",
+            "link": ""
+          }
+        },
+        "announcement-2": {
+          "type": "announcement",
+          "settings": {
+            "text": "Easy 30-day returns",
+            "link": ""
+          }
+        },
+        "announcement-3": {
+          "type": "announcement",
+          "settings": {
+            "text": "New arrivals every week",
+            "link": ""
+          }
+        }
       },
-      "block_order": ["announcement-1", "announcement-2", "announcement-3"],
-      "settings": { "mode": "marquee", "speed": 40, "direction": "left", "edge_fade": true, "separator": "block", "pause_on_hover": true, "show_pause": true, "color_scheme": "scheme-2", "bar_size": "standard", "text_size": "s", "letter_spacing": "wide", "uppercase": true, "show_border": false }
+      "block_order": [
+        "announcement-1",
+        "announcement-2",
+        "announcement-3"
+      ],
+      "settings": {
+        "mode": "marquee",
+        "color_scheme": "scheme-2",
+        "speed": 40,
+        "autoplay": true,
+        "interval": 5
+      }
     },
     "header": {
       "type": "header",
@@ -27,5 +55,8 @@
       }
     }
   },
-  "order": ["announcement", "header"]
+  "order": [
+    "announcement",
+    "header"
+  ]
 }

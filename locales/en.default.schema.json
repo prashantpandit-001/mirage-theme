@@ -144,13 +144,7 @@
       "truck": "Truck",
       "store": "Store",
       "ruler": "Ruler",
-      "globe": "Globe",
-      "return": "Return arrow",
-      "gift": "Gift",
-      "star": "Star",
-      "heart": "Heart",
-      "tag": "Tag",
-      "sparkle": "Sparkle"
+      "globe": "Globe"
     },
     "picker": {
       "swatch": "Swatches",
@@ -603,7 +597,7 @@
         "mode": {
           "label": "Style",
           "options__1": {
-            "label": "Scrolling marquee"
+            "label": "Marquee"
           },
           "options__2": {
             "label": "Static"
@@ -619,111 +613,8 @@
         "interval": {
           "label": "Change every"
         },
-        "header_marquee": {
-          "content": "Scrolling marquee"
-        },
-        "header_rotate": {
-          "content": "Rotating"
-        },
-        "separator": {
-          "label": "Separator",
-          "options__dot": "Dot",
-          "options__diamond": "Diamond",
-          "options__star": "Star",
-          "options__slash": "Slash",
-          "options__block": "Block-print motif",
-          "options__none": "None"
-        },
-        "direction": {
-          "label": "Direction"
-        },
-        "edge_fade": {
-          "label": "Fade the edges"
-        },
-        "pause_on_hover": {
-          "label": "Pause on hover and focus"
-        },
-        "show_pause": {
-          "label": "Show pause button",
-          "info": "Lets visitors stop moving text. Recommended for accessibility."
-        },
         "autoplay": {
           "label": "Autoplay"
-        },
-        "transition": {
-          "label": "Transition",
-          "options__fade": "Fade",
-          "options__slide": "Slide"
-        },
-        "show_arrows": {
-          "label": "Show previous and next arrows"
-        },
-        "header_motion": {
-          "content": "Motion"
-        },
-        "header_appearance": {
-          "content": "Appearance"
-        },
-        "bar_size": {
-          "label": "Bar size",
-          "options__compact": "Compact",
-          "options__standard": "Standard",
-          "options__spacious": "Spacious"
-        },
-        "letter_spacing": {
-          "label": "Letter spacing",
-          "options__normal": "Normal",
-          "options__wide": "Wide",
-          "options__wider": "Extra wide"
-        },
-        "uppercase": {
-          "label": "Uppercase text"
-        },
-        "show_border": {
-          "label": "Show bottom border",
-          "info": "Uses the border color of the color scheme."
-        },
-        "header_behavior": {
-          "content": "Behavior"
-        },
-        "sticky": {
-          "label": "When scrolling",
-          "options__scroll": "Scroll away with the page",
-          "options__header": "Stay with the header",
-          "info": "Staying with the header works best when the header is sticky."
-        },
-        "dismissible": {
-          "label": "Show close button",
-          "info": "Visitors can close the announcement bar. It stays closed until they start a new session."
-        },
-        "show_on": {
-          "label": "Show on",
-          "options__all": "All pages",
-          "options__home": "Home page only"
-        },
-        "devices": {
-          "label": "Show on devices",
-          "options__both": "Desktop and mobile",
-          "options__desktop": "Desktop only",
-          "options__mobile": "Mobile only"
-        },
-        "header_extras": {
-          "content": "Extras",
-          "info": "Extras show on desktop. On mobile, the header menu already includes them."
-        },
-        "show_free_shipping": {
-          "label": "Show free shipping message",
-          "info": "Uses the free shipping amount from theme settings. Shows only to visitors who shop in your store currency."
-        },
-        "show_social": {
-          "label": "Show social media icons",
-          "info": "Add social media links in theme settings."
-        },
-        "show_country": {
-          "info": "To add a country or region, go to your market settings."
-        },
-        "show_language": {
-          "info": "To add a language, go to your language settings."
         }
       },
       "blocks": {
@@ -732,12 +623,6 @@
           "settings": {
             "text": {
               "label": "Message"
-            },
-            "link": {
-              "info": "Makes the whole message a link. Leave empty when the message has its own links."
-            },
-            "use_scheme": {
-              "label": "Use a different color scheme"
             }
           }
         }

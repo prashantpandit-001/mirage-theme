@@ -148,6 +148,14 @@
     --hover-duration: 450ms;
     --arch-mask: url('{{ 'mask-arch.svg' | asset_url }}');
     --divider-motif: url('{{ 'motif-block-print.svg' | asset_url }}');
+    {%- comment -%} Announcement bar look follows the preset's divider style. {%- endcomment -%}
+    {%- if settings.divider_style == 'hairline' %}
+    --announcement-height: 2.75rem;
+    --announcement-border: 1px;
+    {%- else %}
+    --announcement-height: 2.25rem;
+    --announcement-border: 0px;
+    {%- endif %}
   }
 
   {% for scheme in settings.color_schemes -%}
