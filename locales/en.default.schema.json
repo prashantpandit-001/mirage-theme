@@ -682,6 +682,30 @@
         "show_border": {
           "label": "Show bottom border",
           "info": "Uses the border color of the color scheme."
+        },
+        "header_behavior": {
+          "content": "Behavior"
+        },
+        "sticky": {
+          "label": "When scrolling",
+          "options__scroll": "Scroll away with the page",
+          "options__header": "Stay with the header",
+          "info": "Staying with the header works best when the header is sticky."
+        },
+        "dismissible": {
+          "label": "Show close button",
+          "info": "Visitors can close the announcement bar. It stays closed until they start a new session."
+        },
+        "show_on": {
+          "label": "Show on",
+          "options__all": "All pages",
+          "options__home": "Home page only"
+        },
+        "devices": {
+          "label": "Show on devices",
+          "options__both": "Desktop and mobile",
+          "options__desktop": "Desktop only",
+          "options__mobile": "Mobile only"
         }
       },
       "blocks": {

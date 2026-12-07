@@ -1,4 +1,6 @@
 /**
+ * Announcement bar behavior. Loaded only when the bar rotates or can be closed.
+ *
  * <announcement-rotator>: shows one announcement at a time.
  * - Autoplay (optional) never runs under reduced motion, pauses while hovered or focused
  *   (optional), while the tab is hidden, and when the pause button is pressed.
@@ -77,3 +79,29 @@ class AnnouncementRotator extends HTMLElement {
 }
 
 if (!customElements.get('announcement-rotator')) customElements.define('announcement-rotator', AnnouncementRotator);
+
+/**
+ * <announcement-dismiss>: closes the announcement bar and remembers it for this browser
+ * session. Storage can be missing or blocked, so every access is guarded.
+ */
+class AnnouncementDismiss extends HTMLElement {
+  connectedCallback() {
+    this.querySelector('button')?.addEventListener('click', () => this.dismiss(), { once: true });
+  }
+
+  dismiss() {
+    const bar = this.closest('.announcement');
+    if (!(bar instanceof HTMLElement)) return;
+    try {
+      if (this.dataset.key) window.sessionStorage.setItem(this.dataset.key, '1');
+    } catch {
+      // Storage unavailable: the bar still closes for this page view.
+    }
+    // Move focus somewhere sensible before the bar disappears.
+    const next = document.querySelector('.section-header a, .section-header button, #MainContent');
+    bar.hidden = true;
+    if (next instanceof HTMLElement) next.focus({ preventScroll: true });
+  }
+}
+
+if (!customElements.get('announcement-dismiss')) customElements.define('announcement-dismiss', AnnouncementDismiss);

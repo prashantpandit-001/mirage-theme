@@ -213,7 +213,8 @@
     "announcement": {
       "label": "Announcements",
       "previous": "Previous announcement",
-      "next": "Next announcement"
+      "next": "Next announcement",
+      "close": "Close announcement bar"
     },
     "header": {
       "menu": "Menu",

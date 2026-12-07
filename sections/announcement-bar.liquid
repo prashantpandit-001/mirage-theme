@@ -1,11 +1,14 @@
-{{ 'section-announcement.css' | asset_url | stylesheet_tag }}
-{%- if section.settings.mode == 'rotate' -%}
-  <script src="{{ 'announcement.js' | asset_url }}" type="module"></script>
-{%- endif -%}
-
 {%- liquid
   assign announcements = section.blocks | where: 'type', 'announcement'
   assign mode = section.settings.mode
+  assign show_bar = true
+  if announcements.size == 0
+    assign show_bar = false
+  endif
+  if section.settings.show_on == 'home' and template.name != 'index'
+    assign show_bar = false
+  endif
+  assign dismiss_key = 'jaipur:announcement-dismissed:' | append: section.id
 
   # The scrolling loop repeats the messages until one copy is wider than a large screen.
   assign message_chars = 0
@@ -33,9 +36,21 @@
   {%- endcase -%}
 {%- endcapture -%}
 
-{%- if announcements.size > 0 -%}
+{%- if show_bar -%}
+  {{ 'section-announcement.css' | asset_url | stylesheet_tag }}
+  {%- if mode == 'rotate' or section.settings.dismissible -%}
+    <script src="{{ 'announcement.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+  {%- if section.settings.dismissible and request.design_mode == false -%}
+    {%- comment -%} Runs before the bar is drawn, so a dismissed bar never flashes or shifts the page. {%- endcomment -%}
+    <script>
+      try {
+        if (sessionStorage.getItem('{{ dismiss_key }}')) document.documentElement.classList.add('announcement-dismissed');
+      } catch (error) {}
+    </script>
+  {%- endif -%}
   <aside
-    class="announcement color-{{ section.settings.color_scheme }} announcement--{{ mode }}{% if mode == 'marquee' %} announcement--{{ section.settings.direction }}{% if section.settings.edge_fade %} announcement--fade{% endif %}{% endif %}{% if section.settings.pause_on_hover %} announcement--hover-pause{% endif %} announcement--{{ section.settings.bar_size }} announcement--text-{{ section.settings.text_size }} announcement--spacing-{{ section.settings.letter_spacing }}{% if section.settings.uppercase %} announcement--uppercase{% endif %}{% if section.settings.show_border %} announcement--border{% endif %}"
+    class="announcement color-{{ section.settings.color_scheme }} announcement--{{ mode }}{% if mode == 'marquee' %} announcement--{{ section.settings.direction }}{% if section.settings.edge_fade %} announcement--fade{% endif %}{% endif %}{% if section.settings.pause_on_hover %} announcement--hover-pause{% endif %} announcement--{{ section.settings.bar_size }} announcement--text-{{ section.settings.text_size }} announcement--spacing-{{ section.settings.letter_spacing }}{% if section.settings.uppercase %} announcement--uppercase{% endif %}{% if section.settings.show_border %} announcement--border{% endif %}{% if section.settings.sticky == 'header' %} announcement--sticky{% endif %}{% if section.settings.devices != 'both' %} announcement--{{ section.settings.devices }}-only{% endif %}{% if section.settings.dismissible %} announcement--dismissible{% endif %}"
     aria-label="{{ 'sections.announcement.label' | t }}"
     style="--marquee-speed: {{ section.settings.speed }}s; --announcement-align: {{ section.settings.text_alignment }};"
   >
@@ -135,6 +150,14 @@
         {%- endfor -%}
       </ul>
     {%- endif -%}
+    {%- if section.settings.dismissible -%}
+      <announcement-dismiss class="announcement__close-wrap" data-key="{{ dismiss_key }}">
+        <button type="button" class="icon-button announcement__close">
+          {% render 'icon', icon: 'close' %}
+          <span class="visually-hidden">{{ 'sections.announcement.close' | t }}</span>
+        </button>
+      </announcement-dismiss>
+    {%- endif -%}
   </aside>
 {%- endif -%}
 
@@ -222,6 +245,49 @@
       ],
       "default": "center",
       "visible_if": "{{ section.settings.mode == 'static' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.announcement_bar.settings.header_behavior.content"
+    },
+    {
+      "type": "select",
+      "id": "sticky",
+      "label": "t:sections.announcement_bar.settings.sticky.label",
+      "options": [
+        { "value": "scroll", "label": "t:sections.announcement_bar.settings.sticky.options__scroll" },
+        { "value": "header", "label": "t:sections.announcement_bar.settings.sticky.options__header" }
+      ],
+      "default": "scroll",
+      "info": "t:sections.announcement_bar.settings.sticky.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "dismissible",
+      "label": "t:sections.announcement_bar.settings.dismissible.label",
+      "info": "t:sections.announcement_bar.settings.dismissible.info",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "show_on",
+      "label": "t:sections.announcement_bar.settings.show_on.label",
+      "options": [
+        { "value": "all", "label": "t:sections.announcement_bar.settings.show_on.options__all" },
+        { "value": "home", "label": "t:sections.announcement_bar.settings.show_on.options__home" }
+      ],
+      "default": "all"
+    },
+    {
+      "type": "select",
+      "id": "devices",
+      "label": "t:sections.announcement_bar.settings.devices.label",
+      "options": [
+        { "value": "both", "label": "t:sections.announcement_bar.settings.devices.options__both" },
+        { "value": "desktop", "label": "t:sections.announcement_bar.settings.devices.options__desktop" },
+        { "value": "mobile", "label": "t:sections.announcement_bar.settings.devices.options__mobile" }
+      ],
+      "default": "both"
     },
     {
       "type": "header",

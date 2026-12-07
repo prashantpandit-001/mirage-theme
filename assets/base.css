@@ -18,7 +18,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-block-start: calc(var(--header-height, 0px) + 1rem);
+  scroll-padding-block-start: calc(var(--header-height, 0px) + var(--announcement-height, 0px) + 1rem);
 }
 
 html:has(dialog[open].is-modal) {

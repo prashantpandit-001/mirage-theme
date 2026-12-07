@@ -383,3 +383,51 @@
 .announcement__rotator .announcement__pause[aria-pressed='true'] .announcement__icon-play {
   display: block;
 }
+
+/* ----- Behavior ----- */
+.section-announcement:has(.announcement--sticky) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 31;
+}
+
+@media (max-width: 989px) {
+  .announcement--desktop-only {
+    display: none;
+  }
+}
+
+@media (min-width: 990px) {
+  .announcement--mobile-only {
+    display: none;
+  }
+}
+
+/* Dismissed for this session: the class is set before the bar is drawn, so nothing jumps. */
+.announcement-dismissed .announcement--dismissible,
+.announcement--dismissible[hidden] {
+  display: none;
+}
+
+.announcement__close-wrap {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-inline-end: 0.25rem;
+}
+
+.announcement__close {
+  min-width: 2.75rem;
+  min-height: 2rem;
+  opacity: 0.75;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.announcement__close:hover {
+  opacity: 1;
+}
+
+.announcement__close .icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}

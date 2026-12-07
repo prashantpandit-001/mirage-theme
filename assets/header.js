@@ -22,6 +22,9 @@ class HeaderBar extends HTMLElement {
 
     this.observer = new ResizeObserver(() => this.setHeight());
     this.observer.observe(this);
+    // An announcement bar that stays with the header offsets the sticky header by its height.
+    this.announcement = document.querySelector('.announcement--sticky');
+    if (this.announcement) this.observer.observe(this.announcement);
 
     let ticking = false;
     const update = () => {
@@ -46,7 +49,9 @@ class HeaderBar extends HTMLElement {
   }
 
   setHeight() {
-    document.documentElement.style.setProperty('--header-height', `${Math.round(this.offsetHeight)}px`);
+    const root = document.documentElement.style;
+    root.setProperty('--header-height', `${Math.round(this.offsetHeight)}px`);
+    root.setProperty('--announcement-height', `${Math.round(this.announcement?.offsetHeight || 0)}px`);
   }
 
   /** @param {HTMLDetailsElement} menu */
