@@ -238,6 +238,11 @@
     },
     "video": {
       "play": "Play video: {{ title }}"
+    },
+    "featured_product": {
+      "placeholder_title": "Your product name",
+      "placeholder_text": "Choose a product to show its photos, price and buy buttons here.",
+      "view_details": "View full details"
     }
   },
   "localization": {

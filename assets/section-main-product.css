@@ -130,3 +130,34 @@
     transition: none;
   }
 }
+
+/* Featured product: same layout as the product page, media on either side. */
+.featured-product__placeholder svg {
+  width: 100%;
+  height: 100%;
+  background: var(--color-surface);
+}
+
+.featured-product__link {
+  justify-self: start;
+}
+
+@media (min-width: 990px) {
+  .featured-product--media-end .main-product__media {
+    grid-row: 1;
+    grid-column: 6 / span 7;
+  }
+
+  .featured-product--media-end .main-product__info {
+    grid-row: 1;
+    grid-column: 1 / span 4;
+  }
+
+  .featured-product--media-end.main-product--media-medium .main-product__media {
+    grid-column: 7 / span 6;
+  }
+
+  .featured-product--media-end.main-product--media-medium .main-product__info {
+    grid-column: 1 / span 5;
+  }
+}

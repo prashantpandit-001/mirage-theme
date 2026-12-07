@@ -259,6 +259,39 @@
         "color_scheme": "scheme-2",
         "layout": "stacked"
       }
+    },
+    "featured_product": {
+      "type": "featured-product",
+      "blocks": {
+        "title": {
+          "type": "_product-title",
+          "settings": {
+            "tag": "h2"
+          }
+        },
+        "price": {
+          "type": "_product-price"
+        },
+        "variant_picker": {
+          "type": "_product-variant-picker"
+        },
+        "quantity": {
+          "type": "_product-quantity"
+        },
+        "buy_buttons": {
+          "type": "_product-buy-buttons"
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "variant_picker",
+        "quantity",
+        "buy_buttons"
+      ],
+      "settings": {
+        "media_position": "end"
+      }
     }
   },
   "order": [
@@ -268,6 +301,7 @@
     "featured",
     "story",
     "lookbook",
+    "featured_product",
     "promise",
     "testimonials",
     "newsletter"

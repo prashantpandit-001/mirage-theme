@@ -1244,6 +1244,20 @@
           "default": "Get in touch"
         }
       }
+    },
+    "featured_product": {
+      "name": "Featured product",
+      "settings": {
+        "product": {
+          "label": "Product"
+        },
+        "media_position": {
+          "label": "Media position on desktop"
+        },
+        "show_details_link": {
+          "label": "Show link to the product page"
+        }
+      }
     }
   },
   "blocks": {

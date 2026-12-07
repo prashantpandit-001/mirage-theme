@@ -1,12 +1,20 @@
 {%- doc -%}
   Variant picker block. See snippets/variant-picker.liquid.
 {%- enddoc -%}
-{%- assign product = closest.product -%}
+{%- liquid
+  assign product = closest.product
+  # Only the main product section owns the page URL; a featured product keeps it unchanged.
+  assign update_url = false
+  if request.page_type == 'product' and section.settings.product == blank
+    assign update_url = true
+  endif
+-%}
 {%- if product != blank and product.has_only_default_variant == false -%}
   <div class="product-variants" {{ block.shopify_attributes }}>
     {% render 'variant-picker',
       product: product,
       section_id: section.id,
+      update_url: update_url,
       color_style: block.settings.color_style,
       size_style: block.settings.size_style,
       other_style: block.settings.other_style
