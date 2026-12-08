@@ -2,7 +2,7 @@
   Fragment for the complementary products block. Requested through the product
   recommendations endpoint with intent=complementary; not added in the editor.
 {%- endcomment -%}
-<product-recommendations>
+<recommended-products>
   {%- if recommendations.performed? and recommendations.products_count > 0 -%}
     <ul class="complementary__list" role="list" data-recommendations-content>
       {%- for product in recommendations.products -%}
@@ -25,7 +25,7 @@
       {%- endfor -%}
     </ul>
   {%- endif -%}
-</product-recommendations>
+</recommended-products>
 
 {% schema %}
 {

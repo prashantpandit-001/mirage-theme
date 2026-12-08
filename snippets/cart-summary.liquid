@@ -14,10 +14,10 @@
           <span class="accordion__toggle" aria-hidden="true"></span>
         </summary>
         <div class="accordion__content">
-          <label class="visually-hidden" for="CartNote-{{ context }}">{{ 'cart.note.label' | t }}</label>
+          <label class="visually-hidden" for="cart-note-{{ context }}">{{ 'cart.note.label' | t }}</label>
           <textarea
             class="textarea"
-            id="CartNote-{{ context }}"
+            id="cart-note-{{ context }}"
             name="note"
             form="{{ form_id }}"
             rows="3"
@@ -36,11 +36,11 @@
         </summary>
         <div class="accordion__content">
           <div class="cart-discount" data-cart-discount>
-            <label class="visually-hidden" for="CartDiscount-{{ context }}">{{ 'cart.discount.label' | t }}</label>
+            <label class="visually-hidden" for="cart-discount-{{ context }}">{{ 'cart.discount.label' | t }}</label>
             <input
               class="input"
               type="text"
-              id="CartDiscount-{{ context }}"
+              id="cart-discount-{{ context }}"
               placeholder="{{ 'cart.discount.placeholder' | t | escape }}"
               autocomplete="off"
               data-discount-input
@@ -101,8 +101,8 @@
     </div>
 
     {%- if settings.cart_terms_enable -%}
-      <label class="checkbox cart-summary__terms" for="CartTerms-{{ context }}">
-        <input type="checkbox" id="CartTerms-{{ context }}" form="{{ form_id }}" required data-cart-terms>
+      <label class="checkbox cart-summary__terms" for="cart-terms-{{ context }}">
+        <input type="checkbox" id="cart-terms-{{ context }}" form="{{ form_id }}" required data-cart-terms>
         <span>
           {%- if settings.cart_terms_page != blank -%}
             {{- 'cart.terms.agree_html' | t: link: settings.cart_terms_page.url, title: settings.cart_terms_page.title -}}

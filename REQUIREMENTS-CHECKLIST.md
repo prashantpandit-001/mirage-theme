@@ -229,7 +229,7 @@ Page, blog, article, search, 404, gift card, password
 - [x] O.7 Wishlist: **skipped** — the Theme Store bans app-like features such as wishlists
 - [ ] O.8 High variant counts (over 250) supported by the standard product template through option value ids; test with a 1,000+ variant product
 - [ ] O.9 Editor support: selecting a hotspot, slide or size guide block in the theme editor reveals it
-- [ ] O.10 Documented storefront events for developers and apps (`cart:add`, `cart:updated`, `variant:change`, `cart:open`, `cart:close`, `cart:refresh`)
+- [ ] O.10 Documented storefront events for developers and apps (`theme:cart-add`, `theme:cart-updated`, `theme:variant-change`, `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`)
 
 ## Gap plan items (added after market research)
 - [x] G.1 Terms and conditions checkbox before checkout (cart drawer and cart page, optional)

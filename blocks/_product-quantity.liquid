@@ -8,13 +8,13 @@
   {%- liquid
     assign variant = product.selected_or_first_available_variant
     assign rule = variant.quantity_rule
-    assign form_id = 'ProductForm-' | append: section.id
+    assign form_id = 'buy-form-' | append: section.id
     assign input_id = 'Quantity-' | append: section.id
   -%}
   <div class="product-quantity field" {{ block.shopify_attributes }}>
     <label class="field__label label" for="{{ input_id }}">{{ 'products.product.quantity.label' | t }}</label>
     <div data-update-key="quantity-{{ block.id }}">
-      <quantity-input class="quantity">
+      <quantity-stepper class="quantity">
         <button type="button" class="icon-button quantity__button" data-step="-1">
           {% render 'icon', icon: 'minus' %}
           <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: title: product.title | escape }}</span>
@@ -36,7 +36,7 @@
           {% render 'icon', icon: 'plus' %}
           <span class="visually-hidden">{{ 'products.product.quantity.increase' | t: title: product.title | escape }}</span>
         </button>
-      </quantity-input>
+      </quantity-stepper>
       {%- if rule.min > 1 or rule.max or rule.increment > 1 -%}
         <p class="quantity__rules caption">
           {%- if rule.increment > 1 -%}{{ 'products.product.quantity.multiples_of' | t: quantity: rule.increment }} {% endif -%}

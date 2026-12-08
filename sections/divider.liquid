@@ -2,7 +2,7 @@
   class="section divider-section color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
-  <div class="{% if section.settings.full_width %}divider-section--full{% else %}page-width{% endif %}">
+  <div class="{% if section.settings.full_width %}divider-section--full{% else %}site-width{% endif %}">
     {%- if section.settings.style == 'motif' -%}
       <span class="divider divider--motif" aria-hidden="true"></span>
     {%- else -%}

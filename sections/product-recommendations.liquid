@@ -6,13 +6,13 @@
   <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
-<product-recommendations
+<recommended-products
   class="section recommendations color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
   data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.products_to_show }}&intent={{ section.settings.intent }}"
 >
   {%- if recommendations.performed? and recommendations.products_count > 0 -%}
-    <div class="page-width" data-recommendations-content>
+    <div class="site-width" data-recommendations-content>
       {% render 'section-intro', section: section %}
       <ul
         class="grid product-grid"
@@ -25,7 +25,7 @@
       </ul>
     </div>
   {%- endif -%}
-</product-recommendations>
+</recommended-products>
 
 {% schema %}
 {

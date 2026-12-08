@@ -3,7 +3,7 @@
    the list is a CSS grid with the .carousel-track class. The section sets:
    --carousel-gap (the track's column gap), --columns, --columns-tablet and --tile-ratio
    (image height / width, used to center side arrows on the images). */
-scroll-carousel {
+slide-rail {
   display: block;
 }
 

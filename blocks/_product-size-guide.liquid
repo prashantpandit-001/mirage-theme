@@ -22,7 +22,7 @@
       echo block.settings.content
     endif
   endcapture
-  assign dialog_id = 'SizeGuide-' | append: block.id
+  assign dialog_id = 'size-guide-' | append: block.id
 -%}
 {%- if has_size and content != blank or request.design_mode -%}
   <div class="product-size-guide text-s" {{ block.shopify_attributes }}>

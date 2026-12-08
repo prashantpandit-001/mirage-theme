@@ -5,8 +5,8 @@
 {%- enddoc -%}
 {%- liquid
   assign form_id = 'Newsletter-' | append: id
-  assign input_id = 'NewsletterEmail-' | append: id
-  assign message_id = 'NewsletterMessage-' | append: id
+  assign input_id = 'newsletter-email-' | append: id
+  assign message_id = 'newsletter-message-' | append: id
 -%}
 {%- form 'customer', id: form_id, class: 'newsletter-form' -%}
   <input type="hidden" name="contact[tags]" value="newsletter">

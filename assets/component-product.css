@@ -66,19 +66,19 @@
 }
 
 /* Variant picker */
-.variant-picker {
+.option-picker {
   display: grid;
   gap: 1.5rem;
 }
 
-.variant-picker__option {
+.option-picker__option {
   margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
 }
 
-.variant-picker__legend {
+.option-picker__legend {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
@@ -86,19 +86,19 @@
   padding: 0;
 }
 
-.variant-picker__selected {
+.option-picker__selected {
   font-size: var(--text-s);
   color: var(--color-muted);
 }
 
-.variant-picker__values {
+.option-picker__values {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 /* The radio stays in the accessibility tree and keyboard order; the label is the visual control. */
-.variant-picker__input {
+.option-picker__input {
   position: absolute;
   opacity: 0;
   width: 1px;
@@ -107,7 +107,7 @@
   pointer-events: none;
 }
 
-.variant-picker__value {
+.option-picker__value {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -125,42 +125,42 @@
     color var(--hover-duration) var(--motion-ease);
 }
 
-.variant-picker__value:hover {
+.option-picker__value:hover {
   border-color: var(--color-foreground);
 }
 
-.variant-picker__input:checked + .variant-picker__value {
+.option-picker__input:checked + .option-picker__value {
   border-color: var(--color-button);
   background: var(--color-button);
   color: var(--color-button-text);
 }
 
-.variant-picker__input:focus-visible + .variant-picker__value {
+.option-picker__input:focus-visible + .option-picker__value {
   outline: 2px solid var(--color-foreground);
   outline-offset: 2px;
 }
 
 /* Sold out: struck through. Unavailable combination: dimmed with a dashed border. */
-.variant-picker__value.is-sold-out {
+.option-picker__value.is-sold-out {
   color: var(--color-muted);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
 
-.variant-picker__value.is-unavailable {
+.option-picker__value.is-unavailable {
   border-style: dashed;
   color: var(--color-muted);
 }
 
-.variant-picker__input:checked + .variant-picker__value.is-sold-out,
-.variant-picker__input:checked + .variant-picker__value.is-unavailable {
+.option-picker__input:checked + .option-picker__value.is-sold-out,
+.option-picker__input:checked + .option-picker__value.is-unavailable {
   background: transparent;
   color: var(--color-foreground);
   border-color: var(--color-foreground);
 }
 
 /* Swatches */
-.variant-picker__option--swatch .variant-picker__value {
+.option-picker__option--swatch .option-picker__value {
   min-width: 2.75rem;
   width: 2.75rem;
   padding: 0;
@@ -169,18 +169,18 @@
   background: transparent;
 }
 
-.variant-picker__option--swatch .swatch {
+.option-picker__option--swatch .swatch {
   width: 2rem;
   height: 2rem;
 }
 
-.variant-picker__option--swatch .variant-picker__input:checked + .variant-picker__value {
+.option-picker__option--swatch .option-picker__input:checked + .option-picker__value {
   border-color: var(--color-foreground);
   background: transparent;
 }
 
-.variant-picker__option--swatch .variant-picker__value.is-sold-out::after,
-.variant-picker__option--swatch .variant-picker__value.is-unavailable::after {
+.option-picker__option--swatch .option-picker__value.is-sold-out::after,
+.option-picker__option--swatch .option-picker__value.is-unavailable::after {
   content: '';
   position: absolute;
   inset: 50% 0.25rem auto;
@@ -189,7 +189,7 @@
   transform: rotate(-45deg);
 }
 
-.variant-picker__option--swatch .variant-picker__value.is-unavailable {
+.option-picker__option--swatch .option-picker__value.is-unavailable {
   border-style: solid;
   opacity: 0.6;
 }

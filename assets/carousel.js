@@ -1,5 +1,5 @@
 /**
- * <scroll-carousel data-desktop data-mobile data-step>: a section's grid that turns into a
+ * <slide-rail data-desktop data-mobile data-step>: a section's grid that turns into a
  * carousel on desktop (750px and up), on mobile, or both. Used by the collection list and
  * featured collection sections. Whenever the layout at the current screen size is the carousel:
  * - desktop: previous/next arrows that glide one card or one visible set (data-step="page"),
@@ -22,7 +22,7 @@ const DRAG_THRESHOLD = 5;
 /** Ease-out cubic: quick start, soft landing. @param {number} t */
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-class ScrollCarousel extends HTMLElement {
+class SlideRail extends HTMLElement {
   connectedCallback() {
     this.track = /** @type {HTMLElement | null} */ (this.querySelector('[data-carousel-track]'));
     if (!this.track) return;
@@ -288,4 +288,4 @@ class ScrollCarousel extends HTMLElement {
   }
 }
 
-if (!customElements.get('scroll-carousel')) customElements.define('scroll-carousel', ScrollCarousel);
+if (!customElements.get('slide-rail')) customElements.define('slide-rail', SlideRail);

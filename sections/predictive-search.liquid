@@ -16,8 +16,8 @@
   {%- if predictive_search.performed and total > 0 -%}
     <div class="search-results__grid" role="listbox" aria-label="{{ 'templates.search.label' | t }}">
       {%- if resources.queries.size > 0 -%}
-        <div class="search-results__suggestions" role="group" aria-labelledby="SearchResultsSuggestions">
-          <h3 id="SearchResultsSuggestions" class="search-results__heading">{{ 'templates.search.suggestions' | t }}</h3>
+        <div class="search-results__suggestions" role="group" aria-labelledby="search-results-suggestions">
+          <h3 id="search-results-suggestions" class="search-results__heading">{{ 'templates.search.suggestions' | t }}</h3>
           <ul class="search-results__list" role="presentation">
             {%- for query in resources.queries -%}
               {%- assign option_index = option_index | plus: 1 -%}
@@ -25,7 +25,7 @@
                 {%- comment -%} styled_text wraps the typed letters in <mark>. {%- endcomment -%}
                 <a
                   href="{{ query.url }}"
-                  id="PredictiveOption-{{ option_index }}"
+                  id="predictive-option-{{ option_index }}"
                   class="search-results__suggestion"
                   role="option"
                   aria-selected="false"
@@ -41,11 +41,11 @@
       {%- endif -%}
 
       {%- if resources.products.size > 0 -%}
-        <div class="search-results__products" role="group" aria-labelledby="SearchResultsProducts">
+        <div class="search-results__products" role="group" aria-labelledby="search-results-products">
           <div class="search-results__products-header">
-            <h3 id="SearchResultsProducts" class="search-results__heading">{{ 'templates.search.products' | t }}</h3>
+            <h3 id="search-results-products" class="search-results__heading">{{ 'templates.search.products' | t }}</h3>
             {%- assign option_index = option_index | plus: 1 -%}
-            <a href="{{ all_url }}" id="PredictiveOption-{{ option_index }}" class="search-results__all" role="option" aria-selected="false" tabindex="-1">
+            <a href="{{ all_url }}" id="predictive-option-{{ option_index }}" class="search-results__all" role="option" aria-selected="false" tabindex="-1">
               {{- 'templates.search.view_all' | t -}}
             </a>
           </div>
@@ -53,7 +53,7 @@
             {%- for product in resources.products -%}
               {%- assign option_index = option_index | plus: 1 -%}
               <li role="presentation">
-                <a href="{{ product.url }}" id="PredictiveOption-{{ option_index }}" class="search-results__product" role="option" aria-selected="false" tabindex="-1">
+                <a href="{{ product.url }}" id="predictive-option-{{ option_index }}" class="search-results__product" role="option" aria-selected="false" tabindex="-1">
                   <span class="search-results__image media ratio-portrait">
                     {%- if product.featured_media -%}
                       {{

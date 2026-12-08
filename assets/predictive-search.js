@@ -1,5 +1,5 @@
 /**
- * <predictive-search>: shared by both header search styles (data-mode).
+ * <search-suggestions>: shared by both header search styles (data-mode).
  * - drawer: lives in the search drawer; results replace the popular searches while typing.
  * - inline: lives in the header; a results panel opens under the header from two
  *   characters, over a light page overlay. Small screens expand a search bar from the icon.
@@ -11,7 +11,7 @@ import { config, debounce, fetchSection, t } from '@theme/utils';
 
 const MIN_CHARS = 2;
 
-class PredictiveSearch extends HTMLElement {
+class SearchSuggestions extends HTMLElement {
   connectedCallback() {
     this.inline = this.dataset.mode === 'inline';
     this.input = /** @type {HTMLInputElement} */ (this.querySelector('[data-predictive-input]'));
@@ -212,4 +212,4 @@ class PredictiveSearch extends HTMLElement {
   }
 }
 
-if (!customElements.get('predictive-search')) customElements.define('predictive-search', PredictiveSearch);
+if (!customElements.get('search-suggestions')) customElements.define('search-suggestions', SearchSuggestions);

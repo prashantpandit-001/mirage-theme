@@ -8,7 +8,7 @@
   class="section customer customer--wide color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
 >
-  <div class="page-width">
+  <div class="site-width">
     <header class="customer__header">
       <div class="content-stack">
         <h1 class="customer__title {{ s.heading_size }}">{{ 'customers.account.title' | t }}</h1>
@@ -18,8 +18,8 @@
     </header>
 
     <div class="customer__layout">
-      <section class="customer__orders" aria-labelledby="OrderHistory-{{ section.id }}">
-        <h2 class="heading-s" id="OrderHistory-{{ section.id }}">{{ 'customers.account.orders' | t }}</h2>
+      <section class="customer__orders" aria-labelledby="order-history-{{ section.id }}">
+        <h2 class="heading-s" id="order-history-{{ section.id }}">{{ 'customers.account.orders' | t }}</h2>
         {%- paginate customer.orders by 20 -%}
           {%- if customer.orders.size > 0 -%}
             <table class="customer-table">
@@ -62,8 +62,8 @@
         {%- endpaginate -%}
       </section>
 
-      <aside class="customer__aside" aria-labelledby="AccountDetails-{{ section.id }}">
-        <h2 class="heading-s" id="AccountDetails-{{ section.id }}">{{ 'customers.account.details' | t }}</h2>
+      <aside class="customer__aside" aria-labelledby="account-details-{{ section.id }}">
+        <h2 class="heading-s" id="account-details-{{ section.id }}">{{ 'customers.account.details' | t }}</h2>
         <p class="customer__name">{{ customer.name | escape }}</p>
         <p class="text-muted">{{ customer.email | escape }}</p>
         {%- if customer.default_address -%}

@@ -21,8 +21,8 @@
   </head>
 
   <body class="template-gift-card">
-    <main id="MainContent" class="gift-card color-scheme-1">
-      <div class="gift-card__inner page-width--narrow">
+    <main id="main-content" class="gift-card color-scheme-1">
+      <div class="gift-card__inner site-width--narrow">
         <header class="gift-card__brand">
           {%- if settings.logo != blank -%}
             {%- assign logo_width_2x = settings.logo_width | times: 2 -%}
@@ -32,9 +32,9 @@
           {%- endif -%}
         </header>
 
-        <section class="gift-card__card" aria-labelledby="GiftCardTitle">
+        <section class="gift-card__card" aria-labelledby="gift-card-title">
           <p class="label text-muted">{{ 'gift_card.card' | t }}</p>
-          <h1 class="heading-l" id="GiftCardTitle">{{ 'gift_card.title' | t: shop: shop.name }}</h1>
+          <h1 class="heading-l" id="gift-card-title">{{ 'gift_card.title' | t: shop: shop.name }}</h1>
 
           <p class="gift-card__balance heading-2xl{% if is_inactive %} gift-card__balance--inactive{% endif %}">{{ balance }}</p>
           {%- if gift_card.balance != gift_card.initial_value -%}
@@ -53,7 +53,7 @@
           <div class="gift-card__code">
             <p class="caption">{{ 'gift_card.use_at_checkout' | t }}</p>
             <div class="gift-card__code-row">
-              <output class="gift-card__code-value" id="GiftCardCode" aria-label="{{ 'gift_card.code_label' | t }}">{{ gift_card.code | format_code }}</output>
+              <output class="gift-card__code-value" id="gift-card-code" aria-label="{{ 'gift_card.code_label' | t }}">{{ gift_card.code | format_code }}</output>
               <button
                 type="button"
                 class="button button--secondary"

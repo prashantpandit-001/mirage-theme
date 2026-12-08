@@ -21,7 +21,7 @@ export function openDialog(id, opener = document.activeElement) {
   dialog.showModal();
   const focusTarget = dialog.querySelector('[autofocus], [data-dialog-focus]');
   if (focusTarget instanceof HTMLElement) focusTarget.focus();
-  dialog.dispatchEvent(new CustomEvent('dialog:open', { bubbles: true }));
+  dialog.dispatchEvent(new CustomEvent('theme:dialog-open', { bubbles: true }));
 }
 
 /** @param {HTMLDialogElement} dialog */
@@ -91,7 +91,7 @@ document.addEventListener('click', (event) => {
 const cartLabel = (count) => t(count === 1 ? 'cart_label_one' : 'cart_label_other', { count });
 
 /** Updates every cart count and label, and announces the new count. */
-document.addEventListener('cart:updated', (event) => {
+document.addEventListener('theme:cart-updated', (event) => {
   const count = event.detail?.itemCount;
   if (typeof count !== 'number') return;
   document.querySelectorAll('[data-cart-count]').forEach((element) => {

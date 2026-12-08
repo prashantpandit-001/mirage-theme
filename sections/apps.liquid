@@ -3,7 +3,7 @@
   class="section apps color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
 >
-  <div class="{% if s.full_width %}apps__inner{% else %}page-width apps__inner{% endif %}">
+  <div class="{% if s.full_width %}apps__inner{% else %}site-width apps__inner{% endif %}">
     {%- for block in section.blocks -%}
       {% render block %}
     {%- endfor -%}

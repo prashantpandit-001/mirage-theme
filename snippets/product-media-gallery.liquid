@@ -21,7 +21,7 @@
     assign use_lightbox = true
   endif
   assign featured = product.selected_or_first_available_variant.featured_media | default: product.featured_media
-  assign track_id = 'GalleryTrack-' | append: section_id
+  assign track_id = 'gallery-track-' | append: section_id
   assign lightbox_id = 'Lightbox-' | append: section_id
   assign media_count = product.media.size
 
@@ -34,7 +34,7 @@
       assign sizes = '(min-width: 990px) 48vw, 100vw'
   endcase
 -%}
-<media-gallery
+<media-viewer
   class="gallery gallery--{{ layout }}"
   data-section="{{ section_id }}"
   {% if use_lightbox %}data-lightbox="{{ lightbox_id }}"{% endif %}
@@ -169,4 +169,4 @@
     </button>
     <script type="application/json" data-xr-models>{{ models | json }}</script>
   {%- endif -%}
-</media-gallery>
+</media-viewer>

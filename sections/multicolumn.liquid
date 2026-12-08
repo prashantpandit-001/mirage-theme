@@ -4,7 +4,7 @@
   class="section multicolumn multicolumn--{{ section.settings.style }} color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
-  <div class="page-width">
+  <div class="site-width">
     {% render 'section-intro', section: section %}
     <ul class="multicolumn__list grid" role="list" style="--columns: {{ section.settings.columns }};">
       {%- for block in section.blocks -%}

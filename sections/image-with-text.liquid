@@ -6,7 +6,7 @@
   class="section image-with-text image-with-text--{{ section.settings.layout }} image-with-text--{{ section.settings.composition }} color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
-  <div class="page-width image-with-text__grid">
+  <div class="site-width image-with-text__grid">
     <div class="image-with-text__media media media--zoom ratio-{{ section.settings.image_ratio }}">
       {%- if section.settings.image != blank -%}
         {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 990px) 50vw, 100vw' %}

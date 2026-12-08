@@ -256,7 +256,7 @@
   margin: 0;
 }
 
-/* Password page: centered brand, message, signup; the password form sits in a disclosure. */
+/* password page: centered brand, message, signup; the password form sits in a disclosure. */
 .password {
   display: grid;
   min-height: 100svh;

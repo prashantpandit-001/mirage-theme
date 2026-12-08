@@ -340,7 +340,7 @@ class CollectionFacets extends HTMLElement {
       return;
     }
 
-    const link = event.target.closest('[data-facet-link], [data-pagination] a');
+    const link = event.target.closest('[data-filter-link], [data-pagination] a');
     if (link instanceof HTMLAnchorElement) {
       event.preventDefault();
       const fromPagination = !!link.closest('[data-pagination]');

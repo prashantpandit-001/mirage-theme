@@ -15,19 +15,19 @@
   if section.index == 1
     assign priority = true
   endif
-  assign form_id = 'ProductForm-' | append: section.id
+  assign form_id = 'buy-form-' | append: section.id
 -%}
 
 <div
   class="section main-product main-product--{{ section.settings.gallery_layout }} main-product--media-{{ section.settings.media_width }} color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
   data-product-root
-  data-recently-viewed-url="{{ product.url }}"
+  data-viewed-url="{{ product.url }}"
 >
   {%- if settings.show_breadcrumbs -%}
-    <div class="page-width">{% render 'breadcrumbs' %}</div>
+    <div class="site-width">{% render 'breadcrumbs' %}</div>
   {%- endif -%}
-  <div class="page-width main-product__grid">
+  <div class="site-width main-product__grid">
     <div class="main-product__media">
       {% render 'product-media-gallery',
         product: product,

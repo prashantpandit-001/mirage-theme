@@ -20,7 +20,7 @@
   class="section collection-list collection-list--info-below collection-list--text-start color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns | at_most: 3 }};"
 >
-  <div class="page-width">
+  <div class="site-width">
     <div class="section-heading list-collections__header{% if s.alignment == 'center' %} section-heading--center{% endif %}">
       <div class="section-heading__text">
         <h1 class="{{ s.heading_size }}">{{ s.heading | default: page_title | escape }}</h1>

@@ -4,13 +4,13 @@
 
   @param {string} context - drawer or page, used for unique ids
 {%- enddoc -%}
-<div class="cart-items" data-cart-region="items">
+<div class="cart-lines" data-cart-region="items">
   {%- if cart.item_count > 0 -%}
-    <ul class="cart-items__list" role="list" aria-label="{{ 'cart.items_label' | t }}">
+    <ul class="cart-lines__list" role="list" aria-label="{{ 'cart.items_label' | t }}">
       {%- for item in cart.items -%}
         {%- liquid
           assign line = forloop.index
-          assign item_id = 'CartItem-' | append: context | append: '-' | append: line
+          assign item_id = 'cart-item-' | append: context | append: '-' | append: line
           assign rule = item.variant.quantity_rule
         -%}
         <li class="cart-item" id="{{ item_id }}" data-line="{{ line }}">
@@ -93,7 +93,7 @@
             {%- endif -%}
 
             <div class="cart-item__actions">
-              <quantity-input class="quantity quantity--small">
+              <quantity-stepper class="quantity quantity--small">
                 <button type="button" class="icon-button quantity__button" data-step="-1">
                   {% render 'icon', icon: 'minus' %}
                   <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: title: item.product.title | escape }}</span>
@@ -115,7 +115,7 @@
                   {% render 'icon', icon: 'plus' %}
                   <span class="visually-hidden">{{ 'products.product.quantity.increase' | t: title: item.product.title | escape }}</span>
                 </button>
-              </quantity-input>
+              </quantity-stepper>
               <a
                 href="{{ item.url_to_remove }}"
                 class="cart-item__remove underline-grow caption"

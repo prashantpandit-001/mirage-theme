@@ -64,7 +64,7 @@
     assign arrow_step = 'page'
   endif
 
-  assign track_id = 'FeaturedTrack-' | append: section.id
+  assign track_id = 'featured-track-' | append: section.id
   assign track_label = s.heading | strip_html | strip
   if track_label == blank
     assign track_label = collection.title | default: 'sections.featured_collection.carousel_label' | t
@@ -91,7 +91,7 @@
 
   assign root_tag = 'div'
   if has_carousel
-    assign root_tag = 'scroll-carousel'
+    assign root_tag = 'slide-rail'
   endif
 -%}
 
@@ -121,7 +121,7 @@
   {% endif %}
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }};{% if s.arrow_color != blank %} --arrow-color: {{ s.arrow_color }};{% endif %}{% if s.arrow_background_color != blank %} --arrow-background: {{ s.arrow_background_color }};{% endif %}"
 >
-  <div class="page-width">
+  <div class="site-width">
     {%- if show_arrows and arrow_position == 'top_right' -%}
       <div class="carousel-top">
         {% render 'section-intro', section: section %}

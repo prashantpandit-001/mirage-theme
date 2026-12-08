@@ -7,7 +7,7 @@
   {{ 'component-gallery.css' | asset_url | stylesheet_tag }}
   {%- if product -%}
     {%- liquid
-      assign form_id = 'QuickViewForm-' | append: section.id
+      assign form_id = 'quick-view-form-' | append: section.id
       assign variant = product.selected_or_first_available_variant
     -%}
     <div class="quick-view__grid" data-product-root>

@@ -283,8 +283,8 @@ class ProductCard extends HTMLElement {
 
   /**
    * Adds the clicked size. While the request runs only that button is blocked; nothing else
-   * on the card changes. "Open cart drawer" fires `cart:add` (the drawer opens itself);
-   * "Update cart count only" fires just `cart:updated`, which updates the header count.
+   * on the card changes. "Open cart drawer" fires `theme:cart-add` (the drawer opens itself);
+   * "Update cart count only" fires just `theme:cart-updated`, which updates the header count.
    * @param {SubmitEvent} event
    */
   async onSizeSubmit(event) {
@@ -315,14 +315,14 @@ class ProductCard extends HTMLElement {
       const cart = await fetch(`${config.routes.cart}.js`).then((response) => response.json());
       if (form.dataset.afterAdd === 'count') {
         // The drawer stays closed; it refreshes its contents for the next time it opens.
-        document.dispatchEvent(new CustomEvent('cart:refresh'));
+        document.dispatchEvent(new CustomEvent('theme:cart-refresh'));
       } else {
         document.dispatchEvent(
-          new CustomEvent('cart:add', { cancelable: true, detail: { item, sections: item.sections, source: this, opener: button } })
+          new CustomEvent('theme:cart-add', { cancelable: true, detail: { item, sections: item.sections, source: this, opener: button } })
         );
       }
       document.dispatchEvent(
-        new CustomEvent('cart:updated', { detail: { cart, itemCount: cart.item_count, sections: item.sections, source: this } })
+        new CustomEvent('theme:cart-updated', { detail: { cart, itemCount: cart.item_count, sections: item.sections, source: this } })
       );
       announce(t('added_to_cart'));
     } catch (failure) {

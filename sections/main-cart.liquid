@@ -6,7 +6,7 @@
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
   data-cart-section="{{ section.id }}"
 >
-  <div class="page-width">
+  <div class="site-width">
     <div class="main-cart__header">
       <h1 class="{{ section.settings.heading_size }}">{{ 'cart.title' | t }}</h1>
       {%- if cart.item_count > 0 -%}
@@ -15,10 +15,10 @@
     </div>
 
     <div class="main-cart__grid{% if cart.item_count == 0 %} main-cart__grid--empty{% endif %}">
-      <form action="{{ routes.cart_url }}" method="post" id="CartForm-page" class="main-cart__items">
-        <cart-items data-form="CartForm-page">
+      <form action="{{ routes.cart_url }}" method="post" id="cart-form-page" class="main-cart__items">
+        <cart-lines data-form="cart-form-page">
           {% render 'cart-items', context: 'page' %}
-        </cart-items>
+        </cart-lines>
         <noscript>
           <button type="submit" name="update" class="button button--secondary" formnovalidate>{{ 'cart.update' | t }}</button>
         </noscript>
@@ -27,9 +27,9 @@
       {%- if cart.item_count > 0 -%}
         <aside class="main-cart__summary" aria-label="{{ 'cart.summary_label' | t }}">
           {% render 'free-shipping' %}
-          <cart-items data-form="CartForm-page">
-            {% render 'cart-summary', context: 'page', form_id: 'CartForm-page' %}
-          </cart-items>
+          <cart-lines data-form="cart-form-page">
+            {% render 'cart-summary', context: 'page', form_id: 'cart-form-page' %}
+          </cart-lines>
         </aside>
       {%- endif -%}
     </div>

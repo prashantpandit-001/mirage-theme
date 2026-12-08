@@ -15,7 +15,7 @@
   {%- when 'image' -%}
     {% render 'responsive-image', image: media, sizes: sizes, widths: widths, priority: priority %}
   {%- when 'video', 'external_video', 'model' -%}
-    <deferred-media class="product-media__deferred">
+    <poster-media class="product-media__deferred">
       <button type="button" class="product-media__poster" data-deferred-trigger>
         {%- if poster -%}
           {% render 'responsive-image', image: poster, sizes: sizes, widths: widths, priority: priority, alt: '' %}
@@ -39,5 +39,5 @@
             {{ media | model_viewer_tag: reveal: 'interaction', toggleable: true, class: 'product-media__player' }}
         {%- endcase -%}
       </template>
-    </deferred-media>
+    </poster-media>
 {%- endcase -%}

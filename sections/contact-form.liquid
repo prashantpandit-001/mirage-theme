@@ -2,7 +2,7 @@
 
 {%- liquid
   assign s = section.settings
-  assign prefix = 'ContactForm-' | append: section.id
+  assign prefix = 'contact-form-' | append: section.id
   assign id_name = prefix | append: '-name'
   assign id_email = prefix | append: '-email'
   assign id_phone = prefix | append: '-phone'
@@ -15,7 +15,7 @@
   class="section contact-form color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
 >
-  <div class="page-width--narrow">
+  <div class="site-width--narrow">
     {%- if s.heading != blank or s.text != blank -%}
       <div class="content-header content-stack content-align-{{ s.alignment }}">
         {%- if s.heading != blank -%}

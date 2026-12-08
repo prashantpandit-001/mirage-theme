@@ -23,8 +23,8 @@
   endif
 -%}
 {%- unless product.has_only_default_variant -%}
-  <variant-picker
-    class="variant-picker"
+  <option-picker
+    class="option-picker"
     data-section="{{ section_id }}"
     data-url="{{ product.url }}"
     data-update-url="{{ update_url_value }}"
@@ -47,7 +47,7 @@
         assign group_id = 'Option-' | append: section_id | append: '-' | append: forloop.index0
       -%}
       {%- if style == 'dropdown' -%}
-        <div class="field variant-picker__field">
+        <div class="field option-picker__field">
           <label class="field__label" for="{{ group_id }}">{{ option.name | escape }}</label>
           <select id="{{ group_id }}" class="select" data-option-group>
             {%- for value in option.values -%}
@@ -68,17 +68,17 @@
           </select>
         </div>
       {%- else -%}
-        <fieldset class="variant-picker__option variant-picker__option--{{ style }}" data-option-group>
-          <legend class="variant-picker__legend">
+        <fieldset class="option-picker__option option-picker__option--{{ style }}" data-option-group>
+          <legend class="option-picker__legend">
             <span class="label">{{ option.name | escape }}</span>
-            <span class="variant-picker__selected" data-selected-value>{{ option.selected_value | escape }}</span>
+            <span class="option-picker__selected" data-selected-value>{{ option.selected_value | escape }}</span>
           </legend>
-          <div class="variant-picker__values">
+          <div class="option-picker__values">
             {%- for value in option.values -%}
               {%- assign input_id = group_id | append: '-' | append: forloop.index0 -%}
               <input
                 type="radio"
-                class="variant-picker__input"
+                class="option-picker__input"
                 id="{{ input_id }}"
                 name="{{ group_id }}"
                 value="{{ value | escape }}"
@@ -88,7 +88,7 @@
               >
               <label
                 for="{{ input_id }}"
-                class="variant-picker__value{% unless value.available %} is-sold-out{% endunless %}{% unless value.exists %} is-unavailable{% endunless %}"
+                class="option-picker__value{% unless value.available %} is-sold-out{% endunless %}{% unless value.exists %} is-unavailable{% endunless %}"
                 {% if style == 'swatch' %}title="{{ value | escape }}"{% endif %}
               >
                 {%- if style == 'swatch' -%}
@@ -113,5 +113,5 @@
     <script type="application/json" data-selected-variant>
       {{ product.selected_or_first_available_variant | json }}
     </script>
-  </variant-picker>
+  </option-picker>
 {%- endunless -%}

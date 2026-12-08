@@ -7,9 +7,9 @@
  * and the change is announced in the polite live region.
  *
  * Events (document-level):
- *  - listens: `cart:add` (from product forms; the drawer opens it and calls preventDefault),
- *             `cart:open`, `cart:close`, `cart:refresh`
- *  - emits:   `cart:updated` detail { cart, itemCount, sections, source }
+ *  - listens: `theme:cart-add` (from product forms; the drawer opens it and calls preventDefault),
+ *             `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`
+ *  - emits:   `theme:cart-updated` detail { cart, itemCount, sections, source }
  */
 import { announce, config, debounce, parseHTML, postJSON, t } from '@theme/utils';
 import '@theme/quantity-input';
@@ -72,12 +72,12 @@ async function cartRequest(endpoint, body, source) {
   const cart = await postJSON(`${endpoint}.js`, { ...body, sections, sections_url: window.location.pathname });
   renderCartSections(cart.sections);
   document.dispatchEvent(
-    new CustomEvent('cart:updated', { detail: { cart, itemCount: cart.item_count, sections: cart.sections, source } })
+    new CustomEvent('theme:cart-updated', { detail: { cart, itemCount: cart.item_count, sections: cart.sections, source } })
   );
   return cart;
 }
 
-class CartItems extends HTMLElement {
+class CartLines extends HTMLElement {
   connectedCallback() {
     this.abort = new AbortController();
     const { signal } = this.abort;
@@ -222,14 +222,14 @@ class CartItems extends HTMLElement {
   }
 }
 
-class CartDrawer extends HTMLElement {
+class CartPanel extends HTMLElement {
   connectedCallback() {
     this.abort = new AbortController();
     const { signal } = this.abort;
     this.dialog = /** @type {HTMLDialogElement|null} */ (this.querySelector('dialog'));
 
     document.addEventListener(
-      'cart:add',
+      'theme:cart-add',
       (event) => {
         const detail = /** @type {CustomEvent} */ (event).detail || {};
         event.preventDefault();
@@ -239,9 +239,9 @@ class CartDrawer extends HTMLElement {
       },
       { signal }
     );
-    document.addEventListener('cart:open', (event) => this.open(/** @type {CustomEvent} */ (event).detail?.opener), { signal });
-    document.addEventListener('cart:close', () => this.close(), { signal });
-    document.addEventListener('cart:refresh', () => refreshCart(), { signal });
+    document.addEventListener('theme:cart-open', (event) => this.open(/** @type {CustomEvent} */ (event).detail?.opener), { signal });
+    document.addEventListener('theme:cart-close', () => this.close(), { signal });
+    document.addEventListener('theme:cart-refresh', () => refreshCart(), { signal });
   }
 
   disconnectedCallback() {
@@ -259,9 +259,9 @@ class CartDrawer extends HTMLElement {
   }
 }
 
-document.addEventListener('cart:refresh', () => {
-  if (!document.querySelector('cart-drawer')) refreshCart();
+document.addEventListener('theme:cart-refresh', () => {
+  if (!document.querySelector('cart-panel')) refreshCart();
 });
 
-if (!customElements.get('cart-items')) customElements.define('cart-items', CartItems);
-if (!customElements.get('cart-drawer')) customElements.define('cart-drawer', CartDrawer);
+if (!customElements.get('cart-lines')) customElements.define('cart-lines', CartLines);
+if (!customElements.get('cart-panel')) customElements.define('cart-panel', CartPanel);

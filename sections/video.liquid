@@ -18,9 +18,9 @@
   class="section video-section color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
-  <div class="{% if section.settings.full_width %}video-section--full{% else %}page-width{% endif %}">
+  <div class="{% if section.settings.full_width %}video-section--full{% else %}site-width{% endif %}">
     {% render 'section-intro', section: section %}
-    <deferred-media class="video-section__media media ratio-{{ section.settings.ratio }}">
+    <poster-media class="video-section__media media ratio-{{ section.settings.ratio }}">
       <button type="button" class="video-section__poster" data-deferred-trigger {% unless has_video %}disabled{% endunless %}>
         {%- if poster != blank -%}
           {% render 'responsive-image', image: poster, sizes: '100vw', alt: '' %}
@@ -43,7 +43,7 @@
           {%- endif -%}
         </template>
       {%- endif -%}
-    </deferred-media>
+    </poster-media>
   </div>
 </div>
 

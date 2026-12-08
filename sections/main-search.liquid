@@ -10,8 +10,8 @@
 
 {%- liquid
   assign s = section.settings
-  assign form_id = 'FacetsForm-' | append: section.id
-  assign drawer_id = 'FacetsDrawer-' | append: section.id
+  assign form_id = 'filter-form-' | append: section.id
+  assign drawer_id = 'filter-drawer-' | append: section.id
   assign has_filters = false
   if search.performed and s.enable_filtering and search.filters.size > 0
     assign has_filters = true
@@ -52,7 +52,7 @@
     data-form="{{ form_id }}"
     data-drawer="{{ drawer_id }}"
   >
-    <header class="page-width main-search__header content-stack content-align-{{ s.alignment }}">
+    <header class="site-width main-search__header content-stack content-align-{{ s.alignment }}">
       <h1 class="main-search__title {{ s.heading_size }}">
         {%- if search.performed -%}
           {{- 'templates.search.results_for' | t: terms: search.terms -}}
@@ -61,12 +61,12 @@
         {%- endif -%}
       </h1>
       <div class="main-search__form">
-        {% render 'search-form', id: 'SearchPage-input' %}
+        {% render 'search-form', id: 'search-page-input' %}
       </div>
     </header>
 
     {%- if search.performed -%}
-      <div class="page-width">
+      <div class="site-width">
         <div class="collection-toolbar">
           {%- if has_filters -%}
             <button
@@ -84,14 +84,14 @@
             </button>
           {%- endif -%}
 
-          <p class="collection-toolbar__count caption" id="ResultsCount-{{ section.id }}" tabindex="-1" data-update-key="count">
+          <p class="collection-toolbar__count caption" id="results-count-{{ section.id }}" tabindex="-1" data-update-key="count">
             {{- 'templates.search.results_found' | t: count: search.results_count -}}
           </p>
 
           {%- if s.enable_sorting and search.results_count > 0 -%}
             <div class="collection-toolbar__sort">
-              <label class="caption" for="SortBy-{{ section.id }}">{{ 'products.facets.sort_by' | t }}</label>
-              <select id="SortBy-{{ section.id }}" class="select select--inline" name="sort_by" form="{{ form_id }}" data-sort>
+              <label class="caption" for="sort-by-{{ section.id }}">{{ 'products.facets.sort_by' | t }}</label>
+              <select id="sort-by-{{ section.id }}" class="select select--inline" name="sort_by" form="{{ form_id }}" data-sort>
                 {%- for option in search.sort_options -%}
                   <option value="{{ option.value | escape }}" {% if option.value == sort_by %}selected{% endif %}>
                     {{- option.name | escape -}}
@@ -109,7 +109,7 @@
                 {%- if filter.type == 'price_range' -%}
                   {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
                     <li>
-                      <a href="{{ filter.url_to_remove }}" class="active-facets__chip" data-facet-link>
+                      <a href="{{ filter.url_to_remove }}" class="active-facets__chip" data-filter-link>
                         <span>
                           {{- filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money -}}
                         </span>
@@ -121,7 +121,7 @@
                 {%- else -%}
                   {%- for value in filter.active_values -%}
                     <li>
-                      <a href="{{ value.url_to_remove }}" class="active-facets__chip" data-facet-link>
+                      <a href="{{ value.url_to_remove }}" class="active-facets__chip" data-filter-link>
                         <span>{{ filter.label | escape }}: {{ value.label | escape }}</span>
                         {% render 'icon', icon: 'close' %}
                         <span class="visually-hidden">{{ 'products.facets.remove' | t }}</span>
@@ -131,7 +131,7 @@
                 {%- endif -%}
               {%- endfor -%}
               <li>
-                <a href="{{ clear_url }}" class="active-facets__clear underline-grow" data-facet-link>
+                <a href="{{ clear_url }}" class="active-facets__clear underline-grow" data-filter-link>
                   {{- 'products.facets.clear_all' | t -}}
                 </a>
               </li>
@@ -151,7 +151,7 @@
               <div class="collection-empty content-stack content-align-center">
                 {%- if active_total > 0 -%}
                   <p class="heading-s">{{ 'products.facets.no_matches' | t }}</p>
-                  <a href="{{ clear_url }}" class="button button--secondary" data-facet-link>
+                  <a href="{{ clear_url }}" class="button button--secondary" data-filter-link>
                     <span>{{ 'products.facets.clear_all' | t }}</span>
                   </a>
                 {%- else -%}
@@ -164,7 +164,7 @@
               </div>
             {%- else -%}
               <ul
-                id="ProductGrid-{{ section.id }}"
+                id="product-grid-{{ section.id }}"
                 class="grid product-grid"
                 role="list"
                 style="--columns: {{ s.columns_desktop }}; --columns-tablet: {{ s.columns_desktop | at_most: 3 }}; --columns-mobile: {{ s.columns_mobile }};"
@@ -187,7 +187,7 @@
       </div>
 
       {%- if has_filters -%}
-        <dialog id="{{ drawer_id }}" class="drawer drawer--start facets-drawer" aria-labelledby="{{ drawer_id }}-title">
+        <dialog id="{{ drawer_id }}" class="drawer drawer--start filter-drawer" aria-labelledby="{{ drawer_id }}-title">
           <div class="dialog__header">
             <h2 class="dialog__title" id="{{ drawer_id }}-title">{{ 'products.facets.filter' | t }}</h2>
             <button type="button" class="icon-button" data-dialog-close>
@@ -195,13 +195,13 @@
               <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
             </button>
           </div>
-          <div class="dialog__body facets-drawer__body" data-facets-slot="drawer">
+          <div class="dialog__body filter-drawer__body" data-facets-slot="drawer">
             {%- unless use_sidebar -%}
               {% render 'facets', results: search, section_id: section.id, form_id: form_id %}
             {%- endunless -%}
           </div>
-          <div class="facets-drawer__footer">
-            <a href="{{ clear_url }}" class="button button--secondary" data-facet-link>
+          <div class="filter-drawer__footer">
+            <a href="{{ clear_url }}" class="button button--secondary" data-filter-link>
               <span>{{ 'products.facets.clear_all' | t }}</span>
             </a>
             <button type="button" class="button" data-dialog-close>

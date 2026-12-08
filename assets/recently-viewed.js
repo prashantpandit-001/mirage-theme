@@ -1,8 +1,8 @@
 /**
  * Recently viewed products.
- * - On product pages, remembers the product URL ([data-recently-viewed-url], from product.url so Markets
+ * - On product pages, remembers the product URL ([data-viewed-url], from product.url so Markets
  *   locale prefixes are kept).
- * - <recently-viewed> renders up to N cards through the Section Rendering API
+ * - <viewed-products> renders up to N cards through the Section Rendering API
  *   (product-card-fragment section) when it nears the viewport.
  * Storage falls back to memory when localStorage is unavailable (private mode, blocked storage).
  */
@@ -38,7 +38,7 @@ export function remember(url) {
   write([url, ...read().filter((item) => item !== url)].slice(0, MAX));
 }
 
-class RecentlyViewed extends HTMLElement {
+class ViewedProducts extends HTMLElement {
   connectedCallback() {
     whenVisible(this, () => this.render(), '400px 0px');
   }
@@ -47,7 +47,7 @@ class RecentlyViewed extends HTMLElement {
     const exclude = this.dataset.exclude || '';
     const limit = Number(this.dataset.limit) || 4;
     const urls = read().filter((url) => url !== exclude).slice(0, limit);
-    const list = this.querySelector('[data-recently-viewed-list]');
+    const list = this.querySelector('[data-viewed-list]');
     if (!urls.length || !list) return;
 
     const cards = await Promise.all(
@@ -75,7 +75,7 @@ class RecentlyViewed extends HTMLElement {
   }
 }
 
-const current = document.querySelector('[data-recently-viewed-url]');
-if (current) remember(current.getAttribute('data-recently-viewed-url') || '');
+const current = document.querySelector('[data-viewed-url]');
+if (current) remember(current.getAttribute('data-viewed-url') || '');
 
-if (!customElements.get('recently-viewed')) customElements.define('recently-viewed', RecentlyViewed);
+if (!customElements.get('viewed-products')) customElements.define('viewed-products', ViewedProducts);

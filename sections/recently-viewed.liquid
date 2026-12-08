@@ -6,23 +6,23 @@
   <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
-<recently-viewed
-  class="section recently-viewed color-{{ section.settings.color_scheme }}"
+<viewed-products
+  class="section viewed-products color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
   data-limit="{{ section.settings.products_to_show }}"
   data-exclude="{{ product.url }}"
   hidden
 >
-  <div class="page-width">
+  <div class="site-width">
     {% render 'section-intro', section: section %}
     <ul
       class="grid product-grid"
       role="list"
       style="--columns: {{ section.settings.columns }}; --columns-mobile: 2;"
-      data-recently-viewed-list
+      data-viewed-list
     ></ul>
   </div>
-</recently-viewed>
+</viewed-products>
 
 {% schema %}
 {

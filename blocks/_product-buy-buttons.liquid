@@ -3,7 +3,7 @@
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product != blank -%}
-  {%- assign form_id = 'ProductForm-' | append: section.id -%}
+  {%- assign form_id = 'buy-form-' | append: section.id -%}
   <div class="product-buy" {{ block.shopify_attributes }}>
     {% render 'buy-buttons',
       product: product,

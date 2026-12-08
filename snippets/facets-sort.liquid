@@ -9,7 +9,7 @@
   @param {boolean} [open] - Render the panel open
 {%- enddoc -%}
 {%- liquid
-  assign group_id = 'FacetSort-' | append: section_id
+  assign group_id = 'facet-sort-' | append: section_id
   assign current_label = ''
   for option in results.sort_options
     if option.value == sort_by

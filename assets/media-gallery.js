@@ -1,15 +1,15 @@
 /**
- * <media-gallery>: product media with a native scroll-snap track.
+ * <media-viewer>: product media with a native scroll-snap track.
  * - Thumbnail rail (rail layout) and a slide counter
- * - Shows the selected variant's media on `variant:change`
+ * - Shows the selected variant's media on `theme:variant-change`
  * - Registers 3D models with Shopify XR for the "View in your space" button
  * - Full-screen lightbox in a native <dialog> (focus is trapped by showModal and restored on close)
  * - Pauses videos that scroll out of view
- * Video and 3D models are handled by <deferred-media>.
+ * Video and 3D models are handled by <poster-media>.
  */
 import '@theme/deferred-media';
 
-class MediaGallery extends HTMLElement {
+class MediaViewer extends HTMLElement {
   connectedCallback() {
     this.setupXR();
     this.track = this.querySelector('.gallery__track');
@@ -26,7 +26,7 @@ class MediaGallery extends HTMLElement {
     });
 
     document.addEventListener(
-      'variant:change',
+      'theme:variant-change',
       (event) => {
         const detail = /** @type {CustomEvent} */ (event).detail;
         if (detail?.sectionId !== this.dataset.section) return;
@@ -138,4 +138,4 @@ class MediaGallery extends HTMLElement {
   }
 }
 
-if (!customElements.get('media-gallery')) customElements.define('media-gallery', MediaGallery);
+if (!customElements.get('media-viewer')) customElements.define('media-viewer', MediaViewer);

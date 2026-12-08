@@ -1,11 +1,11 @@
 /**
- * <product-form>: adds items with the Ajax Cart API. Without JavaScript the form posts to /cart/add.
+ * <buy-form>: adds items with the Ajax Cart API. Without JavaScript the form posts to /cart/add.
  *
  * Cart events API (document-level CustomEvents), shared with the cart drawer:
- *  - `cart:add`     cancelable. detail { item, sections, source, opener }.
+ *  - `theme:cart-add`     cancelable. detail { item, sections, source, opener }.
  *                   A listener that presents the added item (the cart drawer) calls preventDefault();
  *                   when nobody does, the form shows an inline "Added to cart · View cart" message.
- *  - `cart:updated` detail { cart, itemCount, sections, source }. Every add, change or removal.
+ *  - `theme:cart-updated` detail { cart, itemCount, sections, source }. Every add, change or removal.
  * Components that need fresh HTML with the add response list section ids in
  * `window.Theme.cartSections` (a Set). They are bundled through the Section Rendering API.
 
@@ -13,7 +13,7 @@
 import { announce, config, postJSON, t } from '@theme/utils';
 import '@theme/quantity-input';
 
-class ProductForm extends HTMLElement {
+class BuyForm extends HTMLElement {
   connectedCallback() {
     this.form = this.querySelector('form');
     if (!this.form) return;
@@ -68,13 +68,13 @@ class ProductForm extends HTMLElement {
       const cart = await fetch(`${config.routes.cart}.js`).then((response) => response.json());
 
       const handled = !document.dispatchEvent(
-        new CustomEvent('cart:add', {
+        new CustomEvent('theme:cart-add', {
           cancelable: true,
           detail: { item, sections: item.sections, source: this, opener },
         })
       );
       document.dispatchEvent(
-        new CustomEvent('cart:updated', {
+        new CustomEvent('theme:cart-updated', {
           detail: { cart, itemCount: cart.item_count, sections: item.sections, source: this },
         })
       );
@@ -108,4 +108,4 @@ class ProductForm extends HTMLElement {
   }
 }
 
-if (!customElements.get('product-form')) customElements.define('product-form', ProductForm);
+if (!customElements.get('buy-form')) customElements.define('buy-form', BuyForm);

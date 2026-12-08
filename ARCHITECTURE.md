@@ -22,7 +22,7 @@ Tokens are rendered in `snippets/css-variables.liquid` from theme settings.
 | Layer | Variables |
 | --- | --- |
 | Typography | `--font-heading-family/weight/style`, `--font-body-family/weight/style`, `--font-heading-scale`, `--font-body-scale`, `--heading-letter-spacing`, `--heading-text-transform` |
-| Layout | `--page-width`, `--page-margin`, `--section-space`, `--grid-gap`, `--radius-button`, `--radius-input`, `--radius-card` |
+| Layout | `--site-width`, `--page-margin`, `--section-space`, `--grid-gap`, `--radius-button`, `--radius-input`, `--radius-card` |
 | Color (per scheme) | `--color-background`, `--color-foreground`, `--color-muted`, `--color-accent`, `--color-button`, `--color-button-text`, `--color-secondary-button`, `--color-border`, `--color-badge-sale`, `--color-badge-text` |
 | Art direction | `--motion-duration` (lively 0.35s / slow 0.9s), `--divider-motif` (block print, used by every divider) |
 

@@ -11,10 +11,10 @@
     {%- if block.settings.heading != blank -%}
       <p class="complementary__heading label">{{ block.settings.heading | escape }}</p>
     {%- endif -%}
-    <product-recommendations
+    <recommended-products
       class="complementary__products"
       data-url="{{ routes.product_recommendations_url }}?section_id=complementary-products&product_id={{ product.id }}&limit={{ block.settings.limit }}&intent=complementary"
-    ></product-recommendations>
+    ></recommended-products>
     {%- if request.design_mode -%}
       <p class="complementary__hint caption text-muted">{{ 'blocks.product_complementary.editor_hint' | t }}</p>
     {%- endif -%}

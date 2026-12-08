@@ -2,7 +2,7 @@
 
 {%- liquid
   assign s = section.settings
-  assign prefix = 'CommentForm-' | append: section.id
+  assign prefix = 'comment-form-' | append: section.id
   assign id_author = prefix | append: '-author'
   assign id_email = prefix | append: '-email'
   assign id_body = prefix | append: '-body'
@@ -17,7 +17,7 @@
   class="section main-article color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
 >
-  <div class="page-width--narrow">
+  <div class="site-width--narrow">
     {%- if settings.show_breadcrumbs -%}
       {% render 'breadcrumbs' %}
     {%- endif -%}
@@ -34,14 +34,14 @@
   </div>
 
   {%- if s.show_image and article.image -%}
-    <div class="page-width main-article__media">
+    <div class="site-width main-article__media">
       <div class="media ratio-{{ s.image_ratio }}">
         {% render 'responsive-image', image: article.image, sizes: '(min-width: 1360px) 1300px, 100vw', priority: priority %}
       </div>
     </div>
   {%- endif -%}
 
-  <div class="page-width--narrow">
+  <div class="site-width--narrow">
     <div class="rte main-article__content text-{{ s.text_size }}">{{ article.content }}</div>
 
     {%- if s.show_tags and article.tags.size > 0 -%}
@@ -74,8 +74,8 @@
     {%- endif -%}
 
     {%- if blog.comments_enabled? -%}
-      <section class="main-article__comments" id="Comments-{{ section.id }}" aria-labelledby="CommentsTitle-{{ section.id }}">
-        <h2 class="heading-m" id="CommentsTitle-{{ section.id }}">
+      <section class="main-article__comments" id="comments-{{ section.id }}" aria-labelledby="comments-title-{{ section.id }}">
+        <h2 class="heading-m" id="comments-title-{{ section.id }}">
           {{- 'blogs.comments.title' | t: count: article.comments_count -}}
         </h2>
         {%- paginate article.comments by 10 -%}

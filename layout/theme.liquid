@@ -88,11 +88,11 @@
   </head>
 
   <body class="template-{{ template.name | handle }}">
-    <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+    <a class="skip-link" href="#main-content">{{ 'accessibility.skip_to_content' | t }}</a>
 
     {% sections 'header-group' %}
 
-    <main id="MainContent" role="main" tabindex="-1">
+    <main id="main-content" role="main" tabindex="-1">
       {{ content_for_layout }}
     </main>
 
@@ -102,7 +102,7 @@
       {% section 'cart-drawer' %}
     {%- endif -%}
 
-    <div id="A11yLiveRegion" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="a11y-live-region" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
     {%- render 'structured-data' -%}
   </body>

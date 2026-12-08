@@ -1,9 +1,9 @@
 /**
- * <quantity-input>: minus and plus buttons around a number input. Steps follow the input's
+ * <quantity-stepper>: minus and plus buttons around a number input. Steps follow the input's
  * step, min and max (quantity rules). Fires a bubbling change event, so forms and the cart react.
  * Shared by the product form and the cart.
  */
-class QuantityInput extends HTMLElement {
+class QuantityStepper extends HTMLElement {
   connectedCallback() {
     this.input = this.querySelector('input');
     this.addEventListener('click', this.onClick);
@@ -29,4 +29,4 @@ class QuantityInput extends HTMLElement {
   };
 }
 
-if (!customElements.get('quantity-input')) customElements.define('quantity-input', QuantityInput);
+if (!customElements.get('quantity-stepper')) customElements.define('quantity-stepper', QuantityStepper);

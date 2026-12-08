@@ -78,7 +78,7 @@
 }
 
 /* A small loading cue: the magnifier dims while results load. */
-predictive-search[aria-busy] .search-field__submit {
+search-suggestions[aria-busy] .search-field__submit {
   opacity: 0.4;
 }
 
@@ -216,7 +216,7 @@ predictive-search[aria-busy] .search-field__submit {
   margin-block-start: 2rem;
 }
 
-predictive-search[aria-busy] .search-results {
+search-suggestions[aria-busy] .search-results {
   opacity: 0.5;
   transition: opacity var(--hover-duration) var(--motion-ease);
 }

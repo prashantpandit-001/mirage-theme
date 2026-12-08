@@ -6,12 +6,12 @@
 <noscript>{{ 'component-cart.css' | asset_url | stylesheet_tag }}</noscript>
 <script src="{{ 'cart.js' | asset_url }}" type="module"></script>
 
-<cart-drawer data-cart-section="{{ section.id }}">
-  <dialog id="CartDrawer" class="drawer cart-drawer color-{{ section.settings.color_scheme }}" aria-labelledby="CartDrawerTitle">
+<cart-panel data-cart-section="{{ section.id }}">
+  <dialog id="cart-panel" class="drawer cart-panel color-{{ section.settings.color_scheme }}" aria-labelledby="cart-panel-title">
     <div class="dialog__header">
-      <h2 class="dialog__title" id="CartDrawerTitle">
+      <h2 class="dialog__title" id="cart-panel-title">
         {{- 'cart.title' | t -}}
-        <span class="cart-drawer__count" data-cart-region="count">
+        <span class="cart-panel__count" data-cart-region="count">
           {%- if cart.item_count > 0 %} ({{ cart.item_count }}){% endif -%}
         </span>
       </h2>
@@ -23,19 +23,19 @@
 
     {% render 'free-shipping' %}
 
-    <form action="{{ routes.cart_url }}" method="post" id="CartForm-drawer" class="cart-drawer__form">
-      <cart-items class="cart-drawer__items" data-form="CartForm-drawer">
+    <form action="{{ routes.cart_url }}" method="post" id="cart-form-drawer" class="cart-panel__form">
+      <cart-lines class="cart-panel__items" data-form="cart-form-drawer">
         {% render 'cart-items', context: 'drawer' %}
-      </cart-items>
+      </cart-lines>
     </form>
 
-    <div class="cart-drawer__footer">
-      <cart-items data-form="CartForm-drawer">
-        {% render 'cart-summary', context: 'drawer', form_id: 'CartForm-drawer' %}
-      </cart-items>
+    <div class="cart-panel__footer">
+      <cart-lines data-form="cart-form-drawer">
+        {% render 'cart-summary', context: 'drawer', form_id: 'cart-form-drawer' %}
+      </cart-lines>
     </div>
   </dialog>
-</cart-drawer>
+</cart-panel>
 
 {% schema %}
 {

@@ -1,8 +1,8 @@
 /**
- * <deferred-media>: swaps a poster button for the media in its <template> only when the
+ * <poster-media>: swaps a poster button for the media in its <template> only when the
  * visitor asks for it, so no player or 3D viewer code loads up front.
  */
-class DeferredMedia extends HTMLElement {
+class PosterMedia extends HTMLElement {
   connectedCallback() {
     this.trigger = this.querySelector('[data-deferred-trigger]');
     this.trigger?.addEventListener('click', () => this.load(), { once: true });
@@ -39,4 +39,4 @@ class DeferredMedia extends HTMLElement {
   }
 }
 
-if (!customElements.get('deferred-media')) customElements.define('deferred-media', DeferredMedia);
+if (!customElements.get('poster-media')) customElements.define('poster-media', PosterMedia);

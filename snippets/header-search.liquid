@@ -49,29 +49,29 @@
     <a
       href="{{ routes.search_url }}"
       class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header-search__toggle"
-      data-dialog-open="SearchDrawer"
+      data-dialog-open="search-drawer"
       aria-haspopup="dialog"
-      aria-controls="SearchDrawer"
+      aria-controls="search-drawer"
     >
       {{- toggle_content -}}
     </a>
   {%- else -%}
-    <predictive-search class="header-search" data-mode="inline" {{ predictive_attributes }}>
+    <search-suggestions class="header-search" data-mode="inline" {{ predictive_attributes }}>
       <a
         href="{{ routes.search_url }}"
         class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header-search__toggle header-search__toggle--inline"
-        aria-controls="HeaderSearchForm"
+        aria-controls="header-search-form"
         aria-expanded="false"
         data-search-toggle
       >
         {{- toggle_content -}}
       </a>
 
-      <form id="HeaderSearchForm" action="{{ routes.search_url }}" method="get" role="search" class="header-search__form search-field">
-        <label for="HeaderSearchInput" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
+      <form id="header-search-form" action="{{ routes.search_url }}" method="get" role="search" class="header-search__form search-field">
+        <label for="header-search-input" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
         <input
           type="search"
-          id="HeaderSearchInput"
+          id="header-search-input"
           name="q"
           class="search-field__input"
           placeholder="{{ 'sections.header.search' | t }}"
@@ -80,7 +80,7 @@
           spellcheck="false"
           data-predictive-input
           {{ combobox_attributes }}
-          {% if predictive %}aria-controls="HeaderSearchResults"{% endif %}
+          {% if predictive %}aria-controls="header-search-results"{% endif %}
         >
         <input type="hidden" name="options[prefix]" value="last">
         <button type="submit" class="icon-button search-field__submit">
@@ -92,33 +92,33 @@
       {%- if predictive -%}
         <div class="search-panel__overlay" data-predictive-overlay hidden></div>
         <div
-          id="HeaderSearchResults"
+          id="header-search-results"
           class="search-panel search-results search-panel--{{ source.settings.search_panel_width }}{% unless source.settings.predictive_show_price %} search-results--no-price{% endunless %}"
           data-predictive-panel
           hidden
         >
-          <div class="search-panel__inner{% if source.settings.search_panel_width == 'full' %} page-width{% endif %}" data-predictive-results></div>
+          <div class="search-panel__inner{% if source.settings.search_panel_width == 'full' %} site-width{% endif %}" data-predictive-results></div>
         </div>
         <span class="visually-hidden" role="status" aria-live="polite" data-predictive-status></span>
       {%- endif -%}
-    </predictive-search>
+    </search-suggestions>
   {%- endif -%}
 
 {%- elsif part == 'drawer' and style == 'drawer' -%}
   <dialog
-    id="SearchDrawer"
+    id="search-drawer"
     class="drawer search-drawer color-{{ source.settings.menu_color_scheme }}"
-    aria-labelledby="SearchDrawerTitle"
+    aria-labelledby="search-drawer-title"
     style="--search-drawer-width: {{ source.settings.search_drawer_width }}vw;"
   >
-    <h2 id="SearchDrawerTitle" class="visually-hidden">{{ 'templates.search.title' | t }}</h2>
-    <predictive-search class="search-drawer__inner" data-mode="drawer" {{ predictive_attributes }}>
+    <h2 id="search-drawer-title" class="visually-hidden">{{ 'templates.search.title' | t }}</h2>
+    <search-suggestions class="search-drawer__inner" data-mode="drawer" {{ predictive_attributes }}>
       <div class="search-drawer__top">
         <form action="{{ routes.search_url }}" method="get" role="search" class="search-field">
-          <label for="SearchDrawerInput" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
+          <label for="search-drawer-input" class="visually-hidden">{{ 'templates.search.label' | t }}</label>
           <input
             type="search"
-            id="SearchDrawerInput"
+            id="search-drawer-input"
             name="q"
             class="search-field__input"
             placeholder="{{ 'sections.header.search' | t }}"
@@ -128,7 +128,7 @@
             data-dialog-focus
             data-predictive-input
             {{ combobox_attributes }}
-            {% if predictive %}aria-controls="SearchDrawerResults"{% endif %}
+            {% if predictive %}aria-controls="search-drawer-results"{% endif %}
           >
           <input type="hidden" name="options[prefix]" value="last">
           <button type="button" class="icon-button search-field__clear" data-predictive-clear hidden>
@@ -163,13 +163,13 @@
         {%- endif -%}
         {%- if predictive -%}
           <div
-            id="SearchDrawerResults"
+            id="search-drawer-results"
             class="search-results{% unless source.settings.predictive_show_price %} search-results--no-price{% endunless %}"
             data-predictive-results
           ></div>
           <span class="visually-hidden" role="status" aria-live="polite" data-predictive-status></span>
         {%- endif -%}
       </div>
-    </predictive-search>
+    </search-suggestions>
   </dialog>
 {%- endif -%}

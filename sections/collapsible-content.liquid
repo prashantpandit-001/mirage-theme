@@ -8,7 +8,7 @@
   class="section collapsible-content collapsible-content--{{ s.layout }} color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
 >
-  <div class="page-width{% if s.layout == 'stacked' %}--narrow{% endif %} collapsible-content__grid">
+  <div class="site-width{% if s.layout == 'stacked' %}--narrow{% endif %} collapsible-content__grid">
     {%- if s.heading != blank or s.text != blank -%}
       <div class="collapsible-content__intro content-stack content-align-{{ s.alignment }}">
         {%- if s.heading != blank -%}

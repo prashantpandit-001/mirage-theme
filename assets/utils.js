@@ -59,7 +59,7 @@ export function swapContent(doc, selector) {
  * @param {string} message
  */
 export function announce(message) {
-  const region = document.getElementById('A11yLiveRegion');
+  const region = document.getElementById('a11y-live-region');
   if (!region || !message) return;
   region.textContent = '';
   window.setTimeout(() => {

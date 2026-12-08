@@ -20,7 +20,7 @@
   assign mode = mode | default: 'accordion'
   assign groups = groups | default: 'first'
 -%}
-<form id="{{ form_id }}" class="facets facets--{{ mode }}" action="{{ request.path }}" method="get" data-facets-form>
+<form id="{{ form_id }}" class="facets facets--{{ mode }}" action="{{ request.path }}" method="get" data-filter-form>
   {%- if results.terms -%}
     <input type="hidden" name="q" value="{{ results.terms | escape }}">
     <input type="hidden" name="options[prefix]" value="last">

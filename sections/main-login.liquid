@@ -38,7 +38,7 @@
   class="section customer customer--narrow color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
 >
-  <div class="page-width">
+  <div class="site-width">
     <div class="customer__card">
       <h1 class="customer__title {{ s.heading_size }}">{{ 'customers.login.title' | t }}</h1>
 
@@ -67,7 +67,7 @@
         </button>
       {%- endform -%}
 
-      <details class="customer__recover accordion" id="RecoverPassword"{% if recover_open %} open{% endif %}>
+      <details class="customer__recover accordion" id="recover-password"{% if recover_open %} open{% endif %}>
         <summary class="accordion__summary">
           <span class="accordion__title">{{ 'customers.recover_password.title' | t }}</span>
           <span class="accordion__toggle" aria-hidden="true"></span>

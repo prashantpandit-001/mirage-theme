@@ -5,7 +5,7 @@
   class="section main-page color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
 >
-  <div class="{% if s.width == 'narrow' %}page-width--narrow{% else %}page-width{% endif %}">
+  <div class="{% if s.width == 'narrow' %}site-width--narrow{% else %}site-width{% endif %}">
     {%- if settings.show_breadcrumbs -%}
       {% render 'breadcrumbs' %}
     {%- endif -%}

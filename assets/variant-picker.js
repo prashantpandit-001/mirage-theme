@@ -1,12 +1,12 @@
 /**
- * <variant-picker>: re-renders the product through the Section Rendering API when an option changes.
+ * <option-picker>: re-renders the product through the Section Rendering API when an option changes.
  *
  * The picker lives inside an element with [data-product-root]. Every element in that root with a
  * [data-update-key] is replaced by its counterpart from the fetched section, so price, stock,
  * buttons and the picker itself stay in sync without a page reload. Controls marked [data-preserve]
  * keep the visitor's input (quantity, selling plan, gift card fields).
  *
- * Emits `variant:change` (bubbles) with detail { variant, sectionId } for the gallery and others.
+ * Emits `theme:variant-change` (bubbles) with detail { variant, sectionId } for the gallery and others.
  */
 import { announce, fetchSection, t } from '@theme/utils';
 
@@ -73,7 +73,7 @@ export function updateRegions(root, source) {
   });
 }
 
-class VariantPicker extends HTMLElement {
+class OptionPicker extends HTMLElement {
   connectedCallback() {
     this.addEventListener('change', this.onChange);
   }
@@ -124,9 +124,9 @@ class VariantPicker extends HTMLElement {
   async render(ids, url) {
     const root = this.closest('[data-product-root]');
     if (!root || !this.dataset.section) return;
-    VariantPicker.controller?.abort();
+    OptionPicker.controller?.abort();
     const controller = new AbortController();
-    VariantPicker.controller = controller;
+    OptionPicker.controller = controller;
 
     const target = new URL(url, window.location.origin);
     target.searchParams.set('option_values', ids.join(','));
@@ -153,7 +153,7 @@ class VariantPicker extends HTMLElement {
         window.history.replaceState(window.history.state, '', next.toString());
       }
 
-      root.dispatchEvent(new CustomEvent('variant:change', { bubbles: true, detail: { variant, sectionId } }));
+      root.dispatchEvent(new CustomEvent('theme:variant-change', { bubbles: true, detail: { variant, sectionId } }));
       announce(t('variant_updated'));
     } catch (error) {
       if (/** @type {Error} */ (error).name !== 'AbortError') {
@@ -161,12 +161,12 @@ class VariantPicker extends HTMLElement {
         window.location.assign(target.toString());
       }
     } finally {
-      if (VariantPicker.controller === controller) root.removeAttribute('aria-busy');
+      if (OptionPicker.controller === controller) root.removeAttribute('aria-busy');
     }
   }
 }
 
 /** @type {AbortController|undefined} */
-VariantPicker.controller = undefined;
+OptionPicker.controller = undefined;
 
-if (!customElements.get('variant-picker')) customElements.define('variant-picker', VariantPicker);
+if (!customElements.get('option-picker')) customElements.define('option-picker', OptionPicker);

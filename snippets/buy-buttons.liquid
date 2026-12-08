@@ -37,7 +37,7 @@
     assign dynamic_checkout = true
   endif
 -%}
-<product-form class="buy-buttons" data-section="{{ section_id }}">
+<buy-form class="buy-buttons" data-section="{{ section_id }}">
   {%- form 'product', product, id: form_id, class: 'product-form', novalidate: 'novalidate' -%}
     <input type="hidden" name="id" value="{{ variant.id }}" data-update-key="variant-id-{{ section_id }}">
 
@@ -158,4 +158,4 @@
       <a href="{{ routes.cart_url }}" class="underline-grow">{{ 'products.product.view_cart' | t }}</a>
     </p>
   {%- endform -%}
-</product-form>
+</buy-form>

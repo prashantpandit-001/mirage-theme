@@ -6,7 +6,7 @@
   @param {product} product - The product
 {%- enddoc -%}
 {%- if product.has_only_default_variant and product.selected_or_first_available_variant.requires_selling_plan == false -%}
-  <product-form>
+  <buy-form>
     {%- form 'product', product, class: 'quick-add__form', novalidate: 'novalidate', data-product-form: '' -%}
       <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
       <button type="submit" class="quick-add__button button" name="add">
@@ -14,7 +14,7 @@
       </button>
       <p class="quick-add__error caption" role="alert" data-form-error hidden></p>
     {%- endform -%}
-  </product-form>
+  </buy-form>
 {%- else -%}
   <quick-add-button>
     <button

@@ -26,8 +26,8 @@
         </ul>
       {%- endfor -%}
     </div>
-    <input type="checkbox" id="MarqueePause-{{ section.id }}" class="visually-hidden marquee__pause-input">
-    <label for="MarqueePause-{{ section.id }}" class="icon-button marquee__pause">
+    <input type="checkbox" id="marquee-pause-{{ section.id }}" class="visually-hidden marquee__pause-input">
+    <label for="marquee-pause-{{ section.id }}" class="icon-button marquee__pause">
       <span class="marquee__icon-pause">{% render 'icon', icon: 'pause' %}</span>
       <span class="marquee__icon-play">{% render 'icon', icon: 'play' %}</span>
       <span class="visually-hidden">{{ 'accessibility.pause_marquee' | t }}</span>

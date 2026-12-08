@@ -45,7 +45,7 @@
       assign tile_ratio = 1.25
   endcase
 
-  assign track_id = 'CollectionListTrack-' | append: section.id
+  assign track_id = 'collection-list-track-' | append: section.id
   assign track_label = s.heading | strip_html | strip
   if track_label == blank
     assign track_label = 'sections.collection_list.carousel_label' | t
@@ -84,7 +84,7 @@
 
   assign root_tag = 'div'
   if has_carousel
-    assign root_tag = 'scroll-carousel'
+    assign root_tag = 'slide-rail'
   endif
 -%}
 
@@ -117,7 +117,7 @@
   {% endif %}
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --gap: {{ gap }}px; --tile-ratio: {{ tile_ratio }}; --overlay: {{ s.overlay_opacity | divided_by: 100.0 }};{% if s.arrow_color != blank %} --arrow-color: {{ s.arrow_color }};{% endif %}{% if s.arrow_background_color != blank %} --arrow-background: {{ s.arrow_background_color }};{% endif %}"
 >
-  <div class="page-width">
+  <div class="site-width">
     {%- if show_arrows and arrow_position == 'top_right' -%}
       <div class="carousel-top">
         {% render 'section-intro', section: section %}

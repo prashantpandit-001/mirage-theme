@@ -1,22 +1,22 @@
 /* Collection and search pages: header, toolbar, filters (horizontal bar, sidebar or drawer) and results. */
-.collection-header {
+.collection-intro {
   display: grid;
   gap: clamp(1.5rem, 4vw, 3rem);
   margin-block-end: clamp(2.5rem, 6vw, 5rem);
 }
 
-.collection-header__title {
+.collection-intro__title {
   margin: 0;
 }
 
-.collection-header__description {
+.collection-intro__description {
   display: grid;
   justify-items: start;
   gap: 0.75rem;
   max-width: 40rem;
 }
 
-.content-align-center .collection-header__description {
+.content-align-center .collection-intro__description {
   justify-items: center;
 }
 
@@ -34,37 +34,37 @@ read-more.is-clamped .read-more__content {
 
 /* Banner (Jaipur preset): copy beside a shaped image. */
 @media (min-width: 990px) {
-  .collection-header--banner.collection-header--has-image {
+  .collection-intro--banner.collection-intro--has-image {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     align-items: end;
     gap: var(--grid-gap);
   }
 
-  .collection-header--banner.collection-header--has-image .collection-header__text {
+  .collection-intro--banner.collection-intro--has-image .collection-intro__text {
     grid-column: 1 / span 6;
     grid-row: 1;
     padding-block-end: clamp(1rem, 3vw, 3rem);
   }
 
-  .collection-header--banner.collection-header--has-image .collection-header__media {
+  .collection-intro--banner.collection-intro--has-image .collection-intro__media {
     grid-column: 8 / span 5;
     grid-row: 1;
   }
 }
 
-.collection-header--banner:not(.collection-header--has-image) .collection-header__text {
+.collection-intro--banner:not(.collection-intro--has-image) .collection-intro__text {
   padding-block-end: clamp(1.5rem, 3vw, 2.5rem);
   border-block-end: 1px solid var(--color-border);
 }
 
 /* Editorial (Udaipur preset): oversized title, description offset to the right, wide image below. */
 @media (min-width: 990px) {
-  .collection-header--editorial {
+  .collection-intro--editorial {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--grid-gap);
   }
 
-  .collection-header--editorial .collection-header__text {
+  .collection-intro--editorial .collection-intro__text {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -72,15 +72,15 @@ read-more.is-clamped .read-more__content {
     align-items: end;
   }
 
-  .collection-header--editorial .collection-header__title {
+  .collection-intro--editorial .collection-intro__title {
     grid-column: 1 / span 7;
   }
 
-  .collection-header--editorial .collection-header__description {
+  .collection-intro--editorial .collection-intro__description {
     grid-column: 9 / span 4;
   }
 
-  .collection-header--editorial .collection-header__media {
+  .collection-intro--editorial .collection-intro__media {
     grid-column: 1 / -1;
   }
 }
@@ -470,12 +470,12 @@ collection-facets[aria-busy='true'] .collection-results {
 }
 
 /* Drawer */
-.facets-drawer__body {
+.filter-drawer__body {
   flex: 1;
   overflow-y: auto;
 }
 
-.facets-drawer__footer {
+.filter-drawer__footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
@@ -902,11 +902,11 @@ collection-facets[aria-busy='true'] .collection-results {
 }
 
 /* The bar draws the line under the header, so the header drops its own. */
-.collection-page .collection-header {
+.collection-page .collection-intro {
   margin-block-end: clamp(1.5rem, 4vw, 3rem);
 }
 
-.collection-page .collection-header--banner:not(.collection-header--has-image) .collection-header__text {
+.collection-page .collection-intro--banner:not(.collection-intro--has-image) .collection-intro__text {
   padding-block-end: 0;
   border-block-end: 0;
 }
@@ -1051,7 +1051,7 @@ collection-facets[aria-busy='true'] .collection-results__progress::before {
    start of the next row, and the product after it fills the space it left, so the grid never shows
    a hole. Products only move ahead of the tile, never past each other, so their order still reads
    left to right. */
-.collection-grid {
+.collection-products {
   grid-auto-flow: row dense;
 }
 
@@ -1152,7 +1152,7 @@ collection-video.is-playing .editorial-tile__video {
 
 @media (max-width: 749px) {
   /* A one-column phone grid shows every tile at card size. */
-  .collection-grid--mobile-1 .editorial-tile {
+  .collection-products--mobile-1 .editorial-tile {
     --tile-cols: 1;
     --tile-rows: 1;
   }

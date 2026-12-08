@@ -35,13 +35,13 @@
   data-search-style="{{ section.settings.search_style }}"
   {% if transparent %}style="--header-transparent-fg: {{ section.settings.transparent_color_scheme.settings.foreground }};"{% endif %}
 >
-  <div class="header__inner page-width">
+  <div class="header__inner site-width">
     <button
       type="button"
       class="icon-button header__menu-button"
-      data-dialog-open="MenuDrawer"
+      data-dialog-open="menu-drawer"
       aria-haspopup="dialog"
-      aria-controls="MenuDrawer"
+      aria-controls="menu-drawer"
       aria-expanded="false"
     >
       {% render 'icon', icon: 'menu' %}
@@ -102,7 +102,7 @@
                     {% render 'icon', icon: 'chevron-down' %}
                   </summary>
                   <div class="mega__panel color-{{ section.settings.menu_color_scheme }}">
-                    <div class="mega__inner page-width">
+                    <div class="mega__inner site-width">
                       <ul class="mega__columns" role="list">
                         {%- for child in link.links -%}
                           <li class="mega__column">
@@ -217,7 +217,7 @@
         href="{{ routes.cart_url }}"
         class="{% if text_actions %}header__action-text{% else %}icon-button{% endif %} header__cart"
         {% if settings.cart_type == 'drawer' %}
-          data-dialog-open="CartDrawer"
+          data-dialog-open="cart-panel"
         {% endif %}
       >
         {%- if text_actions -%}
@@ -259,9 +259,9 @@
   {% render 'header-search', source: section, part: 'drawer' %}
 {%- endif -%}
 
-<dialog id="MenuDrawer" class="drawer drawer--start menu-drawer color-{{ section.settings.menu_color_scheme }}" aria-labelledby="MenuDrawerTitle">
+<dialog id="menu-drawer" class="drawer drawer--start menu-drawer color-{{ section.settings.menu_color_scheme }}" aria-labelledby="menu-drawer-title">
   <div class="dialog__header">
-    <h2 id="MenuDrawerTitle" class="dialog__title">{{ 'sections.header.menu' | t }}</h2>
+    <h2 id="menu-drawer-title" class="dialog__title">{{ 'sections.header.menu' | t }}</h2>
     <button type="button" class="icon-button" data-dialog-close data-dialog-focus>
       {% render 'icon', icon: 'close' %}
       <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
@@ -357,7 +357,7 @@
 {% schema %}
 {
   "name": "t:sections.header.name",
-  "class": "section-header",
+  "class": "site-header",
   "max_blocks": 20,
   "settings": [
     {
