@@ -1205,6 +1205,7 @@
     "main_product": {
       "name": "Product information",
       "settings": {
+        "header_gallery": "Gallery",
         "gallery_layout": {
           "label": "Gallery layout",
           "options__1": {
@@ -1214,8 +1215,63 @@
             "label": "Stacked"
           }
         },
+        "thumb_position": {
+          "label": "Thumbnail position",
+          "options__1": {
+            "label": "Left of the image"
+          },
+          "options__2": {
+            "label": "Right of the image"
+          },
+          "options__3": {
+            "label": "Below the image"
+          }
+        },
+        "stacked_columns": {
+          "label": "Columns on desktop",
+          "options__1": {
+            "label": "1"
+          },
+          "options__2": {
+            "label": "2"
+          }
+        },
+        "gallery_position": {
+          "label": "Gallery position",
+          "info": "On desktop. On mobile the gallery is always above the product information.",
+          "options__1": {
+            "label": "Left"
+          },
+          "options__2": {
+            "label": "Right"
+          }
+        },
         "media_width": {
-          "label": "Media width"
+          "label": "Gallery width",
+          "options__1": {
+            "label": "50%"
+          },
+          "options__2": {
+            "label": "55%"
+          },
+          "options__3": {
+            "label": "60%"
+          }
+        },
+        "media_ratio": {
+          "options__1": {
+            "label": "Natural"
+          },
+          "options__2": {
+            "label": "Portrait (4:5)"
+          },
+          "options__3": {
+            "label": "Square"
+          }
+        },
+        "mobile_dots": {
+          "label": "Show dots instead of thumbnails on mobile",
+          "info": "On mobile the thumbnails sit in a row below the image, and the stacked layout shows a counter. Dots take their place."
         },
         "enable_lightbox": {
           "label": "Open images in full screen"

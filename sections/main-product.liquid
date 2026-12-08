@@ -16,11 +16,26 @@
     assign priority = true
   endif
   assign form_id = 'buy-form-' | append: section.id
+
+  # Gallery: unknown or older saved values fall back to the defaults.
+  assign ss = section.settings
+  assign gallery_layout = 'rail'
+  if ss.gallery_layout == 'stacked'
+    assign gallery_layout = 'stacked'
+  endif
+  case ss.media_width
+    when 'medium'
+      assign media_width = 50
+    when 'medium_large'
+      assign media_width = 55
+    else
+      assign media_width = 60
+  endcase
 -%}
 
 <div
-  class="section main-product main-product--{{ section.settings.gallery_layout }} main-product--media-{{ section.settings.media_width }} color-{{ section.settings.color_scheme }}"
-  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
+  class="section main-product main-product--{{ gallery_layout }}{% if ss.gallery_position == 'right' %} main-product--media-end{% endif %} color-{{ ss.color_scheme }}"
+  style="--space-top: {{ ss.spacing_top }}; --space-bottom: {{ ss.spacing_bottom }}; --gallery-width: {{ media_width }}%;"
   data-product-root
   data-viewed-url="{{ product.url }}"
 >
@@ -32,10 +47,14 @@
       {% render 'product-media-gallery',
         product: product,
         section_id: section.id,
-        layout: section.settings.gallery_layout,
-        ratio: section.settings.media_ratio,
+        layout: gallery_layout,
+        ratio: ss.media_ratio,
         priority: priority,
-        lightbox: section.settings.enable_lightbox
+        lightbox: ss.enable_lightbox,
+        thumb_position: ss.thumb_position,
+        columns: ss.stacked_columns,
+        mobile_dots: ss.mobile_dots,
+        width: media_width
       %}
     </div>
 
@@ -107,6 +126,7 @@
     { "type": "custom-liquid" }
   ],
   "settings": [
+    { "type": "header", "content": "t:sections.main_product.settings.header_gallery" },
     {
       "type": "select",
       "id": "gallery_layout",
@@ -119,25 +139,61 @@
     },
     {
       "type": "select",
-      "id": "media_ratio",
-      "label": "t:labels.image_ratio",
+      "id": "thumb_position",
+      "label": "t:sections.main_product.settings.thumb_position.label",
       "options": [
-        { "value": "portrait", "label": "t:options.ratio.portrait" },
-        { "value": "square", "label": "t:options.ratio.square" },
-        { "value": "adapt", "label": "t:options.ratio.adapt" }
+        { "value": "left", "label": "t:sections.main_product.settings.thumb_position.options__1.label" },
+        { "value": "right", "label": "t:sections.main_product.settings.thumb_position.options__2.label" },
+        { "value": "below", "label": "t:sections.main_product.settings.thumb_position.options__3.label" }
       ],
-      "default": "portrait"
+      "default": "left",
+      "visible_if": "{{ section.settings.gallery_layout == 'rail' }}"
+    },
+    {
+      "type": "select",
+      "id": "stacked_columns",
+      "label": "t:sections.main_product.settings.stacked_columns.label",
+      "options": [
+        { "value": "1", "label": "t:sections.main_product.settings.stacked_columns.options__1.label" },
+        { "value": "2", "label": "t:sections.main_product.settings.stacked_columns.options__2.label" }
+      ],
+      "default": "1",
+      "visible_if": "{{ section.settings.gallery_layout == 'stacked' }}"
+    },
+    {
+      "type": "select",
+      "id": "gallery_position",
+      "label": "t:sections.main_product.settings.gallery_position.label",
+      "info": "t:sections.main_product.settings.gallery_position.info",
+      "options": [
+        { "value": "left", "label": "t:sections.main_product.settings.gallery_position.options__1.label" },
+        { "value": "right", "label": "t:sections.main_product.settings.gallery_position.options__2.label" }
+      ],
+      "default": "left"
     },
     {
       "type": "select",
       "id": "media_width",
       "label": "t:sections.main_product.settings.media_width.label",
       "options": [
-        { "value": "medium", "label": "t:options.size.m" },
-        { "value": "large", "label": "t:options.size.l" }
+        { "value": "medium", "label": "t:sections.main_product.settings.media_width.options__1.label" },
+        { "value": "medium_large", "label": "t:sections.main_product.settings.media_width.options__2.label" },
+        { "value": "large", "label": "t:sections.main_product.settings.media_width.options__3.label" }
       ],
       "default": "large"
     },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        { "value": "adapt", "label": "t:sections.main_product.settings.media_ratio.options__1.label" },
+        { "value": "portrait", "label": "t:sections.main_product.settings.media_ratio.options__2.label" },
+        { "value": "square", "label": "t:sections.main_product.settings.media_ratio.options__3.label" }
+      ],
+      "default": "portrait"
+    },
+    { "type": "checkbox", "id": "mobile_dots", "label": "t:sections.main_product.settings.mobile_dots.label", "info": "t:sections.main_product.settings.mobile_dots.info", "default": false },
     { "type": "checkbox", "id": "enable_lightbox", "label": "t:sections.main_product.settings.enable_lightbox.label", "default": true },
     { "type": "checkbox", "id": "sticky_info", "label": "t:sections.main_product.settings.sticky_info.label", "default": true },
     {

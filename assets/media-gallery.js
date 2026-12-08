@@ -1,6 +1,8 @@
 /**
  * <media-viewer>: product media with a native scroll-snap track.
- * - Thumbnail rail (rail layout) and a slide counter
+ * - Thumbnails (rail layout) or dots ([data-thumb] buttons) and a slide counter. The thumbnail list
+ *   scrolls on its own; an edge with more thumbnails behind it is marked data-more-before /
+ *   data-more-after for the CSS fade, and the active thumbnail is kept in view.
  * - Shows the selected variant's media on `theme:variant-change`
  * - Registers 3D models with Shopify XR for the "View in your space" button
  * - Full-screen lightbox in a native <dialog> (focus is trapped by showModal and restored on close)
@@ -8,6 +10,7 @@
  * Video and 3D models are handled by <poster-media>.
  */
 import '@theme/deferred-media';
+import { prefersReducedMotion } from '@theme/utils';
 
 class MediaViewer extends HTMLElement {
   connectedCallback() {
@@ -20,6 +23,13 @@ class MediaViewer extends HTMLElement {
     this.querySelectorAll('[data-thumb]').forEach((thumb) => {
       thumb.addEventListener('click', () => this.goTo(Number(thumb.getAttribute('data-thumb'))), { signal });
     });
+
+    this.thumbs = /** @type {HTMLElement | null} */ (this.querySelector('[data-thumbs]'));
+    if (this.thumbs) {
+      this.thumbs.addEventListener('scroll', () => this.updateHints(), { passive: true, signal });
+      this.resizer = new ResizeObserver(() => this.updateHints());
+      this.resizer.observe(this.thumbs);
+    }
 
     this.querySelectorAll('[data-zoom]').forEach((button) => {
       button.addEventListener('click', () => this.openLightbox(Number(button.getAttribute('data-zoom')), button), { signal });
@@ -74,6 +84,29 @@ class MediaViewer extends HTMLElement {
   disconnectedCallback() {
     this.abort?.abort();
     this.observer?.disconnect();
+    this.resizer?.disconnect();
+  }
+
+  /** Marks the thumbnail list's edges that have more thumbnails behind them. */
+  updateHints() {
+    const list = this.thumbs;
+    if (!list) return;
+    const vertical = list.scrollHeight > list.clientHeight + 1;
+    const position = vertical ? list.scrollTop : Math.abs(list.scrollLeft);
+    const room = vertical ? list.scrollHeight - list.clientHeight : list.scrollWidth - list.clientWidth;
+    list.toggleAttribute('data-more-before', position > 1);
+    list.toggleAttribute('data-more-after', room - position > 1);
+  }
+
+  /** Scrolls the thumbnail list (never the page) so the active thumbnail is fully visible. @param {Element} thumb */
+  revealThumb(thumb) {
+    const list = this.thumbs;
+    if (!list) return;
+    const box = list.getBoundingClientRect();
+    const item = thumb.getBoundingClientRect();
+    const top = item.top < box.top ? item.top - box.top : Math.max(0, item.bottom - box.bottom);
+    const left = item.left < box.left ? item.left - box.left : Math.max(0, item.right - box.right);
+    if (top || left) list.scrollBy({ top, left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   /** @returns {HTMLElement[]} */
@@ -89,7 +122,7 @@ class MediaViewer extends HTMLElement {
   goTo(index) {
     const slide = this.slides.find((element) => Number(element.getAttribute('data-index')) === index);
     if (!slide || !this.track) return;
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
     if (this.isSwipe) {
       const offset = slide.getBoundingClientRect().left - this.track.getBoundingClientRect().left;
       this.track.scrollBy({ left: offset, behavior });
@@ -117,8 +150,11 @@ class MediaViewer extends HTMLElement {
     this.activeIndex = index;
     this.slides.forEach((slide) => slide.classList.toggle('is-active', Number(slide.getAttribute('data-index')) === index));
     this.querySelectorAll('[data-thumb]').forEach((thumb) => {
-      if (Number(thumb.getAttribute('data-thumb')) === index) thumb.setAttribute('aria-current', 'true');
-      else thumb.removeAttribute('aria-current');
+      if (Number(thumb.getAttribute('data-thumb')) !== index) thumb.removeAttribute('aria-current');
+      else {
+        thumb.setAttribute('aria-current', 'true');
+        if (this.thumbs?.contains(thumb) && this.thumbs.offsetParent) this.revealThumb(thumb);
+      }
     });
     const counter = this.querySelector('[data-gallery-current]');
     if (counter) counter.textContent = String(index + 1);

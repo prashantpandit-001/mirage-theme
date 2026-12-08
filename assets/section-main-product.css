@@ -28,29 +28,29 @@
   .main-product--rail .main-product__media .gallery__media {
     margin-inline: var(--page-margin);
   }
+
+  .main-product__media .gallery__thumbs {
+    padding-inline: var(--page-margin);
+    scroll-padding-inline: var(--page-margin);
+  }
 }
 
+/* Desktop: the gallery takes --gallery-width (50, 55 or 60%) and the information the rest,
+   with a wide gutter built from the grid gap. main-product--media-end puts the gallery on
+   the right; the source order (gallery first) stays the same for screen readers and mobile. */
 @media (min-width: 990px) {
   .main-product__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
+    grid-template-columns: minmax(0, var(--gallery-width, 60%)) minmax(0, 1fr);
+    column-gap: calc(var(--grid-gap) * 3);
     align-items: start;
   }
 
-  .main-product--media-large .main-product__media {
-    grid-column: 1 / span 7;
+  .main-product--media-end .main-product__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--gallery-width, 60%));
   }
 
-  .main-product--media-large .main-product__info {
-    grid-column: 9 / span 4;
-  }
-
-  .main-product--media-medium .main-product__media {
-    grid-column: 1 / span 6;
-  }
-
-  .main-product--media-medium .main-product__info {
-    grid-column: 8 / span 5;
+  .main-product--media-end .main-product__media {
+    order: 1;
   }
 
   .main-product__info--sticky {
@@ -58,9 +58,13 @@
     top: calc(var(--header-height, 0px) + 2rem);
   }
 
-  /* Stacked: images run to the page edge for a full-bleed feel. */
+  /* Stacked: images run to the page edge on their side for a full-bleed feel. */
   .main-product--stacked .main-product__media {
     margin-inline-start: calc(var(--page-margin) * -1);
+  }
+
+  .main-product--stacked.main-product--media-end .main-product__media {
+    margin-inline: 0 calc(var(--page-margin) * -1);
   }
 
   .main-product--stacked .main-product__info {
@@ -140,24 +144,4 @@
 
 .featured-product__link {
   justify-self: start;
-}
-
-@media (min-width: 990px) {
-  .featured-product--media-end .main-product__media {
-    grid-row: 1;
-    grid-column: 6 / span 7;
-  }
-
-  .featured-product--media-end .main-product__info {
-    grid-row: 1;
-    grid-column: 1 / span 4;
-  }
-
-  .featured-product--media-end.main-product--media-medium .main-product__media {
-    grid-column: 7 / span 6;
-  }
-
-  .featured-product--media-end.main-product--media-medium .main-product__info {
-    grid-column: 1 / span 5;
-  }
 }

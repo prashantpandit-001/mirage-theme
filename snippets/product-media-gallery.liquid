@@ -1,8 +1,9 @@
 {%- doc -%}
   Product media gallery. Three layouts:
-  - rail: thumbnail rail with a shaped main image (follows the media shape setting)
-  - stacked: full-width images stacked on desktop, swipe gallery on mobile
+  - rail: the main image with thumbnails on its left, right or below (desktop); below on mobile
+  - stacked: every image in one or two columns on desktop, a swipe gallery on mobile
   - swipe: compact swipe gallery (quick view)
+  On mobile, dots can replace the thumbnails (rail) or the counter (stacked).
   The selected variant's media is shown first. Loads media-gallery.js.
 
   @param {product} product - The product
@@ -11,10 +12,25 @@
   @param {boolean} [priority] - Load the first image as the LCP image
   @param {boolean} [lightbox] - Allow opening images full screen. Default true.
   @param {string} [ratio] - portrait, square or adapt. Default portrait.
+  @param {string} [thumb_position] - Rail layout: left, right or below. Default left.
+  @param {string} [columns] - Stacked layout: '1' or '2' columns on desktop. Default 1.
+  @param {boolean} [mobile_dots] - Dots in place of the thumbnails or counter on mobile
+  @param {number} [width] - Share of the page the gallery takes on desktop, in percent. Default 60.
 {%- enddoc -%}
 {%- liquid
   assign layout = layout | default: 'rail'
   assign ratio = ratio | default: 'portrait'
+  unless ratio == 'square' or ratio == 'adapt'
+    assign ratio = 'portrait'
+  endunless
+  unless thumb_position == 'right' or thumb_position == 'below'
+    assign thumb_position = 'left'
+  endunless
+  assign column_count = 1
+  if columns == '2' and layout == 'stacked'
+    assign column_count = 2
+  endif
+  assign width = width | default: 60
   if lightbox == false
     assign use_lightbox = false
   else
@@ -25,17 +41,16 @@
   assign lightbox_id = 'Lightbox-' | append: section_id
   assign media_count = product.media.size
 
+  assign desktop_vw = width | divided_by: column_count
   case layout
-    when 'stacked'
-      assign sizes = '(min-width: 990px) 58vw, 100vw'
     when 'swipe'
       assign sizes = '(min-width: 750px) 40vw, 90vw'
     else
-      assign sizes = '(min-width: 990px) 48vw, 100vw'
+      assign sizes = '(min-width: 990px) ' | append: desktop_vw | append: 'vw, 100vw'
   endcase
 -%}
 <media-viewer
-  class="gallery gallery--{{ layout }}"
+  class="gallery gallery--{{ layout }}{% if layout == 'rail' %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if mobile_dots and media_count > 1 %} gallery--dots{% endif %}"
   data-section="{{ section_id }}"
   {% if use_lightbox %}data-lightbox="{{ lightbox_id }}"{% endif %}
 >
@@ -47,7 +62,7 @@
     </div>
   {%- else -%}
     {%- if layout == 'rail' and media_count > 1 -%}
-      <ul class="gallery__thumbs" role="list" aria-label="{{ 'products.product.media.thumbnails' | t }}">
+      <ul class="gallery__thumbs" role="list" data-thumbs aria-label="{{ 'products.product.media.thumbnails' | t }}">
 {%- assign position = 0 -%}
         {%- for pass in (1..2) -%}
           {%- for media in product.media -%}
@@ -128,6 +143,21 @@
         </p>
       {%- endif -%}
     </div>
+
+    {%- if mobile_dots and media_count > 1 -%}
+      <div class="gallery__dots">
+        {%- for media in product.media -%}
+          <button
+            type="button"
+            class="gallery__dot"
+            data-thumb="{{ forloop.index0 }}"
+            aria-controls="{{ track_id }}"
+            aria-label="{{ 'accessibility.go_to_item' | t: index: forloop.index, count: media_count }}"
+            {% if forloop.first %}aria-current="true"{% endif %}
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
 
     {%- if use_lightbox -%}
       <dialog id="{{ lightbox_id }}" class="lightbox" aria-label="{{ 'products.product.media.zoom_label' | t | escape }}">

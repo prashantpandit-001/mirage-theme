@@ -8,14 +8,18 @@
 {%- liquid
   assign s = section.settings
   assign product = s.product
+  assign gallery_width = 50
+  if s.media_width == 'large'
+    assign gallery_width = 60
+  endif
   assign priority = false
   if section.index == 1
     assign priority = true
   endif
 -%}
 <div
-  class="section main-product featured-product main-product--rail main-product--media-{{ s.media_width }} featured-product--media-{{ s.media_position }} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+  class="section main-product featured-product main-product--rail{% if s.media_position == 'end' %} main-product--media-end{% endif %} color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --gallery-width: {{ gallery_width }}%;"
   data-product-root
 >
   <div class="site-width main-product__grid">
@@ -27,7 +31,8 @@
           layout: 'rail',
           ratio: s.media_ratio,
           priority: priority,
-          lightbox: false
+          lightbox: false,
+          width: gallery_width
         %}
       {%- else -%}
         <div class="media ratio-portrait featured-product__placeholder">
