@@ -134,10 +134,19 @@
   margin-block-start: 0.75rem;
 }
 
+/* With a background video, the copy keeps clear of the pause toggle in the bottom corner. */
+.hero:not(.slideshow__slide):has(.hero__video-toggle) > .hero__overlay {
+  padding-block-end: max(clamp(2.5rem, 6vw, 5rem), 4.5rem);
+}
+
 /* Small screens: the copy keeps its position, with room around it and the full width to wrap in. */
 @media (max-width: 749px) {
   .hero__overlay {
     padding-block: 2rem;
+  }
+
+  .hero:not(.slideshow__slide):has(.hero__video-toggle) > .hero__overlay {
+    padding-block-end: 4.5rem;
   }
 
   .hero__content {

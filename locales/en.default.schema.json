@@ -1659,10 +1659,51 @@
       "settings": {
         "autoplay": {
           "label": "Auto-rotate slides",
-          "info": "Off by default. Pauses on hover and focus, and never runs when the visitor prefers reduced motion. A pause button is always shown."
+          "info": "Off by default. Pauses on hover and focus, and never runs when the visitor prefers reduced motion."
         },
         "interval": {
           "label": "Change slides every"
+        },
+        "arrow_position": {
+          "info": "Arrows sit on the image. The slide content keeps clear of them.",
+          "options__sides": "Middle left and right",
+          "options__stacked_middle": "Stacked, right middle",
+          "options__stacked_bottom": "Stacked, right bottom",
+          "options__bottom": "Bottom",
+          "options__none": "No arrows"
+        },
+        "arrow_inset": {
+          "label": "Distance from the edges"
+        },
+        "show_arrows_mobile": {
+          "label": "Show arrows on mobile",
+          "info": "On phones the arrows sit at the middle left and right. Visitors can always swipe."
+        },
+        "arrow_color": {
+          "info": "Leave empty to use white on the image, or the color scheme text color on a background."
+        },
+        "header_controls": {
+          "content": "Pagination and pause"
+        },
+        "show_pagination": {
+          "label": "Show pagination"
+        },
+        "pagination_style": {
+          "label": "Pagination style",
+          "options__lines": "Lines",
+          "options__dots": "Dots",
+          "options__numbers": "Numbers"
+        },
+        "show_pause": {
+          "label": "Show pause/play button",
+          "info": "Moving content needs a way to stop it. Without the button, slides still pause on hover and focus."
+        },
+        "controls_position": {
+          "label": "Pagination position",
+          "info": "The pause button sits to the right of the pagination, or alone in this corner.",
+          "options__bottom_left": "Bottom left",
+          "options__bottom_center": "Bottom center",
+          "options__bottom_right": "Bottom right"
         }
       },
       "presets": {
@@ -1870,6 +1911,78 @@
     },
     "slide": {
       "name": "Slide"
+    },
+    "mini_cards": {
+      "name": "Mini cards",
+      "settings": {
+        "show": {
+          "label": "Show mini cards"
+        },
+        "limit": {
+          "content": "Add up to three cards. Each one links to a product, a collection or a custom link."
+        },
+        "show_mobile": {
+          "label": "Show on mobile"
+        },
+        "mobile_columns": {
+          "label": "Cards per row on mobile",
+          "options__1": "One",
+          "options__2": "Two"
+        },
+        "background": {
+          "label": "Background color"
+        },
+        "background_opacity": {
+          "label": "Background opacity"
+        },
+        "blur": {
+          "label": "Background blur",
+          "info": "0 turns the blur off."
+        },
+        "text_color": {
+          "label": "Text color",
+          "info": "Check that the text stays readable on your image."
+        },
+        "radius": {
+          "label": "Corner radius"
+        },
+        "thumbnail_size": {
+          "label": "Thumbnail size"
+        },
+        "gap": {
+          "label": "Gap between cards"
+        }
+      }
+    },
+    "mini_card": {
+      "name": "Mini card",
+      "settings": {
+        "source": {
+          "label": "Source",
+          "options__product": "Product",
+          "options__collection": "Collection",
+          "options__custom": "Custom link"
+        },
+        "product": {
+          "label": "Product",
+          "info": "Used when the source is Product. The image and title come from the product."
+        },
+        "collection": {
+          "label": "Collection",
+          "info": "Used when the source is Collection. The image and title come from the collection."
+        },
+        "title": {
+          "label": "Title"
+        },
+        "title_override": {
+          "label": "Title override",
+          "info": "Leave empty to use the product or collection title."
+        },
+        "label": {
+          "label": "Label",
+          "info": "Leave empty to show “Shop now” in the visitor's language."
+        }
+      }
     }
   }
 }

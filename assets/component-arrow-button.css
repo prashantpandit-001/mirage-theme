@@ -5,7 +5,7 @@
    - size: --small, --medium, --large
    Variables (from snippets/arrow-button-style.liquid, all optional): --arrow-color,
    --arrow-background, --arrow-border-color, --arrow-border-width. A wrapper may set
-   --arrow-background-auto, the background used when no color is chosen.
+   --arrow-color-auto and --arrow-background-auto, used when no color is chosen.
    The button always keeps a 44px tap area; the visible frame is drawn by ::before. */
 .arrow-button {
   --arrow-frame: 2.5rem;
@@ -21,7 +21,7 @@
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--arrow-color, var(--color-foreground));
+  color: var(--arrow-color, var(--arrow-color-auto, var(--color-foreground)));
   cursor: pointer;
   transition: opacity var(--hover-duration) var(--motion-ease);
 }

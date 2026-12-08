@@ -6,7 +6,7 @@
 
   @param {string} direction - 'prev' or 'next'
   @param {object} settings - The section settings: arrow_button_style, arrow_shape and arrow_size
-  @param {string} [icon] - 'long' (default), 'chevron' or 'compact' (the slideshow's chevron)
+  @param {string} [icon] - 'long' (default) or 'chevron'
   @param {string} [attributes] - Extra attributes, such as data hooks and aria-controls
 {%- enddoc -%}
 {%- liquid
@@ -28,8 +28,6 @@
   {%- case icon -%}
     {%- when 'chevron' -%}
       {% render 'icon-arrow-chevron' %}
-    {%- when 'compact' -%}
-      {% render 'icon', icon: 'chevron-right', class: 'icon-arrow' %}
     {%- else -%}
       {% render 'icon-arrow-long' %}
   {%- endcase -%}

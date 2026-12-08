@@ -471,6 +471,10 @@
     },
     "product_complementary": {
       "editor_hint": "Complementary products appear here when they are set up in the Search and Discovery app."
+    },
+    "mini_cards": {
+      "shop_now": "Shop now",
+      "placeholder_title": "Card title"
     }
   },
   "not_found": {

@@ -1,5 +1,15 @@
-/* Slideshow: hero-style slides on a scroll-snap track, with a quiet control bar underneath. */
+/* Slideshow: hero-style slides on a scroll-snap track. Arrows, pagination and the pause
+   button sit on the image; the slide content gets extra room on the edges they use, so
+   nothing overlaps. Root classes (sections/slideshow.liquid):
+   - slideshow--arrows-{sides|stacked_middle|stacked_bottom|bottom}, slideshow--arrows-mobile
+   - slideshow--controls, slideshow--controls-{bottom_left|bottom_center|bottom_right}
+   Variables: --arrow-inset (distance from the edges), --arrow-box (button size). */
 .slideshow {
+  --edge: max(var(--page-margin), (100% - var(--site-width)) / 2);
+  --controls-inset: 1.25rem;
+  --controls-size: 2.75rem;
+  --arrow-room: calc(var(--arrow-inset) + var(--arrow-box) + 0.75rem);
+  position: relative;
   display: block;
 }
 
@@ -27,27 +37,162 @@
   scroll-snap-stop: always;
 }
 
-/* The arrows sit on the section background, so an unset arrow background color uses a
-   light tint of the text color. */
+/* ---------- Room for the arrows and controls inside each slide ---------- */
+.slideshow .hero__overlay {
+  inline-size: 100%;
+  padding-inline: max(var(--edge), var(--room-start, 0px)) max(var(--edge), var(--room-end, 0px));
+  padding-block-end: max(clamp(2.5rem, 6vw, 5rem), var(--room-bottom, 0px));
+}
+
+.slideshow--controls {
+  --room-bottom: calc(var(--controls-inset) + var(--controls-size) + 0.75rem);
+}
+
+@media (min-width: 750px) {
+  .slideshow--arrows-sides {
+    --room-start: var(--arrow-room);
+    --room-end: var(--arrow-room);
+  }
+
+  .slideshow--arrows-stacked_middle,
+  .slideshow--arrows-stacked_bottom {
+    --room-end: var(--arrow-room);
+  }
+
+  .slideshow--arrows-bottom {
+    --room-bottom: var(--arrow-room);
+  }
+
+  .slideshow--arrows-bottom.slideshow--controls {
+    --room-bottom: max(var(--arrow-room), calc(var(--controls-inset) + var(--controls-size) + 0.75rem));
+  }
+}
+
+@media (max-width: 749px) {
+  .slideshow {
+    --controls-inset: 0.75rem;
+    --arrow-inset-mobile: min(var(--arrow-inset), 0.5rem);
+    --arrow-room: calc(var(--arrow-inset-mobile) + var(--arrow-box) + 0.5rem);
+  }
+
+  .slideshow .hero__overlay {
+    padding-block-end: max(2rem, var(--room-bottom, 0px));
+  }
+
+  .slideshow--arrows-mobile {
+    --room-start: var(--arrow-room);
+    --room-end: var(--arrow-room);
+  }
+}
+
+/* ---------- Arrows ---------- */
+.slideshow__arrows {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  gap: 0.75rem;
+  padding: var(--arrow-inset);
+  pointer-events: none;
+}
+
+.slideshow__arrows .arrow-button {
+  pointer-events: auto;
+}
+
+/* On the image a bare or outlined arrow is white with a soft shadow, readable on light photos. */
+.slideshow__arrows .arrow-button--icon,
+.slideshow__arrows .arrow-button--border {
+  --arrow-color-auto: #fff;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.35));
+}
+
+@media (min-width: 750px) {
+  .slideshow__arrows {
+    display: flex;
+  }
+
+  .slideshow--arrows-sides .slideshow__arrows {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Stacked: Next above Previous (column-reverse keeps Previous first for keyboard users). */
+  .slideshow--arrows-stacked_middle .slideshow__arrows,
+  .slideshow--arrows-stacked_bottom .slideshow__arrows {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .slideshow--arrows-stacked_bottom .slideshow__arrows {
+    justify-content: flex-start;
+  }
+
+  .slideshow--arrows-bottom .slideshow__arrows {
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 749px) {
+  .slideshow--arrows-mobile .slideshow__arrows {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--arrow-inset-mobile);
+  }
+}
+
+/* ---------- Pagination and pause ---------- */
 .slideshow__controls {
-  --arrow-background-auto: color-mix(in srgb, var(--color-foreground) 8%, var(--color-background));
+  position: absolute;
+  inset-inline: var(--edge);
+  inset-block-end: var(--controls-inset);
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  padding-block: 0.5rem;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+  pointer-events: none;
 }
 
-.slideshow__dots {
+.slideshow--controls-bottom_left .slideshow__controls {
+  justify-content: flex-start;
+}
+
+.slideshow--controls-bottom_right .slideshow__controls {
+  justify-content: flex-end;
+}
+
+.slideshow__controls > * {
+  pointer-events: auto;
+}
+
+/* Bottom right shares its corner with bottom or stacked bottom arrows: move clear of them. */
+@media (min-width: 750px) {
+  .slideshow--controls-bottom_right.slideshow--arrows-bottom .slideshow__controls {
+    inset-inline-end: max(var(--edge), calc(var(--arrow-inset) + var(--arrow-box) * 2 + 1.5rem));
+  }
+
+  .slideshow--controls-bottom_right.slideshow--arrows-stacked_bottom .slideshow__controls {
+    inset-inline-end: max(var(--edge), calc(var(--arrow-inset) + var(--arrow-box) + 0.75rem));
+  }
+}
+
+.slideshow__pagination {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
 }
 
 .slideshow__dot {
   display: grid;
   place-items: center;
-  min-width: 2rem;
-  min-height: 2.75rem;
+  min-inline-size: 2.75rem;
+  min-block-size: var(--controls-size);
   padding: 0;
   border: 0;
   background: none;
@@ -55,25 +200,92 @@
   cursor: pointer;
 }
 
-.slideshow__dot::before {
-  content: '';
-  width: 1rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.35;
+.slideshow__dot:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -4px;
+  box-shadow: none;
 }
 
-.slideshow__dot[aria-current='true']::before {
-  height: 2px;
+.slideshow__pagination--lines .slideshow__dot,
+.slideshow__pagination--dots .slideshow__dot {
+  min-inline-size: 2.25rem;
+}
+
+.slideshow__pagination--lines .slideshow__dot::before,
+.slideshow__pagination--dots .slideshow__dot::before {
+  content: '';
+  background-color: rgb(255 255 255 / 0.4);
+}
+
+.slideshow__pagination--lines .slideshow__dot::before {
+  inline-size: 1.75rem;
+  block-size: 3px;
+}
+
+.slideshow__pagination--dots .slideshow__dot::before {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+}
+
+.slideshow__pagination--lines .slideshow__dot[aria-current='true']::before,
+.slideshow__pagination--dots .slideshow__dot[aria-current='true']::before {
+  background-color: #fff;
+}
+
+.slideshow__pagination--numbers .slideshow__dot {
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+.slideshow__pagination--numbers .slideshow__dot[aria-current='true'] {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
   opacity: 1;
 }
 
-.slideshow__dot:focus-visible {
-  outline-offset: -4px;
+/* Pause: a 32px round button with a thin white border inside a 44px tap area. */
+.slideshow__pause {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--controls-size);
+  block-size: var(--controls-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
-.slideshow__pause {
-  margin-inline-start: 0.5rem;
+.slideshow__pause::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  inline-size: 2rem;
+  block-size: 2rem;
+  margin: auto;
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  transition: background-color var(--hover-duration) var(--motion-ease);
+}
+
+.slideshow__pause:hover::before {
+  background-color: rgb(255 255 255 / 0.15);
+}
+
+.slideshow__pause:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+.slideshow__pause .icon {
+  position: relative;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
 }
 
 .slideshow__pause .slideshow__icon-play,
@@ -85,8 +297,18 @@
   display: contents;
 }
 
+/* A slide's background video toggle moves to the top corner, clear of the controls. */
+.slideshow .hero__video-toggle {
+  inset-block: var(--controls-inset) auto;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .slideshow__dot::before {
-    transition: opacity var(--hover-duration) var(--motion-ease);
+    transition: background-color var(--hover-duration) var(--motion-ease);
   }
+}
+
+.slideshow__arrows[hidden],
+.slideshow__controls[hidden] {
+  display: none;
 }

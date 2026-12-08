@@ -1,0 +1,133 @@
+{%- doc -%}
+  Mini cards: up to three small linked cards (thumbnail, title, label) on a translucent
+  background, placed under the buttons of a hero or a slideshow slide. The cards are child
+  blocks (_mini-card); this block holds the shared look and renders them through
+  snippets/mini-cards.liquid.
+{%- enddoc -%}
+{%- if block.settings.show -%}
+  {%- capture cards -%}{% content_for 'blocks' %}{%- endcapture -%}
+  {% render 'mini-cards', settings: block.settings, cards: cards, attributes: block.shopify_attributes %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.mini_cards.name",
+  "blocks": [{ "type": "_mini-card" }],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show",
+      "label": "t:blocks.mini_cards.settings.show.label",
+      "default": true
+    },
+    {
+      "type": "paragraph",
+      "content": "t:blocks.mini_cards.settings.limit.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "t:blocks.mini_cards.settings.show_mobile.label",
+      "default": true,
+      "visible_if": "{{ block.settings.show }}"
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "t:blocks.mini_cards.settings.mobile_columns.label",
+      "options": [
+        { "value": "1", "label": "t:blocks.mini_cards.settings.mobile_columns.options__1" },
+        { "value": "2", "label": "t:blocks.mini_cards.settings.mobile_columns.options__2" }
+      ],
+      "default": "1",
+      "visible_if": "{{ block.settings.show and block.settings.show_mobile }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style",
+      "visible_if": "{{ block.settings.show }}"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "t:blocks.mini_cards.settings.background.label",
+      "default": "#ffffff",
+      "visible_if": "{{ block.settings.show }}"
+    },
+    {
+      "type": "range",
+      "id": "background_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "t:blocks.mini_cards.settings.background_opacity.label",
+      "default": 20,
+      "visible_if": "{{ block.settings.show }}"
+    },
+    {
+      "type": "range",
+      "id": "blur",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "t:blocks.mini_cards.settings.blur.label",
+      "info": "t:blocks.mini_cards.settings.blur.info",
+      "default": 12,
+      "visible_if": "{{ block.settings.show }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:blocks.mini_cards.settings.text_color.label",
+      "info": "t:blocks.mini_cards.settings.text_color.info",
+      "default": "#ffffff",
+      "visible_if": "{{ block.settings.show }}"
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "t:blocks.mini_cards.settings.radius.label",
+      "default": 12,
+      "visible_if": "{{ block.settings.show }}"
+    },
+    {
+      "type": "select",
+      "id": "thumbnail_size",
+      "label": "t:blocks.mini_cards.settings.thumbnail_size.label",
+      "options": [
+        { "value": "small", "label": "t:options.size.small" },
+        { "value": "medium", "label": "t:options.size.m" }
+      ],
+      "default": "small",
+      "visible_if": "{{ block.settings.show }}"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "t:blocks.mini_cards.settings.gap.label",
+      "default": 12,
+      "visible_if": "{{ block.settings.show }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.mini_cards.name",
+      "blocks": {
+        "card_1": { "type": "_mini-card" },
+        "card_2": { "type": "_mini-card", "settings": { "source": "collection" } }
+      },
+      "block_order": ["card_1", "card_2"]
+    }
+  ]
+}
+{% endschema %}

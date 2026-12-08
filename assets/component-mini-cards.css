@@ -1,0 +1,123 @@
+/* Mini cards under the buttons of a hero or slideshow slide (snippets/mini-cards.liquid).
+   Variables: --mini-gap, --mini-radius, --mini-thumb, --mini-bg, --mini-bg-opacity,
+   --mini-text and --mini-blur (left out when the blur is 0). Up to three cards show. */
+.mini-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: var(--align, flex-start);
+  gap: var(--mini-gap);
+  inline-size: 100%;
+  margin-block-start: 0.5rem;
+}
+
+.mini-cards > * {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.mini-cards > :nth-child(n + 4) {
+  display: none;
+}
+
+.mini-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  max-inline-size: 18rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem;
+  padding-inline-end: 1rem;
+  border-radius: var(--mini-radius);
+  background-color: color-mix(in srgb, var(--mini-bg) var(--mini-bg-opacity), transparent);
+  -webkit-backdrop-filter: var(--mini-blur, none);
+  backdrop-filter: var(--mini-blur, none);
+  color: var(--mini-text);
+  text-align: start;
+  text-decoration: none;
+  transition: background-color var(--hover-duration) var(--motion-ease);
+}
+
+a.mini-card:hover {
+  background-color: color-mix(in srgb, var(--mini-bg) calc(var(--mini-bg-opacity) + 12%), transparent);
+}
+
+a.mini-card:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.mini-card__media {
+  position: relative;
+  flex: none;
+  inline-size: var(--mini-thumb);
+  block-size: var(--mini-thumb);
+  overflow: hidden;
+  border-radius: max(calc(var(--mini-radius) - 0.25rem), 0px);
+  background-color: rgb(255 255 255 / 0.2);
+}
+
+.mini-card__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.mini-card__text {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.mini-card__title {
+  overflow: hidden;
+  font-size: var(--text-s);
+  font-weight: var(--font-body-weight-medium);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mini-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--text-xs);
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: var(--label-text-transform);
+  opacity: 0.9;
+}
+
+.mini-card__dot {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+@media (max-width: 749px) {
+  .mini-cards--desktop-only {
+    display: none;
+  }
+
+  .mini-cards--mobile-1 > * {
+    flex-basis: 100%;
+  }
+
+  .mini-cards--mobile-2 > * {
+    flex-basis: calc((100% - var(--mini-gap)) / 2);
+  }
+
+  .mini-cards--mobile-1 .mini-card,
+  .mini-cards--mobile-2 .mini-card {
+    max-inline-size: none;
+  }
+
+  .mini-cards--mobile-2 .mini-card {
+    gap: 0.5rem;
+    padding-inline-end: 0.5rem;
+  }
+}
