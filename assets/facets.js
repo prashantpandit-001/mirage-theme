@@ -162,6 +162,11 @@ class CollectionFacets extends HTMLElement {
       this.setOpen(toggle, open);
       if (open) {
         const panel = document.getElementById(toggle.getAttribute('aria-controls') || '');
+        // The wide Filter panel stops at the bottom of the screen, keeping its buttons in view.
+        if (panel?.classList.contains('filter-panel')) {
+          const space = window.innerHeight - panel.getBoundingClientRect().top - 16;
+          panel.style.setProperty('--panel-space', `${Math.max(space, 240)}px`);
+        }
         const first = panel?.querySelector('input:checked:not([disabled]), input:not([disabled]):not([tabindex="-1"])');
         if (first instanceof HTMLElement) first.focus({ preventScroll: true });
       }
@@ -339,7 +344,9 @@ class CollectionFacets extends HTMLElement {
     if (link instanceof HTMLAnchorElement) {
       event.preventDefault();
       const fromPagination = !!link.closest('[data-pagination]');
-      this.render(new URL(link.href).searchParams.toString(), { focusResults: true, scroll: fromPagination });
+      // Clear all inside an open dropdown keeps it open with focus where it was.
+      const inDropdown = Boolean(this.dropdownFacet(link));
+      this.render(new URL(link.href).searchParams.toString(), { focusResults: !inDropdown, scroll: fromPagination });
       if (this.drawer?.open && link.closest('dialog')) this.drawer.close();
     }
   };

@@ -1363,6 +1363,9 @@
           "options__first": "First three open",
           "options__collapsed": "All collapsed"
         },
+        "panel_dividers": {
+          "label": "Show dividers between filter columns"
+        },
         "show_price_filter": {
           "label": "Show price filter"
         },
@@ -1397,8 +1400,7 @@
               "info": "Tiles match the product card rows. A wide tile that does not fit in its row moves to the start of the next row.",
               "options__small": "1 column wide, 1 row tall",
               "options__wide": "2 columns wide, 1 row tall",
-              "options__large": "2 columns wide, 2 rows tall",
-              "options__tall": "1 column wide, 2 rows tall"
+              "options__large": "2 columns wide, 2 rows tall"
             },
             "placement": {
               "label": "Position in row",

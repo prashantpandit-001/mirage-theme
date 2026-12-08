@@ -1,6 +1,6 @@
 {%- doc -%}
   Editorial tile inside the collection grid: an image or a muted looping video, with an optional
-  heading and link. It spans 1 or 2 columns and 1 or 2 rows and fills exactly the grid area of
+  heading and link. It is 1x1, 2x1 or 2x2 card cells and fills exactly the grid area of
   those product card rows (the media is cropped with object-fit: cover). It is a list item of the
   grid but not a product. A video waits in a template until the tile is in view
   (collection-list.js); visitors who prefer reduced motion see the poster.
@@ -27,9 +27,11 @@
     assign media_tag = 'collection-video'
   endif
 
+  # Sizes: small (1x1), wide (2x1), large (2x2). Any other saved value, such as the removed
+  # "1 column wide, 2 rows tall", shows as 2 columns wide and 2 rows tall.
   assign size = b.size
-  unless size == 'wide' or size == 'large' or size == 'tall'
-    assign size = 'small'
+  unless size == 'small' or size == 'wide'
+    assign size = 'large'
   endunless
 
   # Height of one product image per unit of width, for the fallback height of tile-only rows.

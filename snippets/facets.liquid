@@ -181,7 +181,13 @@
                         assign value_disabled = true
                       endif
                     -%}
-                    <label class="facet__value{% if value_disabled %} is-disabled{% endif %}" for="{{ input_id }}">
+                    <label
+                      class="facet__value{% if value_disabled %} is-disabled{% endif %}"
+                      for="{{ input_id }}"
+                      {% if is_swatch %}
+                        title="{{ value.label | escape }}"
+                      {% endif %}
+                    >
                       <input
                         type="checkbox"
                         id="{{ input_id }}"

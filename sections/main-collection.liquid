@@ -226,7 +226,12 @@
                 </span>
                 <span class="facet__icon" aria-hidden="true"></span>
               </button>
-              <div class="facet__panel filter-panel" id="{{ panel_id }}" hidden data-facet-panel>
+              <div
+                class="facet__panel filter-panel{% if s.panel_dividers %} filter-panel--dividers{% endif %}"
+                id="{{ panel_id }}"
+                hidden
+                data-facet-panel
+              >
                 <div class="filter-panel__groups" data-facets-slot="panel">
                   {% render 'facets',
                     results: collection,
@@ -700,6 +705,13 @@
     },
     {
       "type": "checkbox",
+      "id": "panel_dividers",
+      "label": "t:sections.main_collection.settings.panel_dividers.label",
+      "default": true,
+      "visible_if": "{{ section.settings.enable_filtering and section.settings.filter_layout == 'panel' }}"
+    },
+    {
+      "type": "checkbox",
       "id": "show_price_filter",
       "label": "t:sections.main_collection.settings.show_price_filter.label",
       "default": true,
@@ -798,10 +810,6 @@
             {
               "value": "large",
               "label": "t:sections.main_collection.blocks.editorial.settings.size.options__large"
-            },
-            {
-              "value": "tall",
-              "label": "t:sections.main_collection.blocks.editorial.settings.size.options__tall"
             }
           ],
           "default": "small"
