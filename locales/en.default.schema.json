@@ -1273,6 +1273,36 @@
           "label": "Show dots instead of thumbnails on mobile",
           "info": "On mobile the thumbnails sit in a row below the image, and the stacked layout shows a counter. Dots take their place."
         },
+        "image_zoom": {
+          "label": "Image zoom",
+          "info": "Hover zoom works with a mouse. On touch screens a tap opens the image full screen.",
+          "options__1": {
+            "label": "None"
+          },
+          "options__2": {
+            "label": "Hover zoom"
+          },
+          "options__3": {
+            "label": "Click to open full screen"
+          }
+        },
+        "zoom_level": {
+          "label": "Zoom level"
+        },
+        "header_arrows": "Gallery arrows",
+        "show_arrows": {
+          "info": "Arrows show on the main image with the thumbnail rail, and on the mobile swipe gallery."
+        },
+        "arrows_on_hover": {
+          "label": "Show arrows on hover only"
+        },
+        "gallery_loop": {
+          "label": "Loop images"
+        },
+        "arrow_background_color": {
+          "info": "Leave empty for a light, semi-transparent background from the color scheme."
+        },
+        "header_page": "Page",
         "enable_lightbox": {
           "label": "Open images in full screen"
         },

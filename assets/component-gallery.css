@@ -71,6 +71,59 @@
   pointer-events: none;
 }
 
+/* ---------- Arrows ----------
+   Shared arrow buttons (component-arrow-button.css), centered on the image's two edges. With
+   no background color chosen they use a light, semi-transparent tint of the scheme surface.
+   gallery--arrows-hover shows them only while a mouse is over the image (or focus is inside). */
+.gallery__arrows {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.gallery__arrows .arrow-button {
+  --arrow-background-auto: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  position: absolute;
+  inset-block-start: 50%;
+  pointer-events: auto;
+  translate: 0 -50%;
+}
+
+.gallery__arrows .arrow-button--prev {
+  inset-inline-start: var(--gallery-arrow-inset, 0.5rem);
+}
+
+.gallery__arrows .arrow-button--next {
+  inset-inline-end: var(--gallery-arrow-inset, 0.5rem);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery--arrows-hover .gallery__viewport:not(:hover, :focus-within) .gallery__arrows {
+    opacity: 0;
+  }
+}
+
+/* ---------- Hover zoom (mouse only) ----------
+   media-gallery.js sets --zoom-scale on the gallery and --zoom-x / --zoom-y on the image, so
+   the point under the pointer stays put while the image grows inside its frame. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gallery[data-zoom-level] .gallery__slide[data-media-type='image'] {
+    cursor: zoom-in;
+  }
+
+  .gallery[data-zoom-level] .gallery__media img {
+    transition: transform 0.25s var(--motion-ease);
+  }
+
+  .gallery__slide.is-zooming .gallery__media img {
+    transform: translate(var(--zoom-x, 0), var(--zoom-y, 0)) scale(var(--zoom-scale, 2));
+    transition-duration: 0.4s;
+    transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
+
 /* ---------- Thumbnails (rail layout) ----------
    Mobile and "Below the image": a row under the image that scrolls sideways. Desktop left and
    right: a column beside the image that scrolls within the image's height. An edge with more
@@ -246,7 +299,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .gallery--stacked .gallery__counter {
+  .gallery--stacked .gallery__counter,
+  .gallery--stacked .gallery__arrows {
     display: none;
   }
 }

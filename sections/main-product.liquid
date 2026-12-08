@@ -31,11 +31,24 @@
     else
       assign media_width = 60
   endcase
+
+  # Zoom: "Click to open full screen" turns the full-screen viewer on by itself.
+  assign use_lightbox = ss.enable_lightbox
+  if ss.image_zoom == 'lightbox'
+    assign use_lightbox = true
+  endif
+  assign zoom_level = 0
+  if ss.image_zoom == 'hover'
+    assign zoom_level = ss.zoom_level | default: 2
+  endif
 -%}
+{%- if ss.show_arrows -%}
+  {{ 'component-arrow-button.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
 
 <div
   class="section main-product main-product--{{ gallery_layout }}{% if ss.gallery_position == 'right' %} main-product--media-end{% endif %} color-{{ ss.color_scheme }}"
-  style="--space-top: {{ ss.spacing_top }}; --space-bottom: {{ ss.spacing_bottom }}; --gallery-width: {{ media_width }}%;"
+  style="--space-top: {{ ss.spacing_top }}; --space-bottom: {{ ss.spacing_bottom }}; --gallery-width: {{ media_width }}%;{% if ss.show_arrows %}{% render 'arrow-button-style', settings: ss %}{% endif %}"
   data-product-root
   data-viewed-url="{{ product.url }}"
 >
@@ -50,7 +63,10 @@
         layout: gallery_layout,
         ratio: ss.media_ratio,
         priority: priority,
-        lightbox: ss.enable_lightbox,
+        lightbox: use_lightbox,
+        zoom: zoom_level,
+        arrows: ss.show_arrows,
+        settings: ss,
         thumb_position: ss.thumb_position,
         columns: ss.stacked_columns,
         mobile_dots: ss.mobile_dots,
@@ -194,7 +210,110 @@
       "default": "portrait"
     },
     { "type": "checkbox", "id": "mobile_dots", "label": "t:sections.main_product.settings.mobile_dots.label", "info": "t:sections.main_product.settings.mobile_dots.info", "default": false },
-    { "type": "checkbox", "id": "enable_lightbox", "label": "t:sections.main_product.settings.enable_lightbox.label", "default": true },
+    {
+      "type": "select",
+      "id": "image_zoom",
+      "label": "t:sections.main_product.settings.image_zoom.label",
+      "info": "t:sections.main_product.settings.image_zoom.info",
+      "options": [
+        { "value": "none", "label": "t:sections.main_product.settings.image_zoom.options__1.label" },
+        { "value": "hover", "label": "t:sections.main_product.settings.image_zoom.options__2.label" },
+        { "value": "lightbox", "label": "t:sections.main_product.settings.image_zoom.options__3.label" }
+      ],
+      "default": "hover"
+    },
+    {
+      "type": "range",
+      "id": "zoom_level",
+      "label": "t:sections.main_product.settings.zoom_level.label",
+      "min": 1.5,
+      "max": 3,
+      "step": 0.5,
+      "unit": "x",
+      "default": 2,
+      "visible_if": "{{ section.settings.image_zoom == 'hover' }}"
+    },
+    { "type": "checkbox", "id": "enable_lightbox", "label": "t:sections.main_product.settings.enable_lightbox.label", "default": true, "visible_if": "{{ section.settings.image_zoom != 'lightbox' }}" },
+    { "type": "header", "content": "t:sections.main_product.settings.header_arrows" },
+    { "type": "checkbox", "id": "show_arrows", "label": "t:labels.show_arrows", "info": "t:sections.main_product.settings.show_arrows.info", "default": false },
+    { "type": "checkbox", "id": "arrows_on_hover", "label": "t:sections.main_product.settings.arrows_on_hover.label", "default": false, "visible_if": "{{ section.settings.show_arrows }}" },
+    { "type": "checkbox", "id": "gallery_loop", "label": "t:sections.main_product.settings.gallery_loop.label", "default": false, "visible_if": "{{ section.settings.show_arrows }}" },
+    {
+      "type": "select",
+      "id": "arrow_style",
+      "label": "t:labels.arrow_style",
+      "options": [
+        { "value": "long", "label": "t:options.arrow_style.long" },
+        { "value": "chevron", "label": "t:options.arrow_style.chevron" }
+      ],
+      "default": "chevron",
+      "visible_if": "{{ section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_button_style",
+      "label": "t:labels.arrow_button_style",
+      "info": "t:labels.arrow_button_style_info",
+      "options": [
+        { "value": "background", "label": "t:options.arrow_button_style.background" },
+        { "value": "border", "label": "t:options.arrow_button_style.border" },
+        { "value": "background_border", "label": "t:options.arrow_button_style.background_border" },
+        { "value": "icon", "label": "t:options.arrow_button_style.icon" }
+      ],
+      "default": "background",
+      "visible_if": "{{ section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_shape",
+      "label": "t:labels.arrow_shape",
+      "options": [
+        { "value": "square", "label": "t:options.arrow_shape.square" },
+        { "value": "round", "label": "t:options.arrow_shape.round" }
+      ],
+      "default": "square",
+      "visible_if": "{{ section.settings.show_arrows and section.settings.arrow_button_style != 'icon' }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_size",
+      "label": "t:labels.arrow_size",
+      "info": "t:labels.arrow_size_info",
+      "options": [
+        { "value": "small", "label": "t:options.size.s" },
+        { "value": "medium", "label": "t:options.size.m" },
+        { "value": "large", "label": "t:options.size.l" }
+      ],
+      "default": "medium",
+      "visible_if": "{{ section.settings.show_arrows }}"
+    },
+    { "type": "color", "id": "arrow_color", "label": "t:labels.arrow_color", "info": "t:labels.arrow_color_info", "visible_if": "{{ section.settings.show_arrows }}" },
+    {
+      "type": "color",
+      "id": "arrow_background_color",
+      "label": "t:labels.arrow_background_color",
+      "info": "t:sections.main_product.settings.arrow_background_color.info",
+      "visible_if": "{{ section.settings.show_arrows and section.settings.arrow_button_style == 'background' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_width",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.arrow_border_width",
+      "default": 1,
+      "visible_if": "{{ section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "t:labels.arrow_border_color",
+      "info": "t:labels.arrow_border_color_info",
+      "visible_if": "{{ section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    { "type": "header", "content": "t:sections.main_product.settings.header_page" },
     { "type": "checkbox", "id": "sticky_info", "label": "t:sections.main_product.settings.sticky_info.label", "default": true },
     {
       "type": "checkbox",

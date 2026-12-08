@@ -3,6 +3,11 @@
  * - Thumbnails (rail layout) or dots ([data-thumb] buttons) and a slide counter. The thumbnail list
  *   scrolls on its own; an edge with more thumbnails behind it is marked data-more-before /
  *   data-more-after for the CSS fade, and the active thumbnail is kept in view.
+ * - Previous and next arrows ([data-gallery-prev] / [data-gallery-next]) and the arrow keys on the
+ *   focused track. Without data-loop the arrows are disabled at either end.
+ * - Hover zoom for mouse users (data-zoom-level): the image grows inside its frame and follows
+ *   the pointer; its sizes attribute is raised on the first hover, so the browser fetches a
+ *   sharper file only then.
  * - Shows the selected variant's media on `theme:variant-change`
  * - Registers 3D models with Shopify XR for the "View in your space" button
  * - Full-screen lightbox in a native <dialog> (focus is trapped by showModal and restored on close)
@@ -23,6 +28,19 @@ class MediaViewer extends HTMLElement {
     this.querySelectorAll('[data-thumb]').forEach((thumb) => {
       thumb.addEventListener('click', () => this.goTo(Number(thumb.getAttribute('data-thumb'))), { signal });
     });
+
+    this.loop = this.hasAttribute('data-loop');
+    this.prev = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-gallery-prev]'));
+    this.next = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-gallery-next]'));
+    this.prev?.addEventListener('click', () => this.step(-1), { signal });
+    this.next?.addEventListener('click', () => this.step(1), { signal });
+    this.track.addEventListener('keydown', (event) => {
+      if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || !this.isSwipe) return;
+      event.preventDefault();
+      const rtl = getComputedStyle(this).direction === 'rtl';
+      this.step((event.key === 'ArrowRight') !== rtl ? 1 : -1);
+    }, { signal });
+    this.setupZoom(signal);
 
     this.thumbs = /** @type {HTMLElement | null} */ (this.querySelector('[data-thumbs]'));
     if (this.thumbs) {
@@ -49,7 +67,8 @@ class MediaViewer extends HTMLElement {
     this.observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) this.setActive(Number(entry.target.getAttribute('data-index')));
+          // A slide on its way out still "intersects"; only one mostly in view becomes active.
+          if (entry.intersectionRatio >= 0.6) this.setActive(Number(entry.target.getAttribute('data-index')));
           else entry.target.querySelectorAll('video').forEach((video) => video.pause());
         });
       },
@@ -85,6 +104,55 @@ class MediaViewer extends HTMLElement {
     this.abort?.abort();
     this.observer?.disconnect();
     this.resizer?.disconnect();
+  }
+
+  /** @param {number} delta 1 for next, -1 for previous */
+  step(delta) {
+    const count = this.slides.length;
+    if (!count) return;
+    let index = (this.activeIndex ?? 0) + delta;
+    if (this.loop) index = (index + count) % count;
+    this.goTo(Math.max(0, Math.min(count - 1, index)));
+  }
+
+  /** Hover zoom for a fine pointer; never on touch screens or under reduced motion. @param {AbortSignal} signal */
+  setupZoom(signal) {
+    const level = Number(this.dataset.zoomLevel);
+    if (!(level > 1) || prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    this.style.setProperty('--zoom-scale', String(level));
+    for (const slide of this.slides) {
+      const frame = slide.querySelector('.gallery__media');
+      const image = frame?.querySelector('img');
+      if (slide.dataset.mediaType !== 'image' || !frame || !image) continue;
+      let pending = 0;
+      /** @param {PointerEvent} event */
+      const follow = (event) => {
+        cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(() => {
+          const box = frame.getBoundingClientRect();
+          const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+          const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
+          image.style.setProperty('--zoom-x', `${((0.5 - x) * (level - 1) * 100).toFixed(2)}%`);
+          image.style.setProperty('--zoom-y', `${((0.5 - y) * (level - 1) * 100).toFixed(2)}%`);
+        });
+      };
+      slide.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        if (!image.hasAttribute('data-zoom-ready')) {
+          image.setAttribute('data-zoom-ready', '');
+          image.sizes = `${Math.ceil(frame.getBoundingClientRect().width * level)}px`;
+        }
+        follow(event);
+        slide.classList.add('is-zooming');
+      }, { signal });
+      slide.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'mouse') follow(event);
+      }, { passive: true, signal });
+      slide.addEventListener('pointerleave', () => {
+        cancelAnimationFrame(pending);
+        slide.classList.remove('is-zooming');
+      }, { signal });
+    }
   }
 
   /** Marks the thumbnail list's edges that have more thumbnails behind them. */
@@ -156,6 +224,14 @@ class MediaViewer extends HTMLElement {
         if (this.thumbs?.contains(thumb) && this.thumbs.offsetParent) this.revealThumb(thumb);
       }
     });
+    if (this.prev && this.next && !this.loop) {
+      const focused = document.activeElement;
+      this.prev.disabled = index <= 0;
+      this.next.disabled = index >= this.slides.length - 1;
+      // Focus would fall to the page when the focused arrow turns disabled; keep it on the other one.
+      if (focused === this.prev && this.prev.disabled) this.next.focus();
+      if (focused === this.next && this.next.disabled) this.prev.focus();
+    }
     const counter = this.querySelector('[data-gallery-current]');
     if (counter) counter.textContent = String(index + 1);
   }

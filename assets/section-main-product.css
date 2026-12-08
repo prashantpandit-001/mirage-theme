@@ -29,6 +29,10 @@
     margin-inline: var(--page-margin);
   }
 
+  .main-product--rail .gallery {
+    --gallery-arrow-inset: calc(var(--page-margin) + 0.5rem);
+  }
+
   .main-product__media .gallery__thumbs {
     padding-inline: var(--page-margin);
     scroll-padding-inline: var(--page-margin);

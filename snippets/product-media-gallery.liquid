@@ -16,6 +16,9 @@
   @param {string} [columns] - Stacked layout: '1' or '2' columns on desktop. Default 1.
   @param {boolean} [mobile_dots] - Dots in place of the thumbnails or counter on mobile
   @param {number} [width] - Share of the page the gallery takes on desktop, in percent. Default 60.
+  @param {number} [zoom] - Hover zoom level (1.5 to 3) for mouse users; 0 or empty for none
+  @param {boolean} [arrows] - Previous and next arrows on the main image (rail layout, and the mobile swipe gallery)
+  @param {object} [settings] - Section settings for the arrows: arrow_style, arrow_button_style, arrow_shape, arrow_size, arrows_on_hover, gallery_loop
 {%- enddoc -%}
 {%- liquid
   assign layout = layout | default: 'rail'
@@ -31,6 +34,14 @@
     assign column_count = 2
   endif
   assign width = width | default: 60
+  assign show_arrows = false
+  if arrows and product.media.size > 1 and layout != 'swipe'
+    assign show_arrows = true
+  endif
+  assign loop = false
+  if show_arrows and settings.gallery_loop
+    assign loop = true
+  endif
   if lightbox == false
     assign use_lightbox = false
   else
@@ -50,7 +61,9 @@
   endcase
 -%}
 <media-viewer
-  class="gallery gallery--{{ layout }}{% if layout == 'rail' %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if mobile_dots and media_count > 1 %} gallery--dots{% endif %}"
+  class="gallery gallery--{{ layout }}{% if layout == 'rail' %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if mobile_dots and media_count > 1 %} gallery--dots{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}"
+  {% if zoom > 1 %}data-zoom-level="{{ zoom }}"{% endif %}
+  {% if loop %}data-loop{% endif %}
   data-section="{{ section_id }}"
   {% if use_lightbox %}data-lightbox="{{ lightbox_id }}"{% endif %}
 >
@@ -136,6 +149,20 @@
           {%- endfor -%}
         {%- endfor -%}
       </ul>
+
+      {%- if show_arrows -%}
+        {%- liquid
+          assign prev_attributes = 'data-gallery-prev aria-controls="' | append: track_id | append: '"'
+          unless loop
+            assign prev_attributes = prev_attributes | append: ' disabled'
+          endunless
+          assign next_attributes = 'data-gallery-next aria-controls="' | append: track_id | append: '"'
+        -%}
+        <div class="gallery__arrows">
+          {% render 'arrow-button', direction: 'prev', settings: settings, icon: settings.arrow_style, attributes: prev_attributes %}
+          {% render 'arrow-button', direction: 'next', settings: settings, icon: settings.arrow_style, attributes: next_attributes %}
+        </div>
+      {%- endif -%}
 
       {%- if media_count > 1 -%}
         <p class="gallery__counter caption" aria-hidden="true">
