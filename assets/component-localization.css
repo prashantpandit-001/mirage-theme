@@ -74,7 +74,7 @@
   inset-inline: auto 0;
 }
 
-.menu-drawer .disclosure__panel {
+.nav-drawer .disclosure__panel {
   position: static;
   margin-block-start: 0.25rem;
   max-width: none;

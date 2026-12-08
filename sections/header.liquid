@@ -39,9 +39,9 @@
     <button
       type="button"
       class="icon-button header__menu-button"
-      data-dialog-open="menu-drawer"
+      data-dialog-open="nav-drawer"
       aria-haspopup="dialog"
-      aria-controls="menu-drawer"
+      aria-controls="nav-drawer"
       aria-expanded="false"
     >
       {% render 'icon', icon: 'menu' %}
@@ -259,9 +259,9 @@
   {% render 'header-search', source: section, part: 'drawer' %}
 {%- endif -%}
 
-<dialog id="menu-drawer" class="drawer drawer--start menu-drawer color-{{ section.settings.menu_color_scheme }}" aria-labelledby="menu-drawer-title">
+<dialog id="nav-drawer" class="drawer drawer--start nav-drawer color-{{ section.settings.menu_color_scheme }}" aria-labelledby="nav-drawer-title">
   <div class="dialog__header">
-    <h2 id="menu-drawer-title" class="dialog__title">{{ 'sections.header.menu' | t }}</h2>
+    <h2 id="nav-drawer-title" class="dialog__title">{{ 'sections.header.menu' | t }}</h2>
     <button type="button" class="icon-button" data-dialog-close data-dialog-focus>
       {% render 'icon', icon: 'close' %}
       <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
@@ -270,19 +270,19 @@
   <div class="dialog__body">
     {%- if menu.links.size > 0 -%}
       <nav aria-label="{{ 'sections.header.main_menu' | t }}">
-        <ul class="menu-drawer__list" role="list">
+        <ul class="nav-drawer__list" role="list">
           {%- for link in menu.links -%}
             <li>
               {%- if link.links.size > 0 -%}
-                <details class="menu-drawer__details">
-                  <summary class="menu-drawer__link">
+                <details class="nav-drawer__details">
+                  <summary class="nav-drawer__link">
                     {{ link.title | escape }}
                     {% render 'icon', icon: 'plus' %}
                   </summary>
-                  <ul class="menu-drawer__sublist" role="list">
+                  <ul class="nav-drawer__sublist" role="list">
                     {%- if link.url != '#' -%}
                       <li>
-                        <a href="{{ link.url }}" class="menu-drawer__sublink" {% if link.current %}aria-current="page"{% endif %}>
+                        <a href="{{ link.url }}" class="nav-drawer__sublink" {% if link.current %}aria-current="page"{% endif %}>
                           {{- 'sections.header.view_all' | t: title: link.title -}}
                         </a>
                       </li>
@@ -290,20 +290,20 @@
                     {%- for child in link.links -%}
                       <li>
                         {%- if child.links.size > 0 -%}
-                          <details class="menu-drawer__details">
-                            <summary class="menu-drawer__sublink">
+                          <details class="nav-drawer__details">
+                            <summary class="nav-drawer__sublink">
                               {{ child.title | escape }}
                               {% render 'icon', icon: 'plus' %}
                             </summary>
-                            <ul class="menu-drawer__sublist" role="list">
+                            <ul class="nav-drawer__sublist" role="list">
                               <li>
-                                <a href="{{ child.url }}" class="menu-drawer__sublink" {% if child.current %}aria-current="page"{% endif %}>
+                                <a href="{{ child.url }}" class="nav-drawer__sublink" {% if child.current %}aria-current="page"{% endif %}>
                                   {{- 'sections.header.view_all' | t: title: child.title -}}
                                 </a>
                               </li>
                               {%- for grandchild in child.links -%}
                                 <li>
-                                  <a href="{{ grandchild.url }}" class="menu-drawer__sublink" {% if grandchild.current %}aria-current="page"{% endif %}>
+                                  <a href="{{ grandchild.url }}" class="nav-drawer__sublink" {% if grandchild.current %}aria-current="page"{% endif %}>
                                     {{- grandchild.title | escape -}}
                                   </a>
                                 </li>
@@ -311,7 +311,7 @@
                             </ul>
                           </details>
                         {%- else -%}
-                          <a href="{{ child.url }}" class="menu-drawer__sublink" {% if child.current %}aria-current="page"{% endif %}>
+                          <a href="{{ child.url }}" class="nav-drawer__sublink" {% if child.current %}aria-current="page"{% endif %}>
                             {{- child.title | escape -}}
                           </a>
                         {%- endif -%}
@@ -320,7 +320,7 @@
                   </ul>
                 </details>
               {%- else -%}
-                <a href="{{ link.url }}" class="menu-drawer__link" {% if link.current %}aria-current="page"{% endif %}>
+                <a href="{{ link.url }}" class="nav-drawer__link" {% if link.current %}aria-current="page"{% endif %}>
                   {{- link.title | escape -}}
                 </a>
               {%- endif -%}
@@ -330,9 +330,9 @@
       </nav>
     {%- endif -%}
 
-    <div class="menu-drawer__utilities">
+    <div class="nav-drawer__utilities">
       {%- if shop.customer_accounts_enabled -%}
-        <a href="{{ routes.account_url }}" class="menu-drawer__utility-link">
+        <a href="{{ routes.account_url }}" class="nav-drawer__utility-link">
           {% render 'icon', icon: 'account' %}
           {%- if customer -%}
             {{ 'sections.header.account' | t }}

@@ -249,23 +249,23 @@ details[open] > .header__nav-link .icon {
 }
 
 /* Menu drawer */
-.menu-drawer {
+.nav-drawer {
   width: min(26rem, 100vw);
 }
 
-.menu-drawer__list,
-.menu-drawer__sublist {
+.nav-drawer__list,
+.nav-drawer__sublist {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.menu-drawer__list > li {
+.nav-drawer__list > li {
   border-block-end: 1px solid var(--color-border);
 }
 
-.menu-drawer__link,
-.menu-drawer__sublink {
+.nav-drawer__link,
+.nav-drawer__sublink {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -275,7 +275,7 @@ details[open] > .header__nav-link .icon {
   list-style: none;
 }
 
-.menu-drawer__link {
+.nav-drawer__link {
   min-height: 3.75rem;
   font-family: var(--font-heading-family);
   font-style: var(--font-heading-style);
@@ -285,48 +285,48 @@ details[open] > .header__nav-link .icon {
   line-height: var(--line-height-heading);
 }
 
-.menu-drawer__link::-webkit-details-marker,
-.menu-drawer__sublink::-webkit-details-marker {
+.nav-drawer__link::-webkit-details-marker,
+.nav-drawer__sublink::-webkit-details-marker {
   display: none;
 }
 
-.menu-drawer__link .icon,
-.menu-drawer__sublink .icon {
+.nav-drawer__link .icon,
+.nav-drawer__sublink .icon {
   width: 1rem;
   height: 1rem;
   transition: transform var(--hover-duration) var(--motion-ease);
 }
 
-.menu-drawer__sublist {
+.nav-drawer__sublist {
   padding-block-end: 1rem;
   padding-inline-start: 0.25rem;
 }
 
-.menu-drawer__sublink {
+.nav-drawer__sublink {
   min-height: 2.75rem;
   color: var(--color-muted);
   font-size: var(--text-s);
 }
 
-.menu-drawer__sublink[aria-current='page'],
-.menu-drawer__link[aria-current='page'] {
+.nav-drawer__sublink[aria-current='page'],
+.nav-drawer__link[aria-current='page'] {
   color: var(--color-foreground);
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 
-.menu-drawer__details[open] > summary .icon {
+.nav-drawer__details[open] > summary .icon {
   transform: rotate(45deg);
 }
 
-.menu-drawer__utilities {
+.nav-drawer__utilities {
   display: grid;
   gap: 1rem;
   margin-block-start: 2.5rem;
   font-size: var(--text-s);
 }
 
-.menu-drawer__utility-link {
+.nav-drawer__utility-link {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
