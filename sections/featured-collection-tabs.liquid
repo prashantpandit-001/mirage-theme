@@ -1,0 +1,979 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'section-featured-collection.css' | asset_url | stylesheet_tag }}
+{{ 'section-featured-collection-tabs.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-card.js' | asset_url }}" type="module"></script>
+<script src="{{ 'featured-collection-tabs.js' | asset_url }}" type="module"></script>
+{%- if settings.card_quick_add != 'none' -%}
+  <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{%- liquid
+  # Layout, columns, card ratio, info alignment and arrows work exactly as in the featured
+  # collection section (same setting ids); only the products come from the tab blocks.
+  assign s = section.settings
+
+  assign layout_desktop = 'grid'
+  if s.layout == 'carousel'
+    assign layout_desktop = 'carousel'
+  endif
+  case s.layout_mobile
+    when 'grid', 'carousel'
+      assign layout_mobile = s.layout_mobile
+    else
+      assign layout_mobile = layout_desktop
+  endcase
+  assign has_carousel = false
+  if layout_desktop == 'carousel' or layout_mobile == 'carousel'
+    assign has_carousel = true
+  endif
+
+  assign columns = s.columns | default: 4 | at_least: 2 | at_most: 5
+  assign columns_tablet = columns | at_most: 3
+  assign columns_mobile = 2
+  if s.columns_mobile == '1'
+    assign columns_mobile = 1
+  endif
+
+  case settings.card_image_ratio
+    when 'square'
+      assign tile_ratio = 1
+    when 'tall'
+      assign tile_ratio = 1.5
+    else
+      assign tile_ratio = 1.25
+  endcase
+
+  assign info_alignment = settings.card_info_alignment
+  if s.info_alignment == 'start' or s.info_alignment == 'center'
+    assign info_alignment = s.info_alignment
+  endif
+
+  assign show_arrows = false
+  if layout_desktop == 'carousel' and s.show_arrows
+    assign show_arrows = true
+  endif
+  assign arrow_step = 'card'
+  if s.arrow_scroll == 'page'
+    assign arrow_step = 'page'
+  endif
+
+  # Top right arrows sit beside the introduction; without one they join the tab row.
+  assign has_intro = false
+  if s.eyebrow != blank or s.heading != blank or s.text != blank or s.link_label != blank
+    assign has_intro = true
+  endif
+  assign arrow_place = 'none'
+  if show_arrows
+    assign arrow_place = 'sides'
+    if s.arrow_position == 'top_right'
+      if has_intro
+        assign arrow_place = 'intro'
+      else
+        assign arrow_place = 'tabs'
+      endif
+    endif
+  endif
+
+  assign tab_alignment = s.tab_alignment
+  unless tab_alignment == 'start' or tab_alignment == 'end'
+    assign tab_alignment = 'center'
+  endunless
+
+  assign arrows_width = '6.0rem'
+  if s.arrow_size == 'large'
+    assign arrows_width = '6.5rem'
+  endif
+
+  # Which tabs show: a collection tab needs a collection with products, a recommendations tab
+  # needs a product page or a collection to fall back on. In the theme editor every tab shows,
+  # with a note on the ones visitors will not see.
+  assign shown_ids = ''
+  for block in section.blocks
+    assign usable = true
+    case block.settings.source
+      when 'recently_viewed'
+        assign usable = true
+      when 'recommendations'
+        if product == blank
+          if block.settings.collection == blank or block.settings.collection.products_count == 0
+            assign usable = false
+          endif
+        endif
+      else
+        if block.settings.collection == blank or block.settings.collection.products_count == 0
+          assign usable = false
+        endif
+    endcase
+    if usable or request.design_mode
+      assign shown_ids = shown_ids | append: block.id | append: ','
+    endif
+  endfor
+  assign shown = shown_ids | split: ','
+  assign active_id = shown | first
+  assign tab_seen = false
+  assign panel_seen = false
+
+  assign track_label = s.heading | strip_html | strip
+  if track_label == blank
+    assign track_label = 'sections.featured_collection.carousel_label' | t
+  endif
+
+  capture sizes
+    echo '(min-width: 990px) calc((100vw - 5rem) / ' | append: columns | append: '), (min-width: 750px) '
+    echo 100 | divided_by: columns_tablet | append: 'vw, '
+    if layout_mobile == 'carousel'
+      echo '66vw'
+    elsif columns_mobile == 1
+      echo '100vw'
+    else
+      echo '50vw'
+    endif
+  endcapture
+
+  assign root_tag = 'div'
+  if has_carousel
+    assign root_tag = 'slide-rail'
+  endif
+-%}
+
+{%- if has_carousel -%}
+  {{ 'component-carousel.css' | asset_url | stylesheet_tag }}
+  {{ 'component-arrow-button.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'carousel.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{%- capture arrows -%}
+  {%- if show_arrows -%}
+    {%- liquid
+      assign first_track = 'featured-tabs-track-' | append: section.id | append: '-' | append: active_id
+      assign position = 'top_right'
+      if arrow_place == 'sides'
+        assign position = 'sides'
+      endif
+    -%}
+    {% render 'carousel-arrows', track_id: first_track, position: position, settings: s %}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if shown.size > 0 or request.design_mode -%}
+  <{{ root_tag }}
+    class="section featured-collection featured-tabs carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} color-{{ s.color_scheme }}"
+    {% if has_carousel %}
+      data-desktop="{{ layout_desktop }}"
+      data-mobile="{{ layout_mobile }}"
+      data-step="{{ arrow_step }}"
+    {% endif %}
+    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }}; --tab-gap: {{ s.tab_spacing }}px; --tabs-arrows-width: {{ arrows_width }};{% render 'arrow-button-style', settings: s %}"
+  >
+    <div class="site-width">
+      {%- if arrow_place == 'intro' -%}
+        <div class="carousel-top">
+          {% render 'section-intro', section: section %}
+          {{ arrows }}
+        </div>
+      {%- else -%}
+        {% render 'section-intro', section: section %}
+      {%- endif -%}
+
+      <collection-tabs
+        data-sizes="{{ sizes | strip }}"
+        data-align="{{ info_alignment }}"
+        data-dot-label="{{ 'accessibility.go_to_item' | t: index: '[index]', count: '[count]' }}"
+        {% if product %}
+          data-product-id="{{ product.id }}"
+          data-product-url="{{ product.url }}"
+        {% endif %}
+      >
+        {%- if section.blocks.size == 0 -%}
+          <p class="featured-tabs__note">{{ 'sections.featured_collection_tabs.add_tab' | t }}</p>
+        {%- endif -%}
+
+        <div
+          class="featured-tabs__bar featured-tabs__bar--{{ tab_alignment }}{% if arrow_place == 'tabs' %} featured-tabs__bar--arrows{% endif %}{% if s.tab_divider %} featured-tabs__bar--divider{% endif %} featured-tabs__bar--{{ s.tab_font }} featured-tabs__bar--size-{{ s.tab_size }}"
+        >
+          <div class="featured-tabs__list" role="tablist" aria-label="{{ track_label | escape }}" data-tab-list>
+            {%- for block in section.blocks -%}
+              {%- unless shown contains block.id -%}{%- continue -%}{%- endunless -%}
+              {%- liquid
+                assign tab_active = false
+                unless tab_seen
+                  assign tab_active = true
+                  assign tab_seen = true
+                endunless
+                assign title = block.settings.title | strip
+                if title == blank
+                  assign title = 'sections.featured_collection_tabs.tab_fallback' | t: index: forloop.index
+                endif
+              -%}
+              <button
+                type="button"
+                class="featured-tabs__tab"
+                id="featured-tab-{{ section.id }}-{{ block.id }}"
+                role="tab"
+                aria-controls="featured-panel-{{ section.id }}-{{ block.id }}"
+                {% if tab_active %}
+                  aria-selected="true" tabindex="0"
+                {% else %}
+                  aria-selected="false" tabindex="-1"
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                {{- title | escape -}}
+              </button>
+            {%- endfor -%}
+          </div>
+          {%- if arrow_place == 'tabs' -%}
+            {{ arrows }}
+          {%- endif -%}
+        </div>
+
+        <noscript>
+          <style>
+            .featured-tabs__bar {
+              display: none;
+            }
+          </style>
+          <ul class="featured-tabs__fallback" role="list">
+            {%- for block in section.blocks -%}
+              {%- if shown contains block.id and block.settings.collection != blank -%}
+                <li>
+                  <a href="{{ block.settings.collection.url }}">
+                    {{- block.settings.title | default: block.settings.collection.title | escape -}}
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </noscript>
+
+        <div class="carousel-body">
+          {%- for block in section.blocks -%}
+            {%- unless shown contains block.id -%}{%- continue -%}{%- endunless -%}
+            {%- liquid
+              assign b = block.settings
+              assign collection = b.collection
+              assign limit = b.products_to_show | default: 8
+              assign source = b.source | default: 'collection'
+              assign track_id = 'featured-tabs-track-' | append: section.id | append: '-' | append: block.id
+              assign is_active = false
+              unless panel_seen
+                assign is_active = true
+                assign panel_seen = true
+              endunless
+
+              assign usable = true
+              if source == 'collection' or source == 'recommendations' and product == blank
+                if collection == blank or collection.products_count == 0
+                  assign usable = false
+                endif
+              endif
+
+              # The first tab renders here when its products are known on the server; every
+              # other tab (and the browser-side sources) loads the first time it opens.
+              assign server = false
+              if is_active and usable
+                if source == 'collection' or source == 'recommendations' and product == blank
+                  assign server = true
+                endif
+              endif
+
+              assign count = limit
+              if server
+                assign count = collection.products.size | at_most: limit
+              endif
+
+              assign url = ''
+              if collection != blank
+                assign url = collection.url
+              endif
+            -%}
+            <div
+              id="featured-panel-{{ section.id }}-{{ block.id }}"
+              class="featured-tabs__panel"
+              role="tabpanel"
+              aria-labelledby="featured-tab-{{ section.id }}-{{ block.id }}"
+              data-carousel-panel
+              data-source="{{ source }}"
+              data-limit="{{ limit }}"
+              {% if url != blank %}
+                data-url="{{ url }}"
+              {% endif %}
+              {% if source == 'recently_viewed' and b.hide_empty %}
+                data-hide-empty
+              {% endif %}
+              {% if server or usable == false %}
+                data-loaded
+              {% endif %}
+              {% unless is_active %}
+                hidden
+              {% endunless %}
+            >
+              {%- unless usable -%}
+                <p class="featured-tabs__note">{{ 'sections.featured_collection_tabs.empty_note' | t }}</p>
+              {%- endunless -%}
+              <ul
+                id="{{ track_id }}"
+                class="grid product-grid carousel-track"
+                style="--columns-mobile: {{ columns_mobile }};"
+                role="list"
+                data-tab-cards
+                {% if has_carousel %}
+                  data-carousel-track
+                  tabindex="0"
+                  aria-label="{{ track_label | escape }}"
+                {% endif %}
+              >
+                {%- if server -%}
+                  {%- for product in collection.products limit: limit -%}
+                    <li class="reveal">
+                      {% render 'product-card', product: product, sizes: sizes, info_alignment: info_alignment %}
+                    </li>
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- for i in (1..limit) -%}
+                    <li>
+                      {%- if usable -%}
+                        {% render 'product-card-placeholder', index: i, info_alignment: info_alignment, skeleton: true %}
+                      {%- else -%}
+                        {% render 'product-card-placeholder', index: i, info_alignment: info_alignment %}
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                {%- endif -%}
+              </ul>
+
+              <div class="featured-tabs__status" data-tab-error hidden>
+                <p>{{ 'sections.featured_collection_tabs.load_error' | t }}</p>
+                <button type="button" class="button button--secondary" data-tab-retry>
+                  {{- 'sections.featured_collection_tabs.try_again' | t -}}
+                </button>
+              </div>
+
+              {%- if layout_mobile == 'carousel' and count > 1 -%}
+                {% render 'carousel-dots', track_id: track_id, count: count %}
+              {%- endif -%}
+
+              {%- if s.show_view_all and collection != blank and collection.products_count > limit -%}
+                <div class="featured-collection__footer">
+                  <a href="{{ collection.url }}" class="button button--secondary">
+                    {{- 'sections.featured_collection.view_all' | t -}}
+                    <span class="visually-hidden">: {{ collection.title | escape }}</span>
+                  </a>
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+
+          {%- if arrow_place == 'sides' -%}
+            {{ arrows }}
+          {%- endif -%}
+        </div>
+      </collection-tabs>
+    </div>
+  </{{ root_tag }}>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.featured_collection_tabs.name",
+  "class": "section-featured-collection-tabs",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout_desktop",
+      "options": [
+        {
+          "value": "grid",
+          "label": "t:options.layout.grid"
+        },
+        {
+          "value": "carousel",
+          "label": "t:options.layout.carousel"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "select",
+      "id": "layout_mobile",
+      "label": "t:labels.layout_mobile",
+      "info": "t:sections.featured_collection.settings.layout_mobile.info",
+      "options": [
+        {
+          "value": "same",
+          "label": "t:options.layout.same"
+        },
+        {
+          "value": "grid",
+          "label": "t:options.layout.grid"
+        },
+        {
+          "value": "carousel",
+          "label": "t:options.layout.carousel"
+        }
+      ],
+      "default": "same"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "t:labels.columns_desktop",
+      "info": "t:sections.featured_collection.settings.columns.info",
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:labels.columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:options.columns.one"
+        },
+        {
+          "value": "2",
+          "label": "t:options.columns.two"
+        }
+      ],
+      "default": "2",
+      "visible_if": "{{ section.settings.layout_mobile == 'grid' or section.settings.layout_mobile == 'same' and section.settings.layout == 'grid' }}"
+    },
+    {
+      "type": "select",
+      "id": "info_alignment",
+      "label": "t:labels.info_alignment",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:options.theme_setting"
+        },
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "theme"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:sections.featured_collection.settings.show_view_all.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_carousel",
+      "visible_if": "{{ section.settings.layout == 'carousel' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:labels.show_arrows",
+      "info": "t:labels.show_arrows_info",
+      "default": true,
+      "visible_if": "{{ section.settings.layout == 'carousel' }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_scroll",
+      "label": "t:labels.arrow_scroll",
+      "options": [
+        {
+          "value": "card",
+          "label": "t:options.arrow_scroll.card"
+        },
+        {
+          "value": "page",
+          "label": "t:options.arrow_scroll.page"
+        }
+      ],
+      "default": "card",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_position",
+      "label": "t:labels.arrow_position",
+      "info": "t:labels.arrow_position_info",
+      "options": [
+        {
+          "value": "sides",
+          "label": "t:options.arrow_position.sides"
+        },
+        {
+          "value": "top_right",
+          "label": "t:options.arrow_position.top_right"
+        }
+      ],
+      "default": "sides",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_style",
+      "label": "t:labels.arrow_style",
+      "options": [
+        {
+          "value": "long",
+          "label": "t:options.arrow_style.long"
+        },
+        {
+          "value": "chevron",
+          "label": "t:options.arrow_style.chevron"
+        }
+      ],
+      "default": "long",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_button_style",
+      "label": "t:labels.arrow_button_style",
+      "info": "t:labels.arrow_button_style_info",
+      "options": [
+        {
+          "value": "background",
+          "label": "t:options.arrow_button_style.background"
+        },
+        {
+          "value": "border",
+          "label": "t:options.arrow_button_style.border"
+        },
+        {
+          "value": "background_border",
+          "label": "t:options.arrow_button_style.background_border"
+        },
+        {
+          "value": "icon",
+          "label": "t:options.arrow_button_style.icon"
+        }
+      ],
+      "default": "icon",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_shape",
+      "label": "t:labels.arrow_shape",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:options.arrow_shape.square"
+        },
+        {
+          "value": "round",
+          "label": "t:options.arrow_shape.round"
+        }
+      ],
+      "default": "round",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style != 'icon' }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_size",
+      "label": "t:labels.arrow_size",
+      "info": "t:labels.arrow_size_info",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "large",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "medium",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "t:labels.arrow_color",
+      "info": "t:labels.arrow_color_info",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_background_color",
+      "label": "t:labels.arrow_background_color",
+      "info": "t:labels.arrow_background_color_info",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'background' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_width",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.arrow_border_width",
+      "default": 1,
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "t:labels.arrow_border_color",
+      "info": "t:labels.arrow_border_color_info",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_intro"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "New arrivals"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.l"
+        },
+        {
+          "value": "heading-2xl",
+          "label": "t:options.size.xl"
+        }
+      ],
+      "default": "heading-m"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:labels.heading_tag",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:options.heading_tag.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.heading_tag.h3"
+        },
+        {
+          "value": "p",
+          "label": "t:options.heading_tag.p"
+        }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:labels.link_label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:labels.link"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured_collection_tabs.settings.header_tabs.content"
+    },
+    {
+      "type": "select",
+      "id": "tab_alignment",
+      "label": "t:sections.featured_collection_tabs.settings.tab_alignment.label",
+      "info": "t:sections.featured_collection_tabs.settings.tab_alignment.info",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "end",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "tab_size",
+      "label": "t:sections.featured_collection_tabs.settings.tab_size.label",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "tab_font",
+      "label": "t:sections.featured_collection_tabs.settings.tab_font.label",
+      "info": "t:sections.featured_collection_tabs.settings.tab_font.info",
+      "options": [
+        {
+          "value": "heading",
+          "label": "t:sections.featured_collection_tabs.settings.tab_font.options__heading"
+        },
+        {
+          "value": "accent_italic",
+          "label": "t:sections.featured_collection_tabs.settings.tab_font.options__accent_italic"
+        },
+        {
+          "value": "body",
+          "label": "t:sections.featured_collection_tabs.settings.tab_font.options__body"
+        }
+      ],
+      "default": "heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "tab_divider",
+      "label": "t:sections.featured_collection_tabs.settings.tab_divider.label",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "tab_spacing",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.featured_collection_tabs.settings.tab_spacing.label",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "t:sections.featured_collection_tabs.blocks.tab.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.featured_collection_tabs.blocks.tab.settings.title.label",
+          "info": "t:sections.featured_collection_tabs.blocks.tab.settings.title.info"
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "t:sections.featured_collection_tabs.blocks.tab.settings.source.label",
+          "options": [
+            {
+              "value": "collection",
+              "label": "t:sections.featured_collection_tabs.blocks.tab.settings.source.options__collection"
+            },
+            {
+              "value": "recently_viewed",
+              "label": "t:sections.featured_collection_tabs.blocks.tab.settings.source.options__recently_viewed"
+            },
+            {
+              "value": "recommendations",
+              "label": "t:sections.featured_collection_tabs.blocks.tab.settings.source.options__recommendations"
+            }
+          ],
+          "default": "collection"
+        },
+        {
+          "type": "paragraph",
+          "content": "t:sections.featured_collection_tabs.blocks.tab.settings.source_recently_viewed.content",
+          "visible_if": "{{ block.settings.source == 'recently_viewed' }}"
+        },
+        {
+          "type": "paragraph",
+          "content": "t:sections.featured_collection_tabs.blocks.tab.settings.source_recommendations.content",
+          "visible_if": "{{ block.settings.source == 'recommendations' }}"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "t:sections.featured_collection.settings.collection.label",
+          "info": "t:sections.featured_collection_tabs.blocks.tab.settings.collection.info"
+        },
+        {
+          "type": "range",
+          "id": "products_to_show",
+          "min": 2,
+          "max": 16,
+          "step": 1,
+          "label": "t:sections.featured_collection.settings.products_to_show.label",
+          "default": 8
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_empty",
+          "label": "t:sections.featured_collection_tabs.blocks.tab.settings.hide_empty.label",
+          "info": "t:sections.featured_collection_tabs.blocks.tab.settings.hide_empty.info",
+          "default": true,
+          "visible_if": "{{ block.settings.source == 'recently_viewed' }}"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.featured_collection_tabs.presets.name",
+      "blocks": [
+        {
+          "type": "tab",
+          "settings": {
+            "title": "New arrivals"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "title": "Best sellers"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "title": "Sale"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

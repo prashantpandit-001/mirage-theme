@@ -1,0 +1,31 @@
+{%- doc -%}
+  A stand-in product card with the same shape as the real one: an example card (sample
+  image, title and price) for sections without products yet, or a plain loading skeleton.
+
+  @param {number} index - Position in the list, picks one of the sample images
+  @param {string} info_alignment - 'start' or 'center'
+  @param {boolean} [skeleton] - Plain loading shapes instead of the example content
+{%- enddoc -%}
+{%- liquid
+  assign placeholder_index = index | modulo: 6 | plus: 1
+  assign placeholder_name = 'product-apparel-' | append: placeholder_index
+-%}
+{%- if skeleton -%}
+  <div class="card card--align-{{ info_alignment }} card-skeleton" aria-hidden="true">
+    <div class="card__media media ratio-{{ settings.card_image_ratio }}"></div>
+    <div class="card__info">
+      <span class="card-skeleton__line"></span>
+      <span class="card-skeleton__line card-skeleton__line--short"></span>
+    </div>
+  </div>
+{%- else -%}
+  <div class="card card--align-{{ info_alignment }}">
+    <div class="card__media media ratio-{{ settings.card_image_ratio }}">
+      {{ placeholder_name | placeholder_svg_tag: 'placeholder-svg' }}
+    </div>
+    <div class="card__info">
+      <h3 class="card__title">{{ 'sections.featured_collection.placeholder_title' | t }}</h3>
+      <div class="price"><span class="price__current">{{ 1900 | money }}</span></div>
+    </div>
+  </div>
+{%- endif -%}

@@ -1,7 +1,8 @@
 /**
  * <slide-rail data-desktop data-mobile data-step>: a section's grid that turns into a
- * carousel on desktop (750px and up), on mobile, or both. Used by the collection list and
- * featured collection sections. Whenever the layout at the current screen size is the carousel:
+ * carousel on desktop (750px and up), on mobile, or both. Used by the collection list,
+ * featured collection and featured collection tabs sections. Whenever the layout at the
+ * current screen size is the carousel:
  * - desktop: previous/next arrows that glide one card or one visible set (data-step="page"),
  *   and click-and-drag with the mouse that carries on with a little momentum and settles on
  *   a card; a drag never triggers the link underneath;
@@ -24,18 +25,33 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 class SlideRail extends HTMLElement {
   connectedCallback() {
-    this.track = /** @type {HTMLElement | null} */ (this.querySelector('[data-carousel-track]'));
-    if (!this.track) return;
-    this.arrows = /** @type {HTMLElement | null} */ (this.querySelector('[data-carousel-arrows]'));
-    this.prev = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-carousel-prev]'));
-    this.next = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-carousel-next]'));
-    this.dotsWrap = /** @type {HTMLElement | null} */ (this.querySelector('[data-carousel-dots]'));
-    this.dots = /** @type {HTMLButtonElement[]} */ ([...this.querySelectorAll('[data-carousel-dot]')]);
-
     this.desktop = window.matchMedia(DESKTOP);
     this.reducedMotion = window.matchMedia(REDUCED_MOTION);
     this.onBreakpoint = () => this.setup();
     this.desktop.addEventListener('change', this.onBreakpoint);
+    this.collect();
+    this.setup();
+  }
+
+  /**
+   * Finds the track and its controls. With several panels ([data-carousel-panel], as in the
+   * featured collection tabs), only the visible panel's track and dots count.
+   */
+  collect() {
+    const scope = this.querySelector('[data-carousel-panel]:not([hidden])') || this;
+    this.track = /** @type {HTMLElement | null} */ (scope.querySelector('[data-carousel-track]'));
+    this.arrows = /** @type {HTMLElement | null} */ (this.querySelector('[data-carousel-arrows]'));
+    this.prev = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-carousel-prev]'));
+    this.next = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-carousel-next]'));
+    this.dotsWrap = /** @type {HTMLElement | null} */ (scope.querySelector('[data-carousel-dots]'));
+    this.dots = /** @type {HTMLButtonElement[]} */ ([...scope.querySelectorAll('[data-carousel-dot]')]);
+  }
+
+  /** Re-reads the markup (after the visible panel or its cards changed) and starts at the beginning. */
+  refresh() {
+    this.teardown();
+    this.collect();
+    if (this.track) this.track.scrollLeft = 0;
     this.setup();
   }
 
@@ -51,6 +67,7 @@ class SlideRail extends HTMLElement {
 
   setup() {
     this.teardown();
+    if (!this.track) return;
     const isDesktop = this.desktop.matches;
     const active = this.layout === 'carousel';
     if (this.arrows) this.arrows.hidden = !(active && isDesktop);

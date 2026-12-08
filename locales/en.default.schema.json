@@ -1709,6 +1709,70 @@
       "presets": {
         "name": "Slideshow"
       }
+    },
+    "featured_collection_tabs": {
+      "name": "Featured collection tabs",
+      "settings": {
+        "header_tabs": {
+          "content": "Tabs"
+        },
+        "tab_alignment": {
+          "label": "Tab alignment",
+          "info": "The introduction keeps its own content alignment."
+        },
+        "tab_size": {
+          "label": "Tab title size"
+        },
+        "tab_font": {
+          "label": "Tab font style",
+          "info": "Uses the fonts from Theme settings, Typography.",
+          "options__heading": "Heading font",
+          "options__accent_italic": "Accent font, italic",
+          "options__body": "Body font"
+        },
+        "tab_divider": {
+          "label": "Show divider between tabs"
+        },
+        "tab_spacing": {
+          "label": "Tab spacing"
+        }
+      },
+      "blocks": {
+        "tab": {
+          "name": "Tab",
+          "settings": {
+            "title": {
+              "label": "Tab title",
+              "info": "Leave empty to show the tab number."
+            },
+            "source": {
+              "label": "Source",
+              "options__collection": "Collection",
+              "options__recently_viewed": "Recently viewed",
+              "options__recommendations": "Product recommendations"
+            },
+            "source_recently_viewed": {
+              "content": "Shows the products this visitor viewed most recently, newest first. The list is kept in the visitor's browser by the product page."
+            },
+            "source_recommendations": {
+              "content": "On product pages, shows Shopify's recommendations for that product. Elsewhere, and when there are none yet, shows the collection below."
+            },
+            "collection": {
+              "info": "Used by Collection tabs, and by Product recommendations tabs outside product pages."
+            },
+            "hide_empty": {
+              "label": "Hide empty tab",
+              "info": "Hides the tab until the visitor has viewed a product."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Featured collection tabs"
+      }
+    },
+    "collection_cards_fragment": {
+      "name": "Collection cards"
     }
   },
   "blocks": {

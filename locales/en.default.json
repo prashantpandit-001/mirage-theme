@@ -277,6 +277,13 @@
       "slide_label": "{{ index }} of {{ count }}",
       "pause": "Pause slideshow",
       "play": "Play slideshow"
+    },
+    "featured_collection_tabs": {
+      "tab_fallback": "Tab {{ index }}",
+      "add_tab": "Add a tab to show products.",
+      "empty_note": "Visitors do not see this tab: choose a collection with products. This note shows only in the theme editor.",
+      "load_error": "These products could not load.",
+      "try_again": "Try again"
     }
   },
   "localization": {

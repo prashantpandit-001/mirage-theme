@@ -53,7 +53,7 @@ These rules apply to every change in this repository. Read them before editing.
 - JS files are unminified ES modules in `assets/`, mapped through the import map in `layout/theme.liquid`.
 - Naming (set by the 2026-12-08 originality audit; keep it): custom elements use our own names
   (`buy-form`, `option-picker`, `media-viewer`, `cart-panel`, `cart-lines`, `slide-rail`,
-  `search-suggestions`, `quantity-stepper`, `poster-media`, `recommended-products`, `viewed-products`);
+  `search-suggestions`, `quantity-stepper`, `collection-tabs`, `poster-media`, `recommended-products`, `viewed-products`);
   storefront events use the `theme:` namespace (`theme:cart-add`, `theme:cart-updated`,
   `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`, `theme:variant-change`);
   element ids are kebab-case; the main landmark is `#main-content`; the page container is `.site-width`.

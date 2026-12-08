@@ -4,6 +4,7 @@
  *   locale prefixes are kept).
  * - <viewed-products> renders up to N cards through the Section Rendering API
  *   (product-card-fragment section) when it nears the viewport.
+ * - read() is shared with the featured collection tabs section (its "Recently viewed" tabs).
  * Storage falls back to memory when localStorage is unavailable (private mode, blocked storage).
  */
 import { parseHTML, whenVisible } from '@theme/utils';
@@ -12,8 +13,8 @@ const KEY = 'jaipur:recently-viewed:v1';
 const MAX = 12;
 let memory = /** @type {string[]} */ ([]);
 
-/** @returns {string[]} */
-function read() {
+/** The remembered product URLs, newest first. @returns {string[]} */
+export function read() {
   try {
     const value = JSON.parse(window.localStorage.getItem(KEY) || '[]');
     return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];

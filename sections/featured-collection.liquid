@@ -146,21 +146,7 @@
           {%- endfor -%}
         {%- else -%}
           {%- for i in (1..limit) -%}
-            {%- liquid
-              assign placeholder_index = i | modulo: 6 | plus: 1
-              assign placeholder_name = 'product-apparel-' | append: placeholder_index
-            -%}
-            <li>
-              <div class="card card--align-{{ info_alignment }}">
-                <div class="card__media media ratio-{{ settings.card_image_ratio }}">
-                  {{ placeholder_name | placeholder_svg_tag: 'placeholder-svg' }}
-                </div>
-                <div class="card__info">
-                  <h3 class="card__title">{{ 'sections.featured_collection.placeholder_title' | t }}</h3>
-                  <div class="price"><span class="price__current">{{ 1900 | money }}</span></div>
-                </div>
-              </div>
-            </li>
+            <li>{% render 'product-card-placeholder', index: i, info_alignment: info_alignment %}</li>
           {%- endfor -%}
         {%- endif -%}
       </ul>

@@ -1,0 +1,184 @@
+/* Featured collection tabs: the featured collection layout (section-featured-collection.css,
+   component-carousel.css) with a tab row between the introduction and the products.
+   Variables from the section: --tab-gap (space between tabs) and --tabs-arrows-width (room
+   kept for top right arrows when they share the tab row). */
+.featured-tabs[hidden],
+.featured-tabs__tab[hidden] {
+  display: none;
+}
+
+/* ---------- Tab row ---------- */
+.featured-tabs__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* The small padding (cancelled by the negative margin) keeps the focus ring inside the
+   scrolling row, which would otherwise clip it. */
+.featured-tabs__list {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--tab-gap);
+  min-inline-size: 0;
+  margin: -0.375rem;
+  padding: 0.375rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.featured-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+/* Auto margins (not justify-content) keep the first tab reachable when the row scrolls. */
+.featured-tabs__bar--center .featured-tabs__tab:first-child,
+.featured-tabs__bar--end .featured-tabs__tab:first-child {
+  margin-inline-start: auto;
+}
+
+.featured-tabs__bar--center .featured-tabs__tab:last-child {
+  margin-inline-end: auto;
+}
+
+.featured-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  font-size: var(--heading-s);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--heading-letter-spacing);
+  white-space: nowrap;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: color var(--hover-duration) var(--motion-ease);
+}
+
+.featured-tabs__tab:hover,
+.featured-tabs__tab[aria-selected='true'] {
+  color: var(--color-foreground);
+}
+
+.featured-tabs__bar--size-s .featured-tabs__tab {
+  font-size: var(--text-m);
+}
+
+.featured-tabs__bar--size-l .featured-tabs__tab {
+  font-size: var(--heading-m);
+}
+
+.featured-tabs__bar--body .featured-tabs__tab {
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-weight: var(--font-body-weight);
+  letter-spacing: normal;
+}
+
+.featured-tabs__bar--accent_italic .featured-tabs__tab {
+  font-family: var(--font-accent-family);
+  font-style: italic;
+  font-weight: var(--font-accent-weight);
+}
+
+/* A thin vertical line centered in the gap between two tabs. */
+.featured-tabs__bar--divider .featured-tabs__tab + .featured-tabs__tab::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--tab-gap) / -2);
+  inline-size: 1px;
+  block-size: 1em;
+  background-color: var(--color-border);
+  translate: 0 -50%;
+}
+
+/* Top right arrows in the tab row (no introduction): at the end, or at the start when the
+   tabs are right aligned. Centered tabs keep the same room on their start side, so they stay
+   centered on the content area. When the row is too narrow the arrows wrap to a line of their own. */
+@media (min-width: 750px) {
+  .featured-tabs__bar--arrows .featured-tabs__list {
+    min-inline-size: max-content;
+  }
+
+  .featured-tabs__bar--arrows.featured-tabs__bar--center .featured-tabs__list {
+    padding-inline-start: calc(var(--tabs-arrows-width) + 0.375rem);
+  }
+
+  .featured-tabs__bar--end .carousel-arrows--top-right {
+    order: -1;
+    margin-inline: -0.75rem auto;
+  }
+
+  .featured-tabs__bar--end .carousel-arrows--top-right.carousel-arrows--framed {
+    margin-inline-start: 0;
+  }
+}
+
+/* ---------- Panels ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .featured-tabs__panel.is-entering {
+    animation: fade-in var(--motion-duration) var(--motion-ease);
+  }
+}
+
+.featured-tabs__note {
+  margin-block-end: 1rem;
+  color: var(--color-muted);
+  font-size: var(--text-s);
+}
+
+.featured-tabs__status {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding-block: 3rem;
+  text-align: center;
+}
+
+.featured-tabs__status[hidden] {
+  display: none;
+}
+
+/* Loading: plain shapes of the cards, no animation. */
+.card-skeleton .card__media {
+  background-color: var(--color-surface);
+}
+
+.card-skeleton__line {
+  display: block;
+  inline-size: 70%;
+  block-size: 0.75rem;
+  margin-block-start: 0.5rem;
+  background-color: var(--color-surface);
+}
+
+.card-skeleton__line--short {
+  inline-size: 40%;
+}
+
+.card--align-center .card-skeleton__line {
+  margin-inline: auto;
+}
+
+/* Without JavaScript the tab buttons cannot switch, so each tab title links to its collection. */
+.featured-tabs__fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
