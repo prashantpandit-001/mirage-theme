@@ -3,7 +3,7 @@
     "name": "theme_info",
     "theme_name": "Jaipur",
     "theme_version": "1.0.0",
-    "theme_author": "Jaipur",
+    "theme_author": "Agentix Marketing",
     "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
     "theme_support_url": "https://help.shopify.com/manual/online-store/themes"
   },
@@ -794,7 +794,7 @@
         "id": "free_shipping_threshold",
         "label": "t:settings_schema.cart.settings.free_shipping_threshold.label",
         "info": "t:settings_schema.cart.settings.free_shipping_threshold.info",
-        "default": 150
+        "default": 0
       },
       {
         "type": "checkbox",

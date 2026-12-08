@@ -6,23 +6,22 @@
       "type": "announcement-bar",
       "blocks": {
         "announcement-1": {
-          "type": "announcement",
+          "type": "free_shipping",
           "settings": {
-            "text": "Free shipping on orders over $150",
             "link": ""
           }
         },
         "announcement-2": {
           "type": "announcement",
           "settings": {
-            "text": "Easy 30-day returns",
+            "text": "Discover the new collection",
             "link": ""
           }
         },
         "announcement-3": {
           "type": "announcement",
           "settings": {
-            "text": "New arrivals every week",
+            "text": "Sign up to hear about new arrivals",
             "link": ""
           }
         }

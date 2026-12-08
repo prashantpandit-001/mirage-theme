@@ -159,7 +159,8 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 14.7 Header menu default `main-menu`; footer menu default `footer`
 - [ ] 14.8 Resource defaults reference resources that always exist
 - [ ] 14.9 Only standard metaobject definitions
-- [ ] 14.10 `theme_info` present — *present; `theme_author` is a placeholder and the documentation and support URLs point to help.shopify.com until the owner supplies real ones*
+- [ ] 14.10 `theme_info` present — *present; author is Agentix Marketing*
+- [ ] 14.10a **Before submission:** replace the placeholder `theme_documentation_url` and `theme_support_url` (help.shopify.com) with the real documentation and support pages
 - [ ] 14.11 Editor changes visible in preview (`shopify:section:load` handling)
 
 ## 15. Font picker
@@ -256,5 +257,5 @@ Page, blog, article, search, 404, gift card, password
 - [ ] G.22 Collection quick links (sub-collection chips) from a menu
 - [ ] G.23 Opt-in page transitions, disabled under reduced motion
 - [ ] G.24 Audit: strict JSON parse of every config, template, locale and schema block; every color scheme id used exists
-- [ ] G.25 Demo content has no expiring timers or unverifiable shipping or refund promises — *announcement demo text promises free shipping over $150 and 30-day returns; owner to confirm*
+- [ ] G.25 Demo content has no expiring timers or unverifiable shipping or refund promises — *default text is neutral; the free shipping message comes from the cart threshold setting (default 0, hidden)*
 - [ ] G.26 Combined listings tested with the variant picker and documented

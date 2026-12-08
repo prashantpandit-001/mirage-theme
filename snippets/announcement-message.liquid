@@ -1,10 +1,19 @@
 {%- doc -%}
-  One announcement message, linked when the block has a link.
+  One announcement message, linked when the block has a link. A free shipping block builds its
+  message from the threshold in the cart theme settings.
 
-  @param {object} block - The announcement block
+  @param {object} block - The announcement or free shipping block
 {%- enddoc -%}
+{%- liquid
+  if block.type == 'free_shipping'
+    assign amount = settings.free_shipping_threshold | times: 100 | money_without_trailing_zeros
+    assign message = 'sections.announcement.free_shipping' | t: amount: amount
+  else
+    assign message = block.settings.text
+  endif
+-%}
 {%- if block.settings.link != blank -%}
-  <a href="{{ block.settings.link }}" class="announcement__message">{{ block.settings.text }}</a>
+  <a href="{{ block.settings.link }}" class="announcement__message">{{ message }}</a>
 {%- else -%}
-  <span class="announcement__message">{{ block.settings.text }}</span>
+  <span class="announcement__message">{{ message }}</span>
 {%- endif -%}

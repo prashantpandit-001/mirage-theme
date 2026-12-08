@@ -1,5 +1,12 @@
 {%- liquid
-  assign announcements = section.blocks | where: 'type', 'announcement'
+  # The free shipping message shows only when a threshold is set and the customer shops in the
+  # store currency, so the amount is never converted incorrectly.
+  assign free_threshold = settings.free_shipping_threshold | default: 0 | times: 100
+  if free_threshold > 0 and cart.currency.iso_code == shop.currency
+    assign announcements = section.blocks
+  else
+    assign announcements = section.blocks | where: 'type', 'announcement'
+  endif
   assign mode = section.settings.mode
   assign rotating = false
   if mode == 'rotate' and announcements.size > 1
@@ -13,7 +20,7 @@
   # The loop repeats the messages until one copy is wider than a large screen.
   assign message_chars = 0
   for block in announcements
-    assign plain = block.settings.text | strip_html
+    assign plain = block.settings.text | default: 'free shipping on orders over 000' | strip_html
     assign message_chars = message_chars | plus: plain.size | plus: 12
   endfor
   assign repeats = 1
@@ -207,7 +214,23 @@
           "type": "inline_richtext",
           "id": "text",
           "label": "t:sections.announcement_bar.blocks.announcement.settings.text.label",
-          "default": "Free shipping on orders over $150"
+          "default": "Welcome to our store"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    },
+    {
+      "type": "free_shipping",
+      "name": "t:sections.announcement_bar.blocks.free_shipping.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "t:sections.announcement_bar.blocks.free_shipping.settings.content.content"
         },
         {
           "type": "url",
@@ -221,8 +244,8 @@
     {
       "name": "t:sections.announcement_bar.presets.name",
       "blocks": [
-        { "type": "announcement", "settings": { "text": "Free shipping on orders over $150" } },
-        { "type": "announcement", "settings": { "text": "Easy 30-day returns" } }
+        { "type": "free_shipping" },
+        { "type": "announcement", "settings": { "text": "Discover the new collection" } }
       ]
     }
   ],

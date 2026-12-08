@@ -567,7 +567,7 @@
         },
         "free_shipping_threshold": {
           "label": "Free shipping threshold",
-          "info": "In your store currency. Set to 0 to hide the progress bar."
+          "info": "In your store currency. Used by the cart progress bar and the free shipping announcement. Set to 0 to hide both."
         },
         "cart_show_discount_codes": {
           "label": "Show discount code field"
@@ -674,6 +674,14 @@
           "settings": {
             "text": {
               "label": "Message"
+            }
+          }
+        },
+        "free_shipping": {
+          "name": "Free shipping message",
+          "settings": {
+            "content": {
+              "content": "Shows the free shipping threshold from the cart theme settings. Hidden when the threshold is 0 or the customer shops in another currency."
             }
           }
         }
