@@ -9,7 +9,8 @@ Section-by-section refinement on the unpublished test theme #190496374877.
 Done in this phase:
 - Announcement bar: rotating, marquee and static styles, pause control, close button.
 - Header: desktop layouts, transparent option, drawer or inline search with suggestions.
-- Hero: a single banner layout.
+- Hero: banner with an optional background video; new slideshow section.
+- Presets: Udaipur home, footer and collection templates; `listings/jaipur` and `listings/udaipur`.
 - Collection list: grid or carousel, a video card, info overlay.
 - Featured collection: separate desktop and mobile layouts on the shared `slide-rail` carousel.
 - Product card: image gallery, color swatches, size quick add, an "After adding to cart" setting.
@@ -23,10 +24,9 @@ Done in this phase:
 ## Half-finished or known issues
 - The theme editor has not been tested since the renames. It needs the owner's login.
 - The dev store only has Availability and Price filters. Color, size and type filters in the
-  single filter dropdown were only tested with temporary fake data.
-- `theme_author` in `config/settings_schema.json` is a placeholder. The documentation and support
-  URLs point to help.shopify.com.
-- The announcement demo text promises free shipping over $150 and 30-day returns. Confirm or change it.
+  filter drawer were only tested with temporary fake data.
+- The hero background video is untested: the dev store has no Shopify-hosted video.
+- The documentation and support URLs in `theme_info` are placeholders until submission.
 - Some checklist notes still say "in Phase 5" for cart items that may already be done. Re-verify
   4.2, 4.3, 4.17, 4.19 and 12.12 and tick them.
 
