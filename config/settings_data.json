@@ -130,7 +130,7 @@
       "card_quick_view": true,
       "card_swatches": "always",
       "card_info_alignment": "start",
-      "card_gallery": false,
+      "card_gallery": true,
       "card_swatch_size": "small"
     },
     "Udaipur": {
@@ -262,7 +262,7 @@
       "card_quick_view": true,
       "card_swatches": "always",
       "card_info_alignment": "start",
-      "card_gallery": false,
+      "card_gallery": true,
       "card_swatch_size": "small"
     }
   }

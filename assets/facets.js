@@ -3,9 +3,13 @@
  * sorting and pagination through the Section Rendering API, for collections and search.
  * - Filters and sort apply on change (price inputs and the price slider after a short pause)
  * - Filter groups are buttons with panels: dropdowns in the horizontal bar (one open at a time,
- *   closed by a click outside, Escape or tabbing away) and accordions in the sidebar and drawer
- * - Active filter chips, clear all and page links load in place; load more appends the next page,
- *   infinite scroll presses load more when it nears the viewport
+ *   closed by a click outside, Escape or tabbing away), open columns inside the single Filter
+ *   dropdown, and accordions in the sidebar and drawer
+ * - Active filter chips, clear all and page links load in place
+ * - Load more appends the next page (and "Load previous" prepends the one before); infinite scroll
+ *   loads pages one at a time near the end of the grid, then hands over to the button so the
+ *   footer stays reachable. Both keep filters and sort, update ?page=, announce what loaded and
+ *   show a retry on failure
  * - History: every change gets its own URL; back and forward re-render the results
  * - Focus stays on the control that changed; after links, focus moves to the results count;
  *   the new result count is announced
@@ -14,7 +18,7 @@
  * Product cards set themselves up when inserted, so swapped and appended results just work.
  * Without JavaScript, the form and links work as normal page loads.
  */
-import { announce, debounce, fetchSection } from '@theme/utils';
+import { announce, debounce, fetchSection, t } from '@theme/utils';
 
 const COLUMNS_KEY = 'theme:collection-columns';
 
@@ -29,7 +33,10 @@ class CollectionFacets extends HTMLElement {
     this.addEventListener('click', this.onClick, { signal });
     this.addEventListener('keydown', this.onKeydown, { signal });
     this.addEventListener('focusout', this.onFocusOut, { signal });
+    // Only the filter form re-renders the results. Product card forms (size bar, quick add)
+    // also submit inside this element and must be left to their own handlers.
     this.addEventListener('submit', (event) => {
+      if (event.target !== this.form) return;
       event.preventDefault();
       this.render(this.queryFromForm());
     }, { signal });
@@ -44,7 +51,9 @@ class CollectionFacets extends HTMLElement {
     // One form: in the bar or sidebar on large screens, in the drawer while it is open on small ones.
     this.drawer = /** @type {HTMLDialogElement|null} */ (document.getElementById(this.dataset.drawer || ''));
     this.formHome = this.form?.parentElement || null;
-    this.barForm = Boolean(this.form?.classList.contains('facets--bar'));
+    // The bar and the single filter dropdown style the form; in the drawer it is plain accordions.
+    this.formMode = ['bar', 'columns'].find((mode) => this.form?.classList.contains(`facets--${mode}`)) || '';
+    this.autoLoads = 0;
     this.sortGroup = this.querySelector('[data-sort-slot] [data-facet-sort]');
     this.sortHome = this.sortGroup?.parentElement || null;
     this.querySelector('[data-facets-open]')?.addEventListener('click', () => this.placeForm(true), { signal });
@@ -79,27 +88,53 @@ class CollectionFacets extends HTMLElement {
     const toDrawer = opening && !this.large.matches;
     const target = toDrawer ? drawerSlot : this.formHome;
     if (form.parentElement !== target) target.append(form);
-    // In the drawer the bar's dropdown row becomes stacked accordions.
-    if (this.barForm) form.classList.toggle('facets--bar', !toDrawer);
+    // In the drawer the bar's dropdown row or the panel's columns become stacked accordions.
+    if (this.formMode) form.classList.toggle(`facets--${this.formMode}`, !toDrawer);
     if (this.sortGroup && this.sortHome) {
       const sortTarget = toDrawer ? drawerSlot : this.sortHome;
       if (this.sortGroup.parentElement !== sortTarget) sortTarget.append(this.sortGroup);
     }
-    // Dropdowns start closed in the bar; in the drawer, groups with a selection start open.
+    // Dropdowns start closed; columns in the Filter panel are always open; in the drawer,
+    // groups with a selection start open.
     this.querySelectorAll('[data-facet-toggle]').forEach((toggle) => {
       const group = toggle.closest('.facet');
       const active = Boolean(group?.querySelector('.facet__count')?.textContent?.trim());
+      const inColumns = Boolean(toggle.closest('[data-facets-slot="panel"]'));
+      this.setStatic(toggle, inColumns);
       if (this.isDropdown(toggle)) this.setOpen(toggle, false);
+      else if (inColumns) this.setOpen(toggle, true);
       else if (toDrawer) this.setOpen(toggle, active);
     });
+  }
+
+  /** In the Filter panel a group heading is not a control: it stays open and out of the tab order. @param {Element} toggle @param {boolean} value */
+  setStatic(toggle, value) {
+    if (value) {
+      toggle.setAttribute('aria-disabled', 'true');
+      toggle.setAttribute('tabindex', '-1');
+    } else {
+      toggle.removeAttribute('aria-disabled');
+      toggle.removeAttribute('tabindex');
+    }
   }
 
   /* ---------- Groups: dropdowns and accordions ---------- */
 
   /** @param {Element} toggle */
   isDropdown(toggle) {
-    if (toggle.closest('dialog')) return false;
-    return Boolean(toggle.closest('[data-facets-slot="bar"], [data-sort-slot]'));
+    if (toggle.closest('dialog, [data-facets-slot="panel"]')) return false;
+    return Boolean(toggle.closest('[data-facets-slot="bar"], [data-sort-slot], [data-facet-all]'));
+  }
+
+  /** The dropdown an element sits in (the Filter panel holds groups that are not dropdowns). @param {EventTarget|null} element */
+  dropdownFacet(element) {
+    let facet = element instanceof Element ? element.closest('.facet') : null;
+    while (facet) {
+      const toggle = facet.querySelector(':scope > [data-facet-toggle]');
+      if (toggle && this.isDropdown(toggle)) return { facet, toggle: /** @type {HTMLElement} */ (toggle) };
+      facet = facet.parentElement?.closest('.facet') || null;
+    }
+    return null;
   }
 
   /** @param {Element} toggle @param {boolean} open */
@@ -120,6 +155,7 @@ class CollectionFacets extends HTMLElement {
 
   /** @param {HTMLElement} toggle */
   onToggle(toggle) {
+    if (toggle.getAttribute('aria-disabled') === 'true') return;
     const open = toggle.getAttribute('aria-expanded') !== 'true';
     if (this.isDropdown(toggle)) {
       this.closeDropdowns(toggle);
@@ -136,36 +172,34 @@ class CollectionFacets extends HTMLElement {
 
   /** @param {PointerEvent} event */
   onPointerDown = (event) => {
-    const target = /** @type {Element} */ (event.target);
-    const open = this.querySelector('[data-facet-toggle][aria-expanded="true"]');
-    if (!open || !this.isDropdown(open)) return;
-    if (target instanceof Element && target.closest('.facet') === open.closest('.facet')) return;
+    const target = event.target;
+    const open = [...this.querySelectorAll('[data-facet-toggle][aria-expanded="true"]')].find((toggle) => this.isDropdown(toggle));
+    if (!open) return;
+    if (target instanceof Node && open.closest('.facet')?.contains(target)) return;
     this.closeDropdowns();
   };
 
   /** @param {KeyboardEvent} event */
   onKeydown = (event) => {
     if (event.key !== 'Escape') return;
-    const facet = /** @type {Element} */ (event.target).closest?.('.facet');
-    const toggle = facet?.querySelector('[data-facet-toggle]');
-    if (toggle && this.isDropdown(toggle) && toggle.getAttribute('aria-expanded') === 'true') {
+    const dropdown = this.dropdownFacet(event.target);
+    if (dropdown && dropdown.toggle.getAttribute('aria-expanded') === 'true') {
       event.preventDefault();
       event.stopPropagation();
-      this.setOpen(toggle, false);
-      /** @type {HTMLElement} */ (toggle).focus();
+      this.setOpen(dropdown.toggle, false);
+      dropdown.toggle.focus();
     }
   };
 
   /** Tabbing out of an open dropdown closes it. @param {FocusEvent} event */
   onFocusOut = (event) => {
-    const facet = /** @type {Element} */ (event.target).closest?.('.facet');
-    const toggle = facet?.querySelector('[data-facet-toggle]');
-    if (!facet || !toggle || !this.isDropdown(toggle)) return;
+    const dropdown = this.dropdownFacet(event.target);
+    if (!dropdown) return;
     const next = event.relatedTarget;
-    if (next instanceof Node && facet.contains(next)) return;
+    if (next instanceof Node && dropdown.facet.contains(next)) return;
     // Focus moves to nothing while results re-render; keep the panel open then.
     if (!next) return;
-    this.setOpen(toggle, false);
+    this.setOpen(dropdown.toggle, false);
   };
 
   /* ---------- Reading the form ---------- */
@@ -275,12 +309,29 @@ class CollectionFacets extends HTMLElement {
       return;
     }
 
+    // "Show N products": filters already applied, so it closes the panel.
+    if (event.target.closest('[data-panel-close]')) {
+      const dropdown = this.dropdownFacet(event.target);
+      if (dropdown) {
+        this.setOpen(dropdown.toggle, false);
+        dropdown.toggle.focus();
+      }
+      return;
+    }
+
+    const retry = event.target.closest('[data-load-retry]');
+    if (retry) {
+      const link = retry.closest('[data-pagination], [data-previous]')?.querySelector('[data-load-more], [data-load-previous]');
+      if (link instanceof HTMLAnchorElement) this.loadMore(link, { prepend: link.hasAttribute('data-load-previous') });
+      return;
+    }
+
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
 
-    const loadMore = event.target.closest('[data-load-more]');
+    const loadMore = event.target.closest('[data-load-more], [data-load-previous]');
     if (loadMore instanceof HTMLAnchorElement) {
       event.preventDefault();
-      this.loadMore(loadMore);
+      this.loadMore(loadMore, { prepend: loadMore.hasAttribute('data-load-previous') });
       return;
     }
 
@@ -311,15 +362,24 @@ class CollectionFacets extends HTMLElement {
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.getAttribute('data-columns') === columns)));
   }
 
-  /** Infinite scroll: press load more when it comes near. */
+  /**
+   * Infinite scroll: the pagination block under the grid is the sentinel. Pages load one at a
+   * time while it is within 400px of the viewport; after the set number of automatic loads the
+   * Load more button shows instead, so the footer can be reached.
+   */
   observeInfinite() {
     this.infinite?.disconnect();
-    const button = this.querySelector('[data-infinite] [data-load-more]');
-    if (!(button instanceof HTMLAnchorElement) || !('IntersectionObserver' in window)) return;
+    const block = this.querySelector('[data-infinite]');
+    const link = block?.querySelector('[data-load-more]');
+    if (!(block instanceof HTMLElement) || !(link instanceof HTMLAnchorElement) || !('IntersectionObserver' in window)) return;
+    const limit = Number(block.dataset.autoPages) || 3;
+    const auto = this.autoLoads < limit;
+    block.classList.toggle('is-auto', auto);
+    if (!auto) return;
     this.infinite = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) this.loadMore(button, { focus: false });
-    }, { rootMargin: '600px 0px' });
-    this.infinite.observe(button);
+      if (entries.some((entry) => entry.isIntersecting)) this.loadMore(link, { auto: true });
+    }, { rootMargin: '400px 0px' });
+    this.infinite.observe(block);
   }
 
   /* ---------- Rendering ---------- */
@@ -341,6 +401,8 @@ class CollectionFacets extends HTMLElement {
       this.swap(source);
       if (push) window.history.pushState({ facets: true }, '', url);
       this.applyColumns();
+      // New results start from their first page: appended pages are gone, auto loading restarts.
+      this.autoLoads = 0;
       this.observeInfinite();
 
       const count = this.querySelector('[data-update-key="count"]') || source.querySelector('[data-update-key="count"]');
@@ -373,34 +435,65 @@ class CollectionFacets extends HTMLElement {
   }
 
   /**
+   * Appends the next page (or prepends the previous one) to the grid. Only the clicked link
+   * changes while it loads: it is marked disabled and reads "Loading…".
    * @param {HTMLAnchorElement} link
-   * @param {{ focus?: boolean }} [options]
+   * @param {{ auto?: boolean, prepend?: boolean }} [options]
    */
-  async loadMore(link, { focus = true } = {}) {
+  async loadMore(link, { auto = false, prepend = false } = {}) {
     const grid = this.querySelector('[data-product-grid]');
-    const pagination = this.querySelector('[data-pagination]');
-    if (!grid || !pagination || link.getAttribute('aria-busy') === 'true') return;
-    link.setAttribute('aria-busy', 'true');
+    const block = link.closest('[data-pagination], [data-previous]');
+    if (!grid || !block || this.loadingMore) return;
+    this.loadingMore = true;
     this.infinite?.disconnect();
+
+    const label = link.querySelector('[data-load-label]') || link;
+    const idleLabel = label.textContent;
+    const error = /** @type {HTMLElement|null} */ (block.querySelector('[data-load-error]'));
+    if (error) error.hidden = true;
+    link.setAttribute('aria-disabled', 'true');
+    if (link.dataset.labelLoading) label.textContent = link.dataset.labelLoading;
 
     try {
       const url = new URL(link.href);
       const doc = await fetchSection(url.toString(), this.dataset.section || '');
       const items = [...(doc.querySelector('[data-product-grid]')?.children || [])];
-      const firstNew = items.find((item) => !item.hasAttribute('data-editorial-tile')) || items[0];
-      grid.append(...items);
-      const nextPagination = doc.querySelector('[data-pagination]');
-      if (nextPagination) pagination.replaceWith(nextPagination);
-      else pagination.remove();
-      window.history.replaceState({ facets: true }, '', `${url.pathname}${url.search}`);
-      const progress = this.querySelector('.load-more__progress');
-      if (progress) announce(progress.textContent?.trim() || '');
-      // Move focus to the first new product so keyboard users continue where the list grew.
-      const firstLink = firstNew?.querySelector('a[href]:not([tabindex="-1"])');
-      if (focus && firstLink instanceof HTMLElement) firstLink.focus();
-      this.observeInfinite();
+      if (!items.length) throw new Error('No products');
+      const products = items.filter((item) => !item.hasAttribute('data-editorial-tile'));
+
+      if (prepend) {
+        grid.prepend(...items);
+        const previous = doc.querySelector('[data-previous]');
+        if (previous) block.replaceWith(previous);
+        else block.remove();
+      } else {
+        grid.append(...items);
+        const next = doc.querySelector('[data-pagination]');
+        if (next) block.replaceWith(next);
+        else block.remove();
+        // Reloading or coming back keeps the visitor on the page they reached.
+        window.history.replaceState({ facets: true }, '', `${url.pathname}${url.search}`);
+        if (auto) this.autoLoads += 1;
+      }
+
+      const status = this.querySelector('[data-load-count]')?.textContent?.trim() || '';
+      const loaded = t(products.length === 1 ? 'products_loaded_one' : 'products_loaded_other', { count: products.length });
+      announce(`${loaded} ${status}`.trim());
+      // A click moves focus to the first new product; automatic loads leave focus alone.
+      const firstLink = products[0]?.querySelector('a[href]:not([tabindex="-1"])');
+      if (!auto && firstLink instanceof HTMLElement) firstLink.focus();
     } catch {
-      window.location.assign(link.href);
+      label.textContent = idleLabel;
+      link.removeAttribute('aria-disabled');
+      if (error) {
+        error.hidden = false;
+        announce(error.firstChild?.textContent?.trim() || '');
+      }
+      // After a failure the button takes over from automatic loading.
+      this.autoLoads = Number.POSITIVE_INFINITY;
+    } finally {
+      this.loadingMore = false;
+      this.observeInfinite();
     }
   }
 }

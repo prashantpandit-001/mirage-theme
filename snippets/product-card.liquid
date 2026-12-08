@@ -176,7 +176,7 @@
 
       {%- if quick_add == 'size_bar' -%}
         {%- assign size_index = size_option.position | minus: 1 -%}
-        {%- form 'product', product, class: 'card__size-bar', data-card-size-bar: '' -%}
+        {%- form 'product', product, class: 'card__size-bar', data-card-size-bar: '', data-after-add: settings.card_after_add -%}
           <div class="card__size-list" role="group" aria-label="{{ 'products.card.quick_add_sizes' | t }}">
             {%- for value in size_option.values -%}
               {%- liquid
@@ -224,6 +224,7 @@
               </button>
             {%- endfor -%}
           </div>
+          <p class="card__size-error caption" hidden data-card-size-error></p>
         {%- endform -%}
       {%- elsif quick_add == 'quick_view' -%}
         <div class="card__actions">

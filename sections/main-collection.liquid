@@ -33,11 +33,14 @@
     assign has_controls = true
   endif
 
-  # "Horizontal dropdowns" is the default; the removed "drawer" value falls back to it.
-  # Without filters there is nothing for a sidebar to hold, so sort goes in the bar.
+  # "Horizontal dropdowns" is the default; any other saved value (such as the removed
+  # "drawer") falls back to it. Without filters the sidebar and the single filter dropdown
+  # have nothing to hold, so sort goes in the horizontal bar.
   assign layout = 'horizontal'
-  if s.filter_layout == 'sidebar' and show_filters
-    assign layout = 'sidebar'
+  if show_filters
+    if s.filter_layout == 'sidebar' or s.filter_layout == 'panel'
+      assign layout = s.filter_layout
+    endif
   endif
 
   assign active_total = 0
@@ -60,8 +63,8 @@
   assign columns_mobile = s.columns_mobile | default: '2'
 
   assign pagination = s.pagination_type
-  unless pagination == 'numbers' or pagination == 'infinite'
-    assign pagination = 'load_more'
+  unless pagination == 'load_more' or pagination == 'infinite'
+    assign pagination = 'numbers'
   endunless
 
   if layout == 'sidebar'
@@ -203,6 +206,48 @@
             </div>
           {%- endif -%}
 
+          {%- if layout == 'panel' -%}
+            {%- assign panel_id = 'FilterPanel-' | append: section.id -%}
+            <div class="collection-bar__panel facet facet--all" data-facet-all>
+              <button
+                type="button"
+                class="facet__toggle"
+                id="{{ panel_id }}-toggle"
+                aria-expanded="false"
+                aria-controls="{{ panel_id }}"
+                data-facet-toggle
+              >
+                {% render 'icon', icon: 'filter' %}
+                <span class="facet__label">{{ 'products.facets.filter' | t }}</span>
+                <span class="facet__count caption" data-update-key="panel-filter-count">
+                  {%- if active_total > 0 -%}
+                    ({{ active_total }})<span class="visually-hidden"> {{ 'products.facets.selected' | t }}</span>
+                  {%- endif -%}
+                </span>
+                <span class="facet__icon" aria-hidden="true"></span>
+              </button>
+              <div class="facet__panel filter-panel" id="{{ panel_id }}" hidden data-facet-panel>
+                <div class="filter-panel__groups" data-facets-slot="panel">
+                  {% render 'facets',
+                    results: collection,
+                    section_id: section.id,
+                    form_id: form_id,
+                    mode: 'columns',
+                    show_price: show_price
+                  %}
+                </div>
+                <div class="filter-panel__footer">
+                  <a href="{{ collection.url }}?sort_by={{ sort_by | url_encode }}" class="active-facets__clear underline-grow" data-facet-link>
+                    {{- 'products.facets.clear_all' | t -}}
+                  </a>
+                  <button type="button" class="button" data-panel-close>
+                    <span data-update-key="panel-count">{{ 'products.facets.show_count' | t: count: collection.products_count }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+
           {%- if s.show_count and s.count_position != 'start' -%}
             {{ count }}
           {%- endif -%}
@@ -223,7 +268,7 @@
             </div>
           {%- endif -%}
 
-          {%- if layout == 'sidebar' and show_sort -%}
+          {%- if layout != 'horizontal' and show_sort -%}
             <div class="collection-bar__sort" data-sort-slot>
               {% render 'facets-sort', results: collection, section_id: section.id, form_id: form_id, sort_by: sort_by %}
             </div>
@@ -298,6 +343,22 @@
               {%- endif -%}
             </div>
           {%- else -%}
+            {%- if pagination != 'numbers' and paginate.previous -%}
+              <div class="load-previous" data-previous>
+                <a
+                  class="button button--secondary"
+                  href="{{ paginate.previous.url }}"
+                  data-load-previous
+                  data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
+                >
+                  <span data-load-label>{{ 'general.pagination.load_previous' | t }}</span>
+                </a>
+                <p class="load-more__error caption" hidden data-load-error>
+                  {{ 'general.pagination.error' | t }}
+                  <button type="button" class="button-link" data-load-retry>{{ 'general.pagination.retry' | t }}</button>
+                </p>
+              </div>
+            {%- endif -%}
             <ul
               id="ProductGrid-{{ section.id }}"
               class="grid product-grid collection-grid collection-grid--mobile-{{ columns_mobile }}"
@@ -322,7 +383,13 @@
                 {%- endfor -%}
               {%- endfor -%}
             </ul>
-            {% render 'pagination', paginate: paginate, style: pagination, show_count: true %}
+            {% render 'pagination',
+              paginate: paginate,
+              style: pagination,
+              show_count: true,
+              show_progress: s.show_progress,
+              auto_pages: s.auto_pages
+            %}
           {%- endif -%}
         </div>
       </div>
@@ -499,7 +566,7 @@
     {
       "type": "range",
       "id": "products_per_page",
-      "min": 8,
+      "min": 12,
       "max": 48,
       "step": 4,
       "label": "t:sections.main_collection.settings.products_per_page.label",
@@ -555,7 +622,26 @@
           "label": "t:sections.main_collection.settings.pagination_type.options__infinite"
         }
       ],
-      "default": "load_more"
+      "default": "numbers"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress",
+      "label": "t:sections.main_collection.settings.show_progress.label",
+      "info": "t:sections.main_collection.settings.show_progress.info",
+      "default": true,
+      "visible_if": "{{ section.settings.pagination_type != 'numbers' }}"
+    },
+    {
+      "type": "range",
+      "id": "auto_pages",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "t:sections.main_collection.settings.auto_pages.label",
+      "info": "t:sections.main_collection.settings.auto_pages.info",
+      "default": 3,
+      "visible_if": "{{ section.settings.pagination_type == 'infinite' }}"
     },
     {
       "type": "header",
@@ -581,6 +667,10 @@
         {
           "value": "sidebar",
           "label": "t:sections.main_collection.settings.filter_layout.options__sidebar"
+        },
+        {
+          "value": "panel",
+          "label": "t:sections.main_collection.settings.filter_layout.options__panel"
         }
       ],
       "default": "horizontal",
@@ -695,14 +785,23 @@
           "type": "select",
           "id": "size",
           "label": "t:sections.main_collection.blocks.editorial.settings.size.label",
+          "info": "t:sections.main_collection.blocks.editorial.settings.size.info",
           "options": [
             {
               "value": "small",
               "label": "t:sections.main_collection.blocks.editorial.settings.size.options__small"
             },
             {
+              "value": "wide",
+              "label": "t:sections.main_collection.blocks.editorial.settings.size.options__wide"
+            },
+            {
               "value": "large",
               "label": "t:sections.main_collection.blocks.editorial.settings.size.options__large"
+            },
+            {
+              "value": "tall",
+              "label": "t:sections.main_collection.blocks.editorial.settings.size.options__tall"
             }
           ],
           "default": "small"

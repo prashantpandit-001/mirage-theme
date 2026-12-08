@@ -151,6 +151,7 @@ product-card {
   transform: none;
 }
 
+/* A small light pill keeps the dots readable on dark and light photos alike. */
 .card__dots {
   position: absolute;
   inset-inline: 0;
@@ -159,6 +160,11 @@ product-card {
   display: flex;
   justify-content: center;
   gap: 0.375rem;
+  width: max-content;
+  margin-inline: auto;
+  padding: 0.3125rem 0.5rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.8);
   pointer-events: none;
 }
 
@@ -166,12 +172,12 @@ product-card {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
-  background: rgb(var(--color-foreground-rgb) / 0.3);
+  background: rgb(31 26 27 / 0.3);
   transition: background-color var(--hover-duration) var(--motion-ease);
 }
 
 .card__dot.is-active {
-  background: rgb(var(--color-foreground-rgb));
+  background: #1f1a1b;
 }
 
 [data-single] :is(.card__arrows, .card__dots) {
@@ -456,27 +462,35 @@ product-card {
   box-shadow: none;
 }
 
+.card__size-button[aria-disabled='true'] {
+  cursor: default;
+  pointer-events: none;
+}
+
 .card__size-button:disabled {
   color: #6f6667;
   text-decoration: line-through;
   cursor: not-allowed;
 }
 
-.card__size-button.is-loading {
-  opacity: 0.45;
-  cursor: progress;
+/* A plain line of text under the sizes when adding fails. */
+.card__size-error {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-block-start: 1px solid rgb(31 26 27 / 0.12);
+  text-align: center;
 }
 
-.card__size-button.is-added::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0.75rem;
-  inset-block-end: 0.5rem;
-  height: 1px;
-  background: currentColor;
+/* Cards show no spinner while quick add or quick view loads; the label stays as it is. */
+.card .button[aria-busy='true'] > * {
+  visibility: visible;
 }
 
-[aria-busy='true'] .card__size-button {
+.card .button[aria-busy='true']::after {
+  content: none;
+}
+
+.card .button[aria-busy='true'] {
   cursor: progress;
 }
 
@@ -494,7 +508,8 @@ product-card {
   }
 
   .card:hover .card__size-bar,
-  .card:focus-within .card__size-bar {
+  .card:focus-within .card__size-bar,
+  .card__size-bar:has(.card__size-error:not([hidden])) {
     opacity: 1;
     transform: none;
   }

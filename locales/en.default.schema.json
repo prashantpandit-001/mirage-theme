@@ -474,7 +474,7 @@
         "header_image": "Image",
         "card_gallery": {
           "label": "Show image gallery arrows",
-          "info": "Customers can browse every product image on the card. Arrows show on hover on desktop; on mobile, customers swipe and small dots show the position."
+          "info": "Needs products with 2 or more images. Arrows show on hover on desktop; on mobile, customers swipe and small dots show the position."
         },
         "card_arrow_style": {
           "label": "Arrow style",
@@ -495,6 +495,12 @@
         "card_quick_view": {
           "label": "Show quick view button",
           "info": "Products with one variant are added to the cart. Products with options open quick view."
+        },
+        "card_after_add": {
+          "label": "After adding to cart",
+          "info": "What happens when a customer clicks a size on the card.",
+          "options__drawer": "Open cart drawer",
+          "options__count": "Update cart count only"
         },
         "header_details": "Details",
         "card_swatches": {
@@ -1303,7 +1309,7 @@
           "label": "Products per page"
         },
         "pagination_type": {
-          "label": "Pagination",
+          "label": "Pagination style",
           "options__1": {
             "label": "Page numbers"
           },
@@ -1311,6 +1317,14 @@
             "label": "Load more button"
           },
           "options__infinite": "Infinite scroll"
+        },
+        "show_progress": {
+          "label": "Show progress bar",
+          "info": "A thin bar under the product count shows how much of the collection is on the page."
+        },
+        "auto_pages": {
+          "label": "Auto-load pages before showing a button",
+          "info": "After this many pages load on scroll, a Load more button shows so the footer stays reachable."
         },
         "header_filters": {
           "content": "Filtering and sorting"
@@ -1329,7 +1343,8 @@
           },
           "options__horizontal": "Horizontal dropdowns",
           "options__sidebar": "Left sidebar",
-          "info": "Under 750px, filters and sorting open in a drawer."
+          "options__panel": "Single filter dropdown",
+          "info": "Single filter dropdown shows one Filter button that opens every filter group side by side. Under 750px, every layout opens filters and sorting in a drawer."
         },
         "enable_sorting": {
           "label": "Show sort"
@@ -1379,12 +1394,15 @@
             },
             "size": {
               "label": "Tile size",
-              "options__small": "1 column",
-              "options__large": "2 columns wide, 2 rows tall"
+              "info": "Tiles match the product card rows. A wide tile that does not fit in its row moves to the start of the next row.",
+              "options__small": "1 column wide, 1 row tall",
+              "options__wide": "2 columns wide, 1 row tall",
+              "options__large": "2 columns wide, 2 rows tall",
+              "options__tall": "1 column wide, 2 rows tall"
             },
             "placement": {
               "label": "Position in row",
-              "info": "Start or End moves the tile to that side of its row on desktop.",
+              "info": "Start or End moves the tile to that side of its row.",
               "options__auto": "Where it falls",
               "options__start": "Start",
               "options__end": "End"
@@ -1393,8 +1411,8 @@
               "label": "Show on desktop only"
             },
             "repeat": {
-              "label": "Show on every page",
-              "info": "Otherwise the tile only shows on the first page."
+              "label": "Repeat on every page",
+              "info": "Otherwise the tile only shows on the first page, including with load more and infinite scroll."
             }
           }
         }

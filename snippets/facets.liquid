@@ -1,14 +1,15 @@
 {%- doc -%}
   Storefront filtering form for collections and search: list, swatch, boolean and price range
   filters, plus an optional sort group. Each group is a button and a panel. facets.js turns the
-  groups into dropdowns in the horizontal bar and into accordions in the sidebar and the drawer,
+  groups into dropdowns in the horizontal bar, open columns in the single filter dropdown and
+  accordions in the sidebar and the drawer,
   and updates results through the Section Rendering API. Without JavaScript every panel shows
   and the form submits normally.
 
   @param {object} results - The collection or search object with filters
   @param {string} section_id - The section id
   @param {string} form_id - Id for the facets form
-  @param {string} [mode] - 'bar' (every group starts closed) or 'accordion' (default)
+  @param {string} [mode] - 'bar' (every group starts closed), 'columns' (every group open, side by side) or 'accordion' (default)
   @param {string} [groups] - Accordion groups open by default: 'open', 'collapsed' or 'first' (first three, default)
   @param {boolean} [show_filters] - Show filter groups (default true)
   @param {boolean} [show_price] - Show the price range filter (default true)
@@ -43,7 +44,9 @@
         endif
         assign group_id = 'Facet-' | append: section_id | append: '-' | append: forloop.index
         assign open = false
-        if mode != 'bar'
+        if mode == 'columns'
+          assign open = true
+        elsif mode != 'bar'
           case groups
             when 'open'
               assign open = true
@@ -64,6 +67,9 @@
           id="{{ group_id }}-toggle"
           aria-expanded="{{ open }}"
           aria-controls="{{ group_id }}-panel"
+          {% if mode == 'columns' %}
+            tabindex="-1" aria-disabled="true"
+          {% endif %}
           data-facet-toggle
         >
           <span class="facet__label">{{ filter.label | escape }}</span>

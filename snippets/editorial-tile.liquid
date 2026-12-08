@@ -1,8 +1,9 @@
 {%- doc -%}
   Editorial tile inside the collection grid: an image or a muted looping video, with an optional
-  heading and link. One column wide (same ratio as the product cards) or two columns wide and two
-  rows tall. It is a list item of the grid but not a product. A video waits in a template until
-  the tile is in view (collection-list.js); visitors who prefer reduced motion see the poster.
+  heading and link. It spans 1 or 2 columns and 1 or 2 rows and fills exactly the grid area of
+  those product card rows (the media is cropped with object-fit: cover). It is a list item of the
+  grid but not a product. A video waits in a template until the tile is in view
+  (collection-list.js); visitors who prefer reduced motion see the poster.
 
   @param {object} block - The editorial tile block
   @param {string} sizes - The sizes attribute for the image
@@ -25,9 +26,25 @@
   if b.video != blank
     assign media_tag = 'collection-video'
   endif
+
+  assign size = b.size
+  unless size == 'wide' or size == 'large' or size == 'tall'
+    assign size = 'small'
+  endunless
+
+  # Height of one product image per unit of width, for the fallback height of tile-only rows.
+  case settings.card_image_ratio
+    when 'tall'
+      assign tile_ratio = 1.5
+    when 'square'
+      assign tile_ratio = 1
+    else
+      assign tile_ratio = 1.25
+  endcase
 -%}
 <li
-  class="editorial-tile editorial-tile--{{ b.size }} editorial-tile--{{ b.placement }}{% if b.desktop_only %} editorial-tile--desktop-only{% endif %}"
+  class="editorial-tile editorial-tile--{{ size }} editorial-tile--{{ b.placement }}{% if b.desktop_only %} editorial-tile--desktop-only{% endif %}"
+  style="--tile-ratio: {{ tile_ratio }};"
   data-editorial-tile
   {{ block.shopify_attributes }}
 >
@@ -37,7 +54,7 @@
       href="{{ b.link }}"
     {% endif %}
   >
-    <{{ media_tag }} class="editorial-tile__media media media--zoom ratio-{{ settings.card_image_ratio }}">
+    <{{ media_tag }} class="editorial-tile__media media media--zoom">
       {%- if image != blank -%}
         {% render 'responsive-image', image: image, sizes: sizes, alt: image.alt, class: 'editorial-tile__image' %}
       {%- else -%}

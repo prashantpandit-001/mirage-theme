@@ -546,7 +546,7 @@
         "id": "card_gallery",
         "label": "t:settings_schema.product_cards.settings.card_gallery.label",
         "info": "t:settings_schema.product_cards.settings.card_gallery.info",
-        "default": false
+        "default": true
       },
       {
         "type": "select",
@@ -611,6 +611,24 @@
         "info": "t:settings_schema.product_cards.settings.card_quick_view.info",
         "default": true,
         "visible_if": "{{ settings.card_quick_add == 'quick_view' }}"
+      },
+      {
+        "type": "select",
+        "id": "card_after_add",
+        "label": "t:settings_schema.product_cards.settings.card_after_add.label",
+        "info": "t:settings_schema.product_cards.settings.card_after_add.info",
+        "options": [
+          {
+            "value": "drawer",
+            "label": "t:settings_schema.product_cards.settings.card_after_add.options__drawer"
+          },
+          {
+            "value": "count",
+            "label": "t:settings_schema.product_cards.settings.card_after_add.options__count"
+          }
+        ],
+        "default": "drawer",
+        "visible_if": "{{ settings.card_quick_add == 'size_bar' }}"
       },
       {
         "type": "header",

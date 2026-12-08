@@ -483,16 +483,58 @@ collection-facets[aria-busy='true'] .collection-results {
   border-block-start: 1px solid var(--color-border);
 }
 
-/* Load more */
+/* Load more and infinite scroll */
 .load-more {
   display: grid;
   justify-items: center;
   gap: 1rem;
   margin-block-start: clamp(3rem, 6vw, 5rem);
+  text-align: center;
 }
 
-.load-more__progress {
+.load-more__count,
+.load-more__end,
+.load-more__error {
   margin: 0;
+}
+
+.load-more__bar {
+  width: min(12rem, 60%);
+  height: 1px;
+  background: var(--color-border);
+}
+
+.load-more__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-foreground);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+
+[dir='rtl'] .load-more__bar > span {
+  transform-origin: right;
+}
+
+/* While a page loads the link only stops taking clicks; its label reads "Loading…". */
+[data-load-more][aria-disabled='true'],
+[data-load-previous][aria-disabled='true'] {
+  opacity: 1;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* Infinite scroll: the button waits until the automatic pages are used up. */
+.load-more.is-auto .load-more__button {
+  display: none;
+}
+
+.load-previous {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-block-end: clamp(2rem, 4vw, 3rem);
+  text-align: center;
 }
 
 /* List collections */
@@ -661,6 +703,108 @@ collection-facets[aria-busy='true'] .collection-results {
   transform: rotate(-135deg);
 }
 
+/* Single filter dropdown: one Filter button; every group side by side in one wide panel that
+   drops down under the whole bar. */
+.collection-bar__panel {
+  display: none;
+  border: 0;
+}
+
+@media (min-width: 750px) {
+  .collection-bar__panel {
+    display: block;
+  }
+}
+
+.facet--all > .facet__toggle {
+  width: auto;
+  min-height: 3.5rem;
+}
+
+.facet--all > .facet__toggle .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.facet--all > .facet__toggle .facet__icon {
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-block-start: -0.2rem;
+  margin-inline-start: 0.125rem;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--hover-duration) var(--motion-ease);
+}
+
+.facet--all > .facet__toggle .facet__icon::before,
+.facet--all > .facet__toggle .facet__icon::after {
+  content: none;
+}
+
+.facet--all > .facet__toggle[aria-expanded='true'] .facet__icon {
+  margin-block-start: 0.2rem;
+  transform: rotate(-135deg);
+}
+
+.facet--all > .facet__toggle[aria-expanded='true'] .facet__label {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}
+
+.filter-panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 5;
+  max-height: min(36rem, 70vh);
+  overflow-y: auto;
+  padding: 1.5rem clamp(1.25rem, 3vw, 2rem) 0;
+  border: 1px solid var(--color-border);
+  border-block-start: 0;
+  background: var(--color-background);
+}
+
+.facets--columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0 clamp(1.5rem, 3vw, 3rem);
+}
+
+.facets--columns .facet {
+  border: 0;
+}
+
+/* Group names are headings here, not buttons: every group stays open. */
+.facets--columns .facet__toggle {
+  min-height: 2.75rem;
+  cursor: default;
+}
+
+.facets--columns .facet__icon {
+  display: none;
+}
+
+.filter-panel__footer {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .facet--all.is-open .filter-panel {
+    animation: facet-drop var(--hover-duration) var(--motion-ease);
+  }
+}
+
 /* The bar draws the line under the header, so the header drops its own. */
 .collection-page .collection-header {
   margin-block-end: clamp(1.5rem, 4vw, 3rem);
@@ -806,26 +950,68 @@ collection-facets[aria-busy='true'] .collection-results__progress::before {
   text-align: center;
 }
 
-/* ---------- Editorial tiles in the grid ---------- */
+/* ---------- Editorial tiles in the grid ----------
+   grid-auto-flow: dense. When a 2-column tile does not fit in the rest of its row it moves to the
+   start of the next row, and the product after it fills the space it left, so the grid never shows
+   a hole. Products only move ahead of the tile, never past each other, so their order still reads
+   left to right. */
 .collection-grid {
   grid-auto-flow: row dense;
 }
 
 .editorial-tile {
-  display: grid;
+  --tile-cols: 1;
+  --tile-rows: 1;
+  position: relative;
+  grid-column: span var(--tile-cols);
+  grid-row: span var(--tile-rows);
+  align-self: stretch;
   min-width: 0;
+  overflow: hidden;
+}
+
+.editorial-tile--wide {
+  --tile-cols: 2;
+}
+
+.editorial-tile--large {
+  --tile-cols: 2;
+  --tile-rows: 2;
+}
+
+.editorial-tile--tall {
+  --tile-rows: 2;
+}
+
+/* The tile adds no height of its own: it fills the grid area of the card rows it spans, gaps
+   included. This spacer only counts in a row without a product card (a wide tile on a
+   two-column phone grid): it gives that row the height of a product image, which is never more
+   than a card, so card rows never grow because of a tile. */
+.editorial-tile::before {
+  content: '';
+  display: block;
+  padding-block-start: calc(
+    (100% - (var(--tile-cols) - 1) * var(--grid-gap)) / var(--tile-cols) * var(--tile-ratio, 1.25) * var(--tile-rows) +
+      (var(--tile-rows) - 1) * var(--grid-gap) * 2
+  );
 }
 
 .editorial-tile__inner {
-  position: relative;
-  display: grid;
-  align-content: start;
+  position: absolute;
+  inset: 0;
+  display: block;
   color: inherit;
   text-decoration: none;
 }
 
+.editorial-tile__inner:focus-visible {
+  outline-offset: -3px;
+}
+
 .editorial-tile__media {
-  display: block;
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
 }
 
 .editorial-tile__video {
@@ -864,52 +1050,21 @@ collection-video.is-playing .editorial-tile__video {
   color: inherit;
 }
 
-/* Two columns wide and two rows tall: the image fills the whole area; its own ratio is only
-   the smallest height, so it never pushes the rows apart. */
-.editorial-tile--large {
-  grid-column: span 2;
-  grid-row: span 2;
+.editorial-tile--start {
+  grid-column: 1 / span var(--tile-cols);
 }
 
-.editorial-tile--large .editorial-tile__inner,
-.editorial-tile--large .editorial-tile__media {
-  height: 100%;
-}
-
-.editorial-tile--large .editorial-tile__media > img {
-  position: absolute;
-  inset: 0;
-}
-
-.collection-grid--mobile-1 .editorial-tile--large {
-  grid-column: auto;
-  grid-row: auto;
-}
-
-@media (min-width: 750px) {
-  .collection-grid--mobile-1 .editorial-tile--large {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .editorial-tile--start {
-    grid-column-start: 1;
-  }
-
-  .editorial-tile--end {
-    grid-column-end: -1;
-  }
-
-  .editorial-tile--large.editorial-tile--start {
-    grid-column: 1 / span 2;
-  }
-
-  .editorial-tile--large.editorial-tile--end {
-    grid-column: span 2 / -1;
-  }
+.editorial-tile--end {
+  grid-column: span var(--tile-cols) / -1;
 }
 
 @media (max-width: 749px) {
+  /* A one-column phone grid shows every tile at card size. */
+  .collection-grid--mobile-1 .editorial-tile {
+    --tile-cols: 1;
+    --tile-rows: 1;
+  }
+
   .editorial-tile--desktop-only {
     display: none;
   }

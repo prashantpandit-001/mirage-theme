@@ -1,27 +1,52 @@
 {%- doc -%}
   Accessible pagination: numbered links, a load more button that appends the next page, or
-  infinite scroll (the same button, pressed automatically when it nears the viewport).
+  infinite scroll (pages load as the visitor nears the end, then the button takes over).
+  Load more is a real link to the next page, so visitors without JavaScript and crawlers reach
+  every product.
 
   @param {object} paginate - The paginate object
   @param {string} [style] - numbers, load_more or infinite. Default numbers.
   @param {string} [anchor] - Optional anchor appended to page links
   @param {boolean} [show_count] - With numbers, show "Showing 25–48 of 120" above the links
+  @param {boolean} [show_progress] - With load more and infinite scroll, show a thin progress bar
+  @param {number} [auto_pages] - With infinite scroll, pages loaded on scroll before the button shows (default 3)
 {%- enddoc -%}
 {%- if paginate.pages > 1 -%}
   {%- if style == 'load_more' or style == 'infinite' -%}
-    {%- assign shown = paginate.current_offset | plus: paginate.page_size | at_most: paginate.items -%}
-    <div class="load-more" data-pagination{% if style == 'infinite' %} data-infinite{% endif %}>
-      <p class="caption load-more__progress">
+    {%- liquid
+      assign shown = paginate.current_offset | plus: paginate.page_size | at_most: paginate.items
+      assign progress = shown | times: 1.0 | divided_by: paginate.items
+      assign auto_pages = auto_pages | default: 3
+    -%}
+    <div
+      class="load-more"
+      data-pagination
+      {% if style == 'infinite' %}
+        data-infinite data-auto-pages="{{ auto_pages }}"
+      {% endif %}
+    >
+      <p class="caption load-more__count" data-load-count>
         {{- 'general.pagination.showing' | t: shown: shown, total: paginate.items -}}
       </p>
+      {%- if show_progress -%}
+        <div class="load-more__bar" aria-hidden="true"><span style="--progress: {{ progress }};"></span></div>
+      {%- endif -%}
       {%- if paginate.next -%}
+        {%- comment -%} A real link: it loads the next page without JavaScript and for crawlers. {%- endcomment -%}
         <a
           class="button button--secondary load-more__button"
           href="{{ paginate.next.url }}{{ anchor }}"
           data-load-more
+          data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
         >
-          <span>{{ 'general.pagination.load_more' | t }}</span>
+          <span data-load-label>{{ 'general.pagination.load_more' | t }}</span>
         </a>
+        <p class="load-more__error caption" hidden data-load-error>
+          {{ 'general.pagination.error' | t }}
+          <button type="button" class="button-link" data-load-retry>{{ 'general.pagination.retry' | t }}</button>
+        </p>
+      {%- else -%}
+        <p class="caption load-more__end">{{ 'general.pagination.end' | t }}</p>
       {%- endif -%}
     </div>
   {%- else -%}

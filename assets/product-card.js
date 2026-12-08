@@ -7,7 +7,9 @@
  *   color's images and the card links gain ?variant=. Colors without images change nothing.
  * - Size bar: each size is a submit button for the matching variant (for the shown color).
  *   A click adds it through the Ajax Cart API and fires the shared cart events, so the
- *   cart drawer and cart count update. Without JavaScript the form posts to /cart/add.
+ *   cart drawer opens (or only the cart count updates, per the theme setting). Only the
+ *   clicked button is disabled while it runs; a failure shows as plain text under the bar.
+ *   Without JavaScript the form posts to /cart/add.
  * The element sets itself up whenever it connects, so section re-renders, filtering,
  * recommendations and the theme editor need no extra code.
  */
@@ -78,7 +80,6 @@ class ProductCard extends HTMLElement {
   disconnectedCallback() {
     this.abort?.abort();
     this.observer?.disconnect();
-    window.clearTimeout(this.addedTimer);
   }
 
   /** @returns {{ color: number|null, size: number|null, variants: VariantRow[] }|null} */
@@ -280,17 +281,25 @@ class ProductCard extends HTMLElement {
     return variant ? variant[2][color] : null;
   }
 
-  /** @param {SubmitEvent} event */
+  /**
+   * Adds the clicked size. While the request runs only that button is blocked; nothing else
+   * on the card changes. "Open cart drawer" fires `cart:add` (the drawer opens itself);
+   * "Update cart count only" fires just `cart:updated`, which updates the header count.
+   * @param {SubmitEvent} event
+   */
   async onSizeSubmit(event) {
+    // Stop here so a surrounding form handler (collection filtering) never sees this submit.
     event.preventDefault();
+    event.stopPropagation();
     const button = event.submitter;
     const form = this.sizeBar;
-    if (!(button instanceof HTMLButtonElement) || !form || button.disabled || !button.value) return;
-    if (form.getAttribute('aria-busy') === 'true') return;
+    if (!(button instanceof HTMLButtonElement) || !form || button.disabled || !button.value || this.adding) return;
 
-    form.setAttribute('aria-busy', 'true');
-    button.classList.add('is-loading');
-    announce(t('loading'));
+    // Blocks the button without the sold-out look (sold-out sizes are the :disabled ones).
+    this.adding = true;
+    button.setAttribute('aria-disabled', 'true');
+    const error = /** @type {HTMLElement|null} */ (form.querySelector('[data-card-size-error]'));
+    if (error) error.hidden = true;
 
     const body = new FormData();
     body.append('id', button.value);
@@ -304,21 +313,28 @@ class ProductCard extends HTMLElement {
     try {
       const item = await postJSON(`${config.routes.cartAdd}.js`, body);
       const cart = await fetch(`${config.routes.cart}.js`).then((response) => response.json());
-      document.dispatchEvent(
-        new CustomEvent('cart:add', { cancelable: true, detail: { item, sections: item.sections, source: this, opener: button } })
-      );
+      if (form.dataset.afterAdd === 'count') {
+        // The drawer stays closed; it refreshes its contents for the next time it opens.
+        document.dispatchEvent(new CustomEvent('cart:refresh'));
+      } else {
+        document.dispatchEvent(
+          new CustomEvent('cart:add', { cancelable: true, detail: { item, sections: item.sections, source: this, opener: button } })
+        );
+      }
       document.dispatchEvent(
         new CustomEvent('cart:updated', { detail: { cart, itemCount: cart.item_count, sections: item.sections, source: this } })
       );
       announce(t('added_to_cart'));
-      button.classList.add('is-added');
-      window.clearTimeout(this.addedTimer);
-      this.addedTimer = window.setTimeout(() => button.classList.remove('is-added'), 1600);
-    } catch (error) {
-      announce(/** @type {Error} */ (error).message || t('error_generic'));
+    } catch (failure) {
+      const message = /** @type {Error} */ (failure).message || t('error_generic');
+      if (error) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+      announce(message);
     } finally {
-      form.removeAttribute('aria-busy');
-      button.classList.remove('is-loading');
+      this.adding = false;
+      button.removeAttribute('aria-disabled');
     }
   }
 }

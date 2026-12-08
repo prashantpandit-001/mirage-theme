@@ -183,8 +183,15 @@
       "next": "Next page",
       "page": "Page {{ number }}",
       "load_more": "Load more",
-      "showing": "Showing {{ shown }} of {{ total }}",
-      "showing_range": "Showing {{ from }}–{{ to }} of {{ total }}"
+      "showing": "Showing {{ shown }} of {{ total }} products",
+      "showing_range": "Showing {{ from }}–{{ to }} of {{ total }}",
+      "loading": "Loading…",
+      "end": "You've seen all products",
+      "error": "Couldn't load more products.",
+      "retry": "Try again",
+      "load_previous": "Load previous products",
+      "loaded_one": "{{ count }} more product loaded.",
+      "loaded_other": "{{ count }} more products loaded."
     },
     "share": {
       "label": "Share",
@@ -198,7 +205,6 @@
   "accessibility": {
     "skip_to_content": "Skip to content",
     "close": "Close",
-    "loading": "Loading",
     "filters_updated": "Filters updated",
     "variant_updated": "Product details updated",
     "pause": "Pause",
@@ -400,6 +406,10 @@
       "apply_count": {
         "one": "Apply ({{ count }} product)",
         "other": "Apply ({{ count }} products)"
+      },
+      "show_count": {
+        "one": "Show {{ count }} product",
+        "other": "Show {{ count }} products"
       },
       "columns_label": "Columns",
       "columns": "Show {{ count }} columns"
