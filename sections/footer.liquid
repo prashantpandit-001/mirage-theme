@@ -10,10 +10,7 @@
   endif
 -%}
 
-<footer class="footer footer--{{ section.settings.layout }} color-{{ section.settings.color_scheme }}">
-  {%- if section.settings.show_motif_band -%}
-    <div class="footer__band divider--motif" role="presentation"></div>
-  {%- endif -%}
+<footer class="footer footer--{{ section.settings.layout }}{% if section.settings.show_motif_band %} footer--top-border{% endif %} color-{{ section.settings.color_scheme }}">
 
   {%- if section.blocks.size > 0 -%}
     <div class="footer__blocks site-width">

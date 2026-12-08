@@ -3,11 +3,7 @@
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
   <div class="{% if section.settings.full_width %}divider-section--full{% else %}site-width{% endif %}">
-    {%- if section.settings.style == 'motif' -%}
-      <span class="divider divider--motif" aria-hidden="true"></span>
-    {%- else -%}
-      <hr class="divider">
-    {%- endif -%}
+    <hr class="divider">
   </div>
 </div>
 
@@ -16,22 +12,6 @@
   "name": "t:sections.divider.name",
   "class": "section-divider",
   "settings": [
-    {
-      "type": "select",
-      "id": "style",
-      "label": "t:sections.divider.settings.style.label",
-      "options": [
-        {
-          "value": "line",
-          "label": "t:sections.divider.settings.style.options__1.label"
-        },
-        {
-          "value": "motif",
-          "label": "t:sections.divider.settings.style.options__2.label"
-        }
-      ],
-      "default": "motif"
-    },
     {
       "type": "checkbox",
       "id": "full_width",

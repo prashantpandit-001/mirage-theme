@@ -830,7 +830,7 @@
           }
         },
         "show_motif_band": {
-          "label": "Show block print band"
+          "label": "Show top border"
         },
         "header_bottom": {
           "content": "Bottom bar"
@@ -1183,7 +1183,7 @@
           }
         },
         "show_motif": {
-          "label": "Show decorative divider"
+          "label": "Show top border"
         }
       },
       "presets": {
@@ -1208,15 +1208,6 @@
     "divider": {
       "name": "Divider",
       "settings": {
-        "style": {
-          "label": "Style",
-          "options__1": {
-            "label": "Line"
-          },
-          "options__2": {
-            "label": "Motif"
-          }
-        },
         "full_width": {
           "label": "Full width"
         }

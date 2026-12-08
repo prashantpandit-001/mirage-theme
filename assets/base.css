@@ -755,13 +755,6 @@ a:focus-visible > .media--zoom img {
   background-color: var(--color-border);
 }
 
-.divider--motif {
-  height: 0.75rem;
-  background-color: var(--color-decorative);
-  -webkit-mask: var(--divider-motif) center / auto 100% repeat-x;
-  mask: var(--divider-motif) center / auto 100% repeat-x;
-}
-
 /* ---------- Badges and prices ---------- */
 .badges {
   display: flex;
