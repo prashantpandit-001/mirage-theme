@@ -1,0 +1,317 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "color_scheme": "scheme-1"
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p>New season</p>",
+            "style": "eyebrow",
+            "size": "s"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Dressed in the colors of the old city",
+            "size": "heading-2xl",
+            "tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Hand-finished pieces cut from cottons, silks and linens.</p>",
+            "style": "body",
+            "size": "l"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the collection",
+            "link": "shopify://collections/all",
+            "style": "primary"
+          }
+        },
+        "button_secondary": {
+          "type": "button",
+          "settings": {
+            "label": "Browse collections",
+            "link": "shopify://collections",
+            "style": "secondary"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button",
+        "button_secondary"
+      ]
+    },
+    "marquee": {
+      "type": "marquee",
+      "settings": {
+        "size": "m",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "m1": {
+          "type": "item",
+          "settings": {
+            "text": "Handcrafted in small batches"
+          }
+        },
+        "m2": {
+          "type": "item",
+          "settings": {
+            "text": "Natural fibers"
+          }
+        },
+        "m3": {
+          "type": "item",
+          "settings": {
+            "text": "Made to be worn for years"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3"
+      ]
+    },
+    "collections": {
+      "type": "collection-list",
+      "settings": {
+        "layout": "grid",
+        "columns": 4,
+        "heading": "Shop by collection",
+        "alignment": "center"
+      },
+      "blocks": {
+        "c1": {
+          "type": "collection"
+        },
+        "c2": {
+          "type": "collection"
+        },
+        "c3": {
+          "type": "collection"
+        },
+        "c4": {
+          "type": "collection"
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "all",
+        "heading": "New arrivals",
+        "eyebrow": "Just in",
+        "layout": "grid",
+        "columns": 4,
+        "products_to_show": 8
+      }
+    },
+    "story": {
+      "type": "image-with-text",
+      "settings": {
+        "composition": "offset",
+        "layout": "image_start",
+        "color_scheme": "scheme-3"
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our atelier</p>",
+            "style": "eyebrow",
+            "size": "s"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made slowly, by hand",
+            "size": "heading-l",
+            "tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Tell the story behind your pieces: the makers, the materials and the care that goes into every detail.</p>",
+            "style": "muted",
+            "size": "m"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Read our story",
+            "style": "link"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "lookbook": {
+      "type": "lookbook",
+      "settings": {
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "h1": {
+          "type": "hotspot",
+          "settings": {
+            "position_x": 42,
+            "position_y": 30
+          }
+        },
+        "h2": {
+          "type": "hotspot",
+          "settings": {
+            "position_x": 58,
+            "position_y": 58
+          }
+        },
+        "h3": {
+          "type": "hotspot",
+          "settings": {
+            "position_x": 46,
+            "position_y": 86
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3"
+      ]
+    },
+    "promise": {
+      "type": "multicolumn",
+      "settings": {
+        "style": "numbered",
+        "columns": 3,
+        "heading": "Our promise"
+      },
+      "blocks": {
+        "p1": {
+          "type": "column",
+          "settings": {
+            "title": "Considered materials"
+          }
+        },
+        "p2": {
+          "type": "column",
+          "settings": {
+            "title": "Made in small batches"
+          }
+        },
+        "p3": {
+          "type": "column",
+          "settings": {
+            "title": "Thoughtful care"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ]
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {
+        "layout": "single",
+        "heading": "Kind words",
+        "alignment": "center"
+      },
+      "blocks": {
+        "t1": {
+          "type": "testimonial"
+        },
+        "t2": {
+          "type": "testimonial"
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2"
+      ]
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "color_scheme": "scheme-2",
+        "layout": "stacked"
+      }
+    },
+    "featured_product": {
+      "type": "featured-product",
+      "blocks": {
+        "title": {
+          "type": "_product-title",
+          "settings": {
+            "tag": "h2"
+          }
+        },
+        "price": {
+          "type": "_product-price"
+        },
+        "variant_picker": {
+          "type": "_product-variant-picker"
+        },
+        "quantity": {
+          "type": "_product-quantity"
+        },
+        "buy_buttons": {
+          "type": "_product-buy-buttons"
+        }
+      },
+      "block_order": [
+        "title",
+        "price",
+        "variant_picker",
+        "quantity",
+        "buy_buttons"
+      ],
+      "settings": {
+        "media_position": "end"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "marquee",
+    "collections",
+    "featured",
+    "story",
+    "lookbook",
+    "featured_product",
+    "promise",
+    "testimonials",
+    "newsletter"
+  ]
+}

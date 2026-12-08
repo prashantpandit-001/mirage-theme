@@ -180,7 +180,7 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Jaipur")
 - [x] 18.2 One preset named after the theme: presets are "Jaipur" (default) and "Udaipur"
 - [x] 18.6 Name clash resolved: "Mirage" is a preset name of another Theme Store theme, so the theme was renamed "Jaipur". Confirm "Jaipur" is available when submitting in the Partner Dashboard
-- [ ] 18.3 `/listings/<preset>/templates` for each preset — *Udaipur: index, product, collection and list-collections templates plus header and footer groups (2026-12-08). Jaipur uses the root templates; confirm at submission whether the default preset also needs its own folder*
+- [x] 18.3 `/listings/<preset>/templates` for each preset (kebab-case folder per preset; root `templates/` and `sections/` hold the full base set): `listings/jaipur/templates/index.json`; `listings/udaipur/templates/` (index, product, collection, list-collections) and `listings/udaipur/sections/` (header and footer groups). Verified with `shopify theme package` 2026-12-08
 - [ ] 18.4 Preset install state matches demo store **(manual)**
 - [ ] 18.5 Name not already on the Theme Store (search found no match; confirm in Partner Dashboard) **(manual)**
 
@@ -194,6 +194,21 @@ Page, blog, article, search, 404, gift card, password
 - [ ] L.1 Screenshots per preset: desktop 2000×2496 (or 1000×1248), mobile 750×1334 **(manual)**
 - [ ] L.2 Three key highlights per preset (1600×1200 images) **(manual)**
 - [ ] L.3 Tagline ≤ 70 chars, industry, catalog size, feature tags **(manual)**
+
+## Before submission: listing per preset (Partner Dashboard)
+Each preset gets its own listing form. Complete for **Jaipur** and for **Udaipur**:
+- [ ] B.1 Jaipur: tagline (70 characters or less)
+- [ ] B.2 Jaipur: industry tag Clothing; catalog size tag (1 product, Few 2-10, Some 11-100+ or Lots 500+)
+- [ ] B.3 Jaipur: demo store URL (complete, working store using the Jaipur preset; all demo stores share one password)
+- [ ] B.4 Jaipur: one desktop home page screenshot, 1000x1248 or 2000x2496, with alt text
+- [ ] B.5 Jaipur: one mobile home page screenshot, 750x1334 (not a copy of the desktop one), with alt text
+- [ ] B.6 Udaipur: tagline (70 characters or less)
+- [ ] B.7 Udaipur: industry tag Clothing; catalog size tag
+- [ ] B.8 Udaipur: demo store URL (same password as Jaipur)
+- [ ] B.9 Udaipur: one desktop home page screenshot, 1000x1248 or 2000x2496, with alt text
+- [ ] B.10 Udaipur: one mobile home page screenshot, 750x1334, with alt text
+- [ ] B.11 Both: three key highlights (1600x1200 image or YouTube embed first; title 30 characters, description 140 characters), no Shopify name or logo
+- [ ] B.12 Both: real documentation and support URLs in `theme_info` (see 14.10a)
 
 ## Project-specific (brief)
 - [x] P.1 `shopify theme check`: 0 errors, 0 warnings (137 files, 2026-12-08)
