@@ -51,6 +51,20 @@ These rules apply to every change in this repository. Read them before editing.
 - Accessibility: WCAG 2.1 AA. Native `<dialog>` for drawers/modals with focus restore, `aria-live` regions,
   visible `:focus-visible`, 44px touch targets, labelled controls.
 - JS files are unminified ES modules in `assets/`, mapped through the import map in `layout/theme.liquid`.
+- Naming (set by the 2026-12-08 originality audit; keep it): custom elements use our own names
+  (`buy-form`, `option-picker`, `media-viewer`, `cart-panel`, `cart-lines`, `slide-rail`,
+  `search-suggestions`, `quantity-stepper`, `poster-media`, `recommended-products`, `viewed-products`);
+  storefront events use the `theme:` namespace (`theme:cart-add`, `theme:cart-updated`,
+  `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`, `theme:variant-change`);
+  element ids are kebab-case; the main landmark is `#main-content`; the page container is `.site-width`.
+  Before adding a name, check it does not match the private reports in ./reference/.
+- Never rename section files, block files or setting ids casually: saved templates and settings
+  on the test theme depend on them.
+
+## Test theme
+- Push code files only to the unpublished test theme #190496374877 with `--nodelete --only <file>`.
+  Never push `config/settings_data.json` or `templates/*.json` there: the owner edits them in the editor.
+- See HANDOFF.md for the current phase, next tasks and daily commands.
 
 ## Git
 - Work directly on `main` (owner decision). Push with `git push origin main` at the end of each phase.

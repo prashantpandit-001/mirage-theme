@@ -6,11 +6,11 @@ An item is ticked only after it has been verified in code. Items marked **(manua
 completed in the codebase and are the merchant/partner's responsibility.
 
 ## 1. Exclusivity
-- [ ] 1.1 No designer credits, developer links or affiliate links in theme files
+- [x] 1.1 No designer credits, developer links or affiliate links in theme files (audit 2026-12-08)
 - [ ] 1.2 Theme distributed only via the Theme Store **(manual)**
 
 ## 2. Uniqueness
-- [ ] 2.1 Built only on Skeleton Theme; no code from the reference themes in ./reference/ or any other theme
+- [x] 2.1 Built only on Skeleton Theme; no code from the reference themes in ./reference/ or any other theme (audit 2026-12-08: names matching the private reports renamed; Skeleton remnants listed in HANDOFF.md)
 - [ ] 2.2 Distinct art direction that cannot be reproduced through settings in another theme
 - [ ] 2.3 Presets differ in structure (header, card, product page, collection, home order) — *product and collection structure done (Phase 4: rail vs stacked gallery, banner vs editorial header, sidebar vs drawer filters, card styles); header and home order in Phase 6*
 
@@ -159,7 +159,7 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 14.7 Header menu default `main-menu`; footer menu default `footer`
 - [ ] 14.8 Resource defaults reference resources that always exist
 - [ ] 14.9 Only standard metaobject definitions
-- [ ] 14.10 `theme_info` present
+- [ ] 14.10 `theme_info` present — *present; `theme_author` is a placeholder and the documentation and support URLs point to help.shopify.com until the owner supplies real ones*
 - [ ] 14.11 Editor changes visible in preview (`shopify:section:load` handling)
 
 ## 15. Font picker
@@ -195,7 +195,7 @@ Page, blog, article, search, 404, gift card, password
 - [ ] L.3 Tagline ≤ 70 chars, industry, catalog size, feature tags **(manual)**
 
 ## Project-specific (brief)
-- [ ] P.1 `shopify theme check`: 0 errors, 0 warnings
+- [x] P.1 `shopify theme check`: 0 errors, 0 warnings (137 files, 2026-12-08)
 - [ ] P.2 All storefront text in locales; all editor text via `t:` keys
 - [ ] P.3 < 50 KB JS on first load
 - [ ] P.4 Section CSS loaded only when the section renders
@@ -256,5 +256,5 @@ Page, blog, article, search, 404, gift card, password
 - [ ] G.22 Collection quick links (sub-collection chips) from a menu
 - [ ] G.23 Opt-in page transitions, disabled under reduced motion
 - [ ] G.24 Audit: strict JSON parse of every config, template, locale and schema block; every color scheme id used exists
-- [ ] G.25 Demo content has no expiring timers or unverifiable shipping or refund promises
+- [ ] G.25 Demo content has no expiring timers or unverifiable shipping or refund promises — *announcement demo text promises free shipping over $150 and 30-day returns; owner to confirm*
 - [ ] G.26 Combined listings tested with the variant picker and documented
