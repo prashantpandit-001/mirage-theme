@@ -8,6 +8,7 @@
   @param {string} form_id - Id for the product form
   @param {boolean} [show_dynamic_checkout] - Show the dynamic checkout button. Default true.
   @param {boolean} [show_gift_card_recipient] - Show the gift card recipient form for gift card products. Default true.
+  @param {boolean} [show_quantity] - Show quantity beside Add to cart. Default false.
 {%- enddoc -%}
 {%- liquid
   assign variant = product.selected_or_first_available_variant
@@ -127,35 +128,45 @@
       </div>
     {%- endif -%}
 
+    {%- assign input_id = 'BuyQuantity-' | append: section_id -%}
     <div class="buy-buttons__actions" data-main-buy>
-      <div class="buy-buttons__add" data-update-key="add-button-{{ section_id }}">
-        <button
-          type="submit"
-          name="add"
-          class="button button--full"
-          {% unless can_buy %}aria-disabled="true"{% endunless %}
-        >
-          <span>
-            {%- if combination_exists == false -%}
-              {{- 'products.product.unavailable' | t -}}
-            {%- elsif variant.available == false -%}
-              {{- 'products.product.sold_out' | t -}}
-            {%- elsif is_preorder -%}
-              {{- 'products.product.preorder' | t -}}
-            {%- else -%}
-              {{- 'products.product.add_to_cart' | t -}}
-            {%- endif -%}
-          </span>
-        </button>
+      <div class="buy-buttons__row">
+        {%- if show_quantity -%}
+          <div class="buy-buttons__quantity" data-update-key="buy-quantity-{{ section_id }}">
+            <label class="visually-hidden" for="{{ input_id }}">{{ 'products.product.quantity.label' | t }}</label>
+            {% render 'quantity-selector', product: product, form_id: form_id, input_id: input_id, part: 'stepper' %}
+          </div>
+        {%- endif -%}
+        <div class="buy-buttons__add" data-update-key="add-button-{{ section_id }}">
+          <button
+            type="submit"
+            name="add"
+            class="button button--full"
+            {% unless can_buy %}aria-disabled="true"{% endunless %}
+          >
+            <span data-add-label>
+              {%- if combination_exists == false -%}
+                {{- 'products.product.unavailable' | t -}}
+              {%- elsif variant.available == false -%}
+                {{- 'products.product.sold_out' | t -}}
+              {%- elsif is_preorder -%}
+                {{- 'products.product.preorder' | t -}}
+              {%- else -%}
+                {{- 'products.product.add_to_cart' | t -}}
+              {%- endif -%}
+            </span>
+          </button>
+        </div>
       </div>
+      <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
+      {%- if show_quantity -%}
+        <div class="buy-buttons__notes" data-update-key="buy-quantity-notes-{{ section_id }}">
+          {% render 'quantity-selector', product: product, form_id: form_id, input_id: input_id, part: 'notes' %}
+        </div>
+      {%- endif -%}
       {%- if dynamic_checkout -%}
         {{ form | payment_button }}
       {%- endif -%}
     </div>
-    <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
-    <p class="form-message buy-buttons__status" role="status" data-form-status hidden>
-      <span>{{ 'products.product.added_to_cart' | t }}</span>
-      <a href="{{ routes.cart_url }}" class="underline-grow">{{ 'products.product.view_cart' | t }}</a>
-    </p>
   {%- endform -%}
 </buy-form>

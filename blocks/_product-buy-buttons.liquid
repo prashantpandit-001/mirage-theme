@@ -1,5 +1,5 @@
 {%- doc -%}
-  Add to cart, dynamic checkout, selling plans and gift card recipient form.
+  Quantity and Add to cart in one row, dynamic checkout, selling plans and gift card recipient form.
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product != blank -%}
@@ -9,6 +9,7 @@
       product: product,
       section_id: section.id,
       form_id: form_id,
+      show_quantity: block.settings.show_quantity,
       show_dynamic_checkout: block.settings.show_dynamic_checkout,
       show_gift_card_recipient: block.settings.show_gift_card_recipient
     %}
@@ -19,6 +20,13 @@
 {
   "name": "t:blocks.product_buy_buttons.name",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "t:blocks.product_buy_buttons.settings.show_quantity.label",
+      "info": "t:blocks.product_buy_buttons.settings.show_quantity.info",
+      "default": true
+    },
     {
       "type": "checkbox",
       "id": "show_dynamic_checkout",

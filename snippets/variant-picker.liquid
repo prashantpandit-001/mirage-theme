@@ -2,18 +2,39 @@
   Variant picker with color swatches, size buttons and a dropdown fallback.
   Selecting a value re-renders the product through the Section Rendering API (variant-picker.js).
   Sold-out values stay selectable and are struck through; combinations that do not exist are dimmed.
+  With unavailable set to hide, both are left out (the selected value always shows).
 
   @param {product} product - The product
   @param {string} section_id - The section id used for the Section Rendering API request
-  @param {string} [color_style] - swatch, button or dropdown. Default swatch.
+  @param {string} [color_style] - swatch (circles), swatch_square, button or dropdown. Default swatch.
   @param {string} [size_style] - button or dropdown. Default button.
   @param {string} [other_style] - button or dropdown. Default button.
   @param {boolean} [update_url] - Update the page URL with the selected variant. Default true.
+  @param {string} [border_style] - solid or dotted option buttons. Default solid.
+  @param {string} [shape] - theme (button radius), square or pill option buttons. Default theme.
+  @param {string} [unavailable] - strike (sold out struck through) or hide. Default strike.
 {%- enddoc -%}
 {%- liquid
   assign color_style = color_style | default: 'swatch'
   assign size_style = size_style | default: 'button'
   assign other_style = other_style | default: 'button'
+  assign swatch_shape = 'circle'
+  if color_style == 'swatch_square'
+    assign color_style = 'swatch'
+    assign swatch_shape = 'square'
+  endif
+  # Unknown or missing values fall back to the defaults.
+  assign picker_class = ''
+  if border_style == 'dotted'
+    assign picker_class = picker_class | append: ' option-picker--dotted'
+  endif
+  if shape == 'square' or shape == 'pill'
+    assign picker_class = picker_class | append: ' option-picker--' | append: shape
+  endif
+  assign hide_unavailable = false
+  if unavailable == 'hide'
+    assign hide_unavailable = true
+  endif
   assign size_name = settings.size_option_name | downcase | strip
   assign color_name = settings.color_option_name | downcase | strip
   if update_url == false
@@ -24,7 +45,7 @@
 -%}
 {%- unless product.has_only_default_variant -%}
   <option-picker
-    class="option-picker"
+    class="option-picker{{ picker_class }}"
     data-section="{{ section_id }}"
     data-url="{{ product.url }}"
     data-update-url="{{ update_url_value }}"
@@ -45,12 +66,33 @@
           assign style = other_style
         endif
         assign group_id = 'Option-' | append: section_id | append: '-' | append: forloop.index0
+        assign guide_here = false
+        if option_key == size_name
+          assign guide_here = true
+        endif
       -%}
+      {%- comment -%}
+        Slot for the size guide block's link. variant-picker.js fills and shows it when that block
+        is on the page; the group keeps its name ("Size, M") without the link text.
+      {%- endcomment -%}
+      {%- capture guide_link -%}
+        {%- if guide_here -%}
+          <button type="button" class="option-picker__guide underline-grow" aria-haspopup="dialog" data-size-guide-link hidden></button>
+        {%- endif -%}
+      {%- endcapture -%}
       {%- if style == 'dropdown' -%}
         <div class="field option-picker__field">
-          <label class="field__label" for="{{ group_id }}">{{ option.name | escape }}</label>
+          {%- if guide_here -%}
+            <div class="option-picker__label-row">
+              <label class="field__label" for="{{ group_id }}">{{ option.name | escape }}</label>
+              {{- guide_link -}}
+            </div>
+          {%- else -%}
+            <label class="field__label" for="{{ group_id }}">{{ option.name | escape }}</label>
+          {%- endif -%}
           <select id="{{ group_id }}" class="select" data-option-group>
             {%- for value in option.values -%}
+              {%- if hide_unavailable and value.available == false and value.selected == false -%}{%- continue -%}{%- endif -%}
               <option
                 value="{{ value | escape }}"
                 data-option-value-id="{{ value.id }}"
@@ -58,7 +100,7 @@
                 {% if value.selected %}selected{% endif %}
               >
                 {{- value | escape -}}
-                {%- unless value.exists -%}
+                {%- unless value.variant -%}
                   {{ ' – ' }}{{- 'products.product.unavailable' | t -}}
                 {%- else -%}
                   {%- unless value.available -%}{{ ' – ' }}{{- 'products.product.sold_out' | t -}}{%- endunless -%}
@@ -68,13 +110,18 @@
           </select>
         </div>
       {%- else -%}
-        <fieldset class="option-picker__option option-picker__option--{{ style }}" data-option-group>
+        <fieldset class="option-picker__option option-picker__option--{{ style }}{% if style == 'swatch' %} option-picker__option--swatch-{{ swatch_shape }}{% endif %}"
+          data-option-group
+          {% if guide_here %}aria-labelledby="{{ group_id }}-name {{ group_id }}-value"{% endif %}
+        >
           <legend class="option-picker__legend">
-            <span class="label">{{ option.name | escape }}</span>
-            <span class="option-picker__selected" data-selected-value>{{ option.selected_value | escape }}</span>
+            <span class="label" id="{{ group_id }}-name">{{ option.name | escape }}</span>
+            <span class="option-picker__selected" id="{{ group_id }}-value" data-selected-value>{{ option.selected_value | escape }}</span>
+            {{- guide_link -}}
           </legend>
           <div class="option-picker__values">
             {%- for value in option.values -%}
+              {%- if hide_unavailable and value.available == false and value.selected == false -%}{%- continue -%}{%- endif -%}
               {%- assign input_id = group_id | append: '-' | append: forloop.index0 -%}
               <input
                 type="radio"
@@ -88,7 +135,7 @@
               >
               <label
                 for="{{ input_id }}"
-                class="option-picker__value{% unless value.available %} is-sold-out{% endunless %}{% unless value.exists %} is-unavailable{% endunless %}"
+                class="option-picker__value{% unless value.available %} is-sold-out{% endunless %}{% unless value.variant %} is-unavailable{% endunless %}"
                 {% if style == 'swatch' %}title="{{ value | escape }}"{% endif %}
               >
                 {%- if style == 'swatch' -%}
@@ -97,7 +144,7 @@
                 {%- else -%}
                   {{- value | escape -}}
                 {%- endif -%}
-                {%- unless value.exists -%}
+                {%- unless value.variant -%}
                   <span class="visually-hidden">, {{ 'products.product.unavailable' | t }}</span>
                 {%- else -%}
                   {%- unless value.available -%}

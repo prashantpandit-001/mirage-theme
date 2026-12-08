@@ -17,7 +17,10 @@
       update_url: update_url,
       color_style: block.settings.color_style,
       size_style: block.settings.size_style,
-      other_style: block.settings.other_style
+      other_style: block.settings.other_style,
+      border_style: block.settings.border_style,
+      shape: block.settings.shape,
+      unavailable: block.settings.unavailable
     %}
   </div>
 {%- endif -%}
@@ -38,6 +41,10 @@
         {
           "value": "swatch",
           "label": "t:options.picker.swatch"
+        },
+        {
+          "value": "swatch_square",
+          "label": "t:options.picker.swatch_square"
         },
         {
           "value": "button",
@@ -81,6 +88,63 @@
         }
       ],
       "default": "button"
+    },
+    {
+      "type": "header",
+      "content": "t:blocks.product_variant_picker.settings.header_buttons.content"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "t:blocks.product_variant_picker.settings.border_style.label",
+      "options": [
+        {
+          "value": "solid",
+          "label": "t:blocks.product_variant_picker.settings.border_style.options__solid"
+        },
+        {
+          "value": "dotted",
+          "label": "t:blocks.product_variant_picker.settings.border_style.options__dotted"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "t:blocks.product_variant_picker.settings.shape.label",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:blocks.product_variant_picker.settings.shape.options__theme"
+        },
+        {
+          "value": "square",
+          "label": "t:blocks.product_variant_picker.settings.shape.options__square"
+        },
+        {
+          "value": "pill",
+          "label": "t:blocks.product_variant_picker.settings.shape.options__pill"
+        }
+      ],
+      "default": "theme"
+    },
+    {
+      "type": "select",
+      "id": "unavailable",
+      "label": "t:blocks.product_variant_picker.settings.unavailable.label",
+      "info": "t:blocks.product_variant_picker.settings.unavailable.info",
+      "options": [
+        {
+          "value": "strike",
+          "label": "t:blocks.product_variant_picker.settings.unavailable.options__strike"
+        },
+        {
+          "value": "hide",
+          "label": "t:blocks.product_variant_picker.settings.unavailable.options__hide"
+        }
+      ],
+      "default": "strike"
     }
   ],
   "presets": [

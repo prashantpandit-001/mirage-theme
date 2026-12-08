@@ -1,0 +1,92 @@
+{%- doc -%}
+  Quantity stepper for the product form, or the notes that go under it. The input follows the
+  variant's quantity rule; when Shopify tracks stock and stops selling at zero, the stock also
+  caps it. quantity-input.js clamps typed values and shows the limit message.
+
+  @param {product} product - The product
+  @param {string} form_id - Id of the product form the input joins
+  @param {string} input_id - Id for the input
+  @param {string} part - stepper or notes
+{%- enddoc -%}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign rule = variant.quantity_rule
+  assign max = rule.max
+  assign stock_max = false
+  if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' and variant.inventory_quantity > 0
+    if max == blank or variant.inventory_quantity < max
+      assign max = variant.inventory_quantity
+      assign stock_max = true
+    endif
+  endif
+-%}
+{%- if part == 'stepper' -%}
+  <quantity-stepper class="quantity">
+    <button type="button" class="icon-button quantity__button" data-step="-1">
+      {% render 'icon', icon: 'minus' %}
+      <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: title: product.title | escape }}</span>
+    </button>
+    <input
+      class="quantity__input"
+      type="number"
+      id="{{ input_id }}"
+      name="quantity"
+      form="{{ form_id }}"
+      value="{{ rule.min }}"
+      min="{{ rule.min }}"
+      {% if max %}max="{{ max }}"{% endif %}
+      step="{{ rule.increment }}"
+      inputmode="numeric"
+      aria-describedby="{{ input_id }}-limit"
+      data-min-message="{{ 'products.product.quantity.minimum_of' | t: quantity: rule.min | escape }}"
+      {% if stock_max %}
+        data-max-message="{{ 'products.product.quantity.stock_limit' | t: quantity: max | escape }}"
+      {% elsif max %}
+        data-max-message="{{ 'products.product.quantity.maximum_of' | t: quantity: max | escape }}"
+      {% endif %}
+      data-preserve
+    >
+    <button type="button" class="icon-button quantity__button" data-step="1">
+      {% render 'icon', icon: 'plus' %}
+      <span class="visually-hidden">{{ 'products.product.quantity.increase' | t: title: product.title | escape }}</span>
+    </button>
+  </quantity-stepper>
+{%- else -%}
+  <p class="quantity__limit caption" id="{{ input_id }}-limit" data-quantity-limit hidden></p>
+  {%- if rule.min > 1 or rule.max or rule.increment > 1 -%}
+    <p class="quantity__rules caption">
+      {%- if rule.increment > 1 -%}{{ 'products.product.quantity.multiples_of' | t: quantity: rule.increment }} {% endif -%}
+      {%- if rule.min > 1 -%}{{ 'products.product.quantity.minimum_of' | t: quantity: rule.min }} {% endif -%}
+      {%- if rule.max -%}{{ 'products.product.quantity.maximum_of' | t: quantity: rule.max }}{%- endif -%}
+    </p>
+  {%- endif -%}
+  {%- assign in_cart = cart | item_count_for_variant: variant.id -%}
+  {%- if in_cart > 0 -%}
+    <p class="quantity__rules caption">{{ 'products.product.quantity.in_cart' | t: quantity: in_cart }}</p>
+  {%- endif -%}
+  {%- if variant.quantity_price_breaks.size > 0 -%}
+    <details class="volume-pricing">
+      <summary class="volume-pricing__summary caption">{{ 'products.product.volume_pricing.title' | t }}</summary>
+      <table class="volume-pricing__table caption">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'products.product.volume_pricing.quantity' | t }}</th>
+            <th scope="col">{{ 'products.product.volume_pricing.price' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ rule.min }}+</td>
+            <td>{{ variant.price | money }}</td>
+          </tr>
+          {%- for price_break in variant.quantity_price_breaks -%}
+            <tr>
+              <td>{{ price_break.minimum_quantity }}+</td>
+              <td>{{ price_break.price | money }}</td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+    </details>
+  {%- endif -%}
+{%- endif -%}

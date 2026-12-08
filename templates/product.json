@@ -42,10 +42,6 @@
             "only_with_size": true
           }
         },
-        "quantity": {
-          "type": "_product-quantity",
-          "settings": {}
-        },
         "buy_buttons": {
           "type": "_product-buy-buttons",
           "settings": {
@@ -119,7 +115,6 @@
         "proof",
         "variant_picker",
         "size_guide",
-        "quantity",
         "buy_buttons",
         "inventory",
         "pickup",

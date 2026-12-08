@@ -36,6 +36,7 @@
           "@theme/deferred-media": "{{ 'deferred-media.js' | asset_url }}",
           "@theme/media-lightbox": "{{ 'media-lightbox.js' | asset_url }}",
           "@theme/quantity-input": "{{ 'quantity-input.js' | asset_url }}",
+          "@theme/price-tally": "{{ 'price-tally.js' | asset_url }}",
           "@theme/cart": "{{ 'cart.js' | asset_url }}",
           "@theme/recently-viewed": "{{ 'recently-viewed.js' | asset_url }}"
         }
@@ -57,10 +58,14 @@
         settings: {
           cartType: {{ settings.cart_type | json }}
         },
+        moneyFormat: {% if settings.currency_code_enabled %}{{ shop.money_with_currency_format | json }}{% else %}{{ shop.money_format | json }}{% endif %},
         strings: {
           cart_label_one: {{ 'accessibility.cart_label_one' | t | json }},
           cart_label_other: {{ 'accessibility.cart_label_other' | t | json }},
           added_to_cart: {{ 'products.product.added_to_cart' | t | json }},
+          added: {{ 'products.product.added' | t | json }},
+          price_each: {{ 'products.price.each' | t | json }},
+          price_save: {{ 'products.price.save' | t | json }},
           error_generic: {{ 'general.error_generic' | t | json }},
           sold_out: {{ 'products.product.sold_out' | t | json }},
           unavailable: {{ 'products.product.unavailable' | t | json }},

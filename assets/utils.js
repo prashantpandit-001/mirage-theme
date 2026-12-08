@@ -124,3 +124,43 @@ export function whenVisible(element, callback, rootMargin = '200px 0px') {
 
 /** True when the visitor prefers reduced motion. */
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Formats integer cents with the store's money format (window.Theme.moneyFormat), such as
+ * "Rs. {{amount}}". Integer math only: cents are split into whole units and remainder.
+ * @param {number} cents
+ * @param {string} [format]
+ */
+export function formatMoney(cents, format = config.moneyFormat || '{{amount}}') {
+  // Formats may carry markup or entities (`<span>`, `&#36;`); the result is plain text.
+  const decoder = document.createElement('textarea');
+  decoder.innerHTML = format.replace(/<[^>]*>/g, '');
+  const plain = decoder.value;
+  const value = Math.max(0, Math.round(Number(cents) || 0));
+  /** @param {number} decimals @param {string} thousands @param {string} point */
+  const build = (decimals, thousands = ',', point = '.') => {
+    const units = decimals ? Math.floor(value / 100) : Math.floor((value + 50) / 100);
+    const whole = String(units).replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+    return decimals ? `${whole}${point}${String(value % 100).padStart(2, '0')}` : whole;
+  };
+  return plain.replace(/{{\s*(\w+)\s*}}/, (_, key) => {
+    switch (key) {
+      case 'amount_no_decimals':
+        return build(0);
+      case 'amount_with_comma_separator':
+        return build(2, '.', ',');
+      case 'amount_no_decimals_with_comma_separator':
+        return build(0, '.');
+      case 'amount_with_apostrophe_separator':
+        return build(2, "'");
+      case 'amount_no_decimals_with_space_separator':
+        return build(0, ' ');
+      case 'amount_with_space_separator':
+        return build(2, ' ', ',');
+      case 'amount_with_period_and_space_separator':
+        return build(2, ' ');
+      default:
+        return build(2);
+    }
+  });
+}

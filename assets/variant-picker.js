@@ -7,6 +7,8 @@
  * keep the visitor's input (quantity, selling plan, gift card fields).
  *
  * Emits `theme:variant-change` (bubbles) with detail { variant, sectionId } for the gallery and others.
+ * On the product page each choice adds a history entry, so the back button returns to the previous
+ * variant without a page load.
  */
 import { announce, fetchSection, t } from '@theme/utils';
 
@@ -76,11 +78,33 @@ export function updateRegions(root, source) {
 class OptionPicker extends HTMLElement {
   connectedCallback() {
     this.addEventListener('change', this.onChange);
+    this.linkSizeGuide();
+    if (this.dataset.updateUrl !== 'true') return;
+    window.addEventListener('popstate', this.onPopState);
+    // Mark the entry the page opened with, so going back to it restores its variant too.
+    if (!window.history.state?.variantPicker) window.history.replaceState({ ...window.history.state, variantPicker: true }, '');
   }
 
   disconnectedCallback() {
     this.removeEventListener('change', this.onChange);
+    window.removeEventListener('popstate', this.onPopState);
   }
+
+  /** Shows the size guide block's link beside the size label (the block keeps the dialog). */
+  linkSizeGuide() {
+    const link = this.querySelector('[data-size-guide-link]');
+    const source = this.closest('[data-product-root]')?.querySelector('.product-size-guide__open');
+    if (!(link instanceof HTMLElement) || !(source instanceof HTMLElement)) return;
+    link.dataset.dialogOpen = source.dataset.dialogOpen || '';
+    link.textContent = source.textContent?.trim() || '';
+    link.hidden = false;
+  }
+
+  /** Back or forward between variants: render the variant in the address bar. */
+  onPopState = () => {
+    if (!window.history.state?.variantPicker) return;
+    this.render(new URL(window.location.href), false);
+  };
 
   /** @returns {Element[]} */
   get groups() {
@@ -114,22 +138,22 @@ class OptionPicker extends HTMLElement {
       return;
     }
 
-    this.render(ids, productUrl || this.dataset.url || '');
+    const url = new URL(productUrl || this.dataset.url || '', window.location.origin);
+    url.searchParams.set('option_values', ids.join(','));
+    this.render(url, true);
   };
 
   /**
-   * @param {(string|null|undefined)[]} ids
-   * @param {string} url
+   * @param {URL} target - The product URL with option_values or variant
+   * @param {boolean} push - Add a history entry for the new variant
    */
-  async render(ids, url) {
+  async render(target, push) {
     const root = this.closest('[data-product-root]');
     if (!root || !this.dataset.section) return;
     OptionPicker.controller?.abort();
     const controller = new AbortController();
     OptionPicker.controller = controller;
 
-    const target = new URL(url, window.location.origin);
-    target.searchParams.set('option_values', ids.join(','));
     root.setAttribute('aria-busy', 'true');
 
     try {
@@ -146,11 +170,11 @@ class OptionPicker extends HTMLElement {
       const data = root.querySelector('[data-selected-variant]');
       const variant = data ? JSON.parse(data.textContent || 'null') : null;
 
-      if (updateUrl && variant) {
+      if (updateUrl && variant && push) {
         const next = new URL(window.location.href);
         next.searchParams.delete('option_values');
         next.searchParams.set('variant', String(variant.id));
-        window.history.replaceState(window.history.state, '', next.toString());
+        if (next.href !== window.location.href) window.history.pushState({ variantPicker: true }, '', next.toString());
       }
 
       root.dispatchEvent(new CustomEvent('theme:variant-change', { bubbles: true, detail: { variant, sectionId } }));

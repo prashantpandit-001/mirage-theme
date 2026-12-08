@@ -308,15 +308,17 @@
       "regular_price": "Regular price",
       "sale_price": "Sale price",
       "unit_price": "Unit price",
-      "from_price_html": "From {{ price }}"
+      "from_price_html": "From {{ price }}",
+      "each": "{{ quantity }} x {{ price }}",
+      "save": "Save {{ amount }}"
     },
     "product": {
       "add_to_cart": "Add to cart",
       "added_to_cart": "Added to cart",
+      "added": "Added",
       "sold_out": "Sold out",
       "unavailable": "Unavailable",
       "preorder": "Pre-order",
-      "view_cart": "View cart",
       "view_details": "View full details",
       "size_guide": "Size guide",
       "taxes_included": "Taxes included.",
@@ -329,7 +331,8 @@
         "multiples_of": "Sold in multiples of {{ quantity }}.",
         "minimum_of": "Minimum of {{ quantity }}.",
         "maximum_of": "Maximum of {{ quantity }}.",
-        "in_cart": "{{ quantity }} in cart"
+        "in_cart": "{{ quantity }} in cart",
+        "stock_limit": "Only {{ quantity }} available."
       },
       "selling_plans": {
         "legend": "Purchase options",

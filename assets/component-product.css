@@ -129,6 +129,57 @@
   border-color: var(--color-foreground);
 }
 
+/* Option button settings: border style and shape. Swatches keep their own shape below. */
+.option-picker--dotted .option-picker__value {
+  border-style: dotted;
+}
+
+.option-picker--square .option-picker__value {
+  border-radius: 0;
+}
+
+.option-picker--pill .option-picker__value {
+  border-radius: 999px;
+}
+
+/* Size guide link beside the size label; the size guide block then shows only its dialog. */
+.option-picker__legend:has(.option-picker__guide) {
+  width: 100%;
+}
+
+.option-picker__label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.option-picker__guide {
+  position: relative;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+
+/* 44px tap area around the short link. */
+.option-picker__guide::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.375rem) -0.5rem;
+}
+
+[data-product-root]:has(.option-picker__guide:not([hidden])) .product-size-guide {
+  display: contents;
+}
+
+[data-product-root]:has(.option-picker__guide:not([hidden])) .product-size-guide__open {
+  display: none;
+}
+
 .option-picker__input:checked + .option-picker__value {
   border-color: var(--color-button);
   background: var(--color-button);
@@ -194,6 +245,11 @@
   opacity: 0.6;
 }
 
+.option-picker__option--swatch-square .option-picker__value,
+.option-picker__option--swatch-square .swatch {
+  border-radius: 0;
+}
+
 [data-product-root][aria-busy='true'] .price,
 [data-product-root][aria-busy='true'] .buy-buttons__add {
   opacity: 0.6;
@@ -240,6 +296,61 @@
   margin-block-start: 0.5rem;
 }
 
+.quantity__limit {
+  margin: 0.5rem 0 0;
+}
+
+/* Quantity and Add to cart in one row, 30/70 by default. Same height; at small widths the
+   stepper buttons give up width before the input does. */
+.buy-buttons__row {
+  --buy-quantity: 30%;
+  --buy-add: 70%;
+  display: flex;
+  gap: var(--grid-gap);
+}
+
+.buy-buttons__quantity {
+  display: flex;
+  flex: 0 1 var(--buy-quantity);
+  min-width: 0;
+}
+
+.buy-buttons__add {
+  flex: 1 1 var(--buy-add);
+  min-width: 0;
+}
+
+.buy-buttons__quantity .quantity {
+  display: flex;
+  width: 100%;
+}
+
+.buy-buttons__quantity .quantity__input {
+  flex: 1 1 2rem;
+  width: auto;
+  min-width: 2rem;
+}
+
+.buy-buttons__quantity .quantity__button {
+  flex: 0 1 2.75rem;
+  min-width: 2rem;
+}
+
+.buy-buttons__notes {
+  display: contents;
+}
+
+/* A separate quantity block wins; product-form.js removes these, CSS hides them until then. */
+[data-product-root]:has(.product-quantity) :is(.buy-buttons__quantity, .buy-buttons__notes) {
+  display: none;
+}
+
+.buy-buttons__notes .quantity__limit,
+.buy-buttons__notes .quantity__rules,
+.product-price__total {
+  margin: 0;
+}
+
 /* Buy buttons */
 .buy-buttons {
   display: block;
@@ -266,12 +377,6 @@
   font-family: var(--font-body-family);
 }
 
-.buy-buttons__status {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.buy-buttons__status[hidden],
 .form-message[hidden] {
   display: none;
 }

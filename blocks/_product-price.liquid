@@ -1,12 +1,35 @@
 {%- doc -%}
   Selected variant price with sale and unit price, tax note and installments.
+  <price-tally> (price-tally.js) recalculates the price for the chosen quantity, volume price
+  and selling plan from the JSON below, without a request.
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product != blank -%}
   {%- assign variant = product.selected_or_first_available_variant -%}
-  <div class="product-price text-{{ block.settings.text_size }}" {{ block.shopify_attributes }}>
+  <price-tally
+    class="product-price text-{{ block.settings.text_size }}"
+    data-show-total="{{ block.settings.show_total }}"
+    {{ block.shopify_attributes }}
+  >
     <div data-update-key="price-{{ block.id }}">
       {% render 'price', product: product, variant: variant %}
+      <p class="product-price__total caption" data-price-total hidden></p>
+      <script type="application/json" data-price-data>
+        {
+          "price": {{ variant.price | json }},
+          "compare": {{ variant.compare_at_price | default: 0 | json }},
+          "breaks": [
+            {%- for price_break in variant.quantity_price_breaks -%}
+              [{{ price_break.minimum_quantity | json }}, {{ price_break.price | json }}]{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          ],
+          "plans": {
+            {%- for allocation in variant.selling_plan_allocations -%}
+              "{{ allocation.selling_plan.id }}": [{{ allocation.price | json }}, {{ allocation.compare_at_price | default: 0 | json }}]{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          }
+        }
+      </script>
     </div>
     {%- if block.settings.show_tax_note -%}
       <p class="product-price__note caption">
@@ -29,7 +52,7 @@
         {%- endform -%}
       </div>
     {%- endif -%}
-  </div>
+  </price-tally>
 {%- endif -%}
 
 {% schema %}
@@ -55,6 +78,12 @@
         }
       ],
       "default": "l"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_total",
+      "label": "t:blocks.product_price.settings.show_total.label",
+      "default": true
     },
     {
       "type": "checkbox",

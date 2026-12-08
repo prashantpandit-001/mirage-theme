@@ -1,78 +1,20 @@
 {%- doc -%}
-  Quantity selector that respects quantity rules, with the quantity already in the cart and
-  volume pricing (B2B price breaks) for the selected variant. Joins the product form with the
-  form attribute; everything below the label updates when the variant changes.
+  Quantity selector on its own row, for templates saved before the buy buttons block offered
+  quantity beside Add to cart. When this block is in the section, the buy buttons drop their own
+  quantity selector (CSS hides it, product-form.js removes it so only this input is sent).
+  See snippets/quantity-selector.liquid.
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product != blank -%}
   {%- liquid
-    assign variant = product.selected_or_first_available_variant
-    assign rule = variant.quantity_rule
     assign form_id = 'buy-form-' | append: section.id
     assign input_id = 'Quantity-' | append: section.id
   -%}
   <div class="product-quantity field" {{ block.shopify_attributes }}>
     <label class="field__label label" for="{{ input_id }}">{{ 'products.product.quantity.label' | t }}</label>
     <div data-update-key="quantity-{{ block.id }}">
-      <quantity-stepper class="quantity">
-        <button type="button" class="icon-button quantity__button" data-step="-1">
-          {% render 'icon', icon: 'minus' %}
-          <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: title: product.title | escape }}</span>
-        </button>
-        <input
-          class="quantity__input"
-          type="number"
-          id="{{ input_id }}"
-          name="quantity"
-          form="{{ form_id }}"
-          value="{{ rule.min }}"
-          min="{{ rule.min }}"
-          {% if rule.max %}max="{{ rule.max }}"{% endif %}
-          step="{{ rule.increment }}"
-          inputmode="numeric"
-          data-preserve
-        >
-        <button type="button" class="icon-button quantity__button" data-step="1">
-          {% render 'icon', icon: 'plus' %}
-          <span class="visually-hidden">{{ 'products.product.quantity.increase' | t: title: product.title | escape }}</span>
-        </button>
-      </quantity-stepper>
-      {%- if rule.min > 1 or rule.max or rule.increment > 1 -%}
-        <p class="quantity__rules caption">
-          {%- if rule.increment > 1 -%}{{ 'products.product.quantity.multiples_of' | t: quantity: rule.increment }} {% endif -%}
-          {%- if rule.min > 1 -%}{{ 'products.product.quantity.minimum_of' | t: quantity: rule.min }} {% endif -%}
-          {%- if rule.max -%}{{ 'products.product.quantity.maximum_of' | t: quantity: rule.max }}{%- endif -%}
-        </p>
-      {%- endif -%}
-      {%- assign in_cart = cart | item_count_for_variant: variant.id -%}
-      {%- if in_cart > 0 -%}
-        <p class="quantity__rules caption">{{ 'products.product.quantity.in_cart' | t: quantity: in_cart }}</p>
-      {%- endif -%}
-      {%- if variant.quantity_price_breaks.size > 0 -%}
-        <details class="volume-pricing">
-          <summary class="volume-pricing__summary caption">{{ 'products.product.volume_pricing.title' | t }}</summary>
-          <table class="volume-pricing__table caption">
-            <thead>
-              <tr>
-                <th scope="col">{{ 'products.product.volume_pricing.quantity' | t }}</th>
-                <th scope="col">{{ 'products.product.volume_pricing.price' | t }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>{{ rule.min }}+</td>
-                <td>{{ variant.price | money }}</td>
-              </tr>
-              {%- for price_break in variant.quantity_price_breaks -%}
-                <tr>
-                  <td>{{ price_break.minimum_quantity }}+</td>
-                  <td>{{ price_break.price | money }}</td>
-                </tr>
-              {%- endfor -%}
-            </tbody>
-          </table>
-        </details>
-      {%- endif -%}
+      {% render 'quantity-selector', product: product, form_id: form_id, input_id: input_id, part: 'stepper' %}
+      {% render 'quantity-selector', product: product, form_id: form_id, input_id: input_id, part: 'notes' %}
     </div>
   </div>
 {%- endif -%}

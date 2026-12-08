@@ -124,9 +124,10 @@
       "globe": "Globe"
     },
     "picker": {
-      "swatch": "Swatches",
+      "swatch": "Swatch circles",
       "button": "Buttons",
-      "dropdown": "Dropdown"
+      "dropdown": "Dropdown",
+      "swatch_square": "Swatch squares"
     },
     "arrow_scroll": {
       "card": "One card",
@@ -1931,6 +1932,9 @@
         "show_installments": {
           "label": "Show installments",
           "info": "Shows Shop Pay Installments when it is available for the store."
+        },
+        "show_total": {
+          "label": "Show total price when quantity is more than 1"
         }
       }
     },
@@ -1956,6 +1960,26 @@
         },
         "other_style": {
           "label": "Other options style"
+        },
+        "header_buttons": {
+          "content": "Option buttons"
+        },
+        "border_style": {
+          "label": "Option button border style",
+          "options__solid": "Solid",
+          "options__dotted": "Dotted"
+        },
+        "shape": {
+          "label": "Option button shape",
+          "options__theme": "Follow theme button shape",
+          "options__square": "Square",
+          "options__pill": "Pill"
+        },
+        "unavailable": {
+          "label": "Unavailable options",
+          "info": "Sold out options and combinations that do not exist.",
+          "options__strike": "Show crossed out",
+          "options__hide": "Hide"
         }
       }
     },
@@ -1965,6 +1989,10 @@
     "product_buy_buttons": {
       "name": "Buy buttons",
       "settings": {
+        "show_quantity": {
+          "label": "Show quantity selector",
+          "info": "Shown beside the add to cart button. If the section also has a quantity selector block, that block is used instead."
+        },
         "show_dynamic_checkout": {
           "label": "Show dynamic checkout button",
           "info": "Lets customers check out directly with a familiar payment method."
