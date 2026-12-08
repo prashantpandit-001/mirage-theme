@@ -1943,8 +1943,14 @@
           "label": "Text color",
           "info": "Check that the text stays readable on your image."
         },
+        "radius_style": {
+          "label": "Corner radius",
+          "info": "Follow theme uses the button corner radius in Theme settings, Art direction.",
+          "options__theme": "Follow theme",
+          "options__custom": "Custom"
+        },
         "radius": {
-          "label": "Corner radius"
+          "label": "Custom corner radius"
         },
         "thumbnail_size": {
           "label": "Thumbnail size"

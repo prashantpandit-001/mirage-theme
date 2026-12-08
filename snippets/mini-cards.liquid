@@ -1,7 +1,8 @@
 {%- doc -%}
   Wrapper for the mini cards of a hero or a slideshow slide (blocks/_mini-cards.liquid).
   Turns the block's look settings into CSS variables and loads component-mini-cards.css.
-  The cards follow the content alignment and wrap when there is not enough room.
+  The cards follow the content alignment and wrap when there is not enough room. Corners follow
+  the theme's button corner radius unless the block sets a custom radius.
 
   @param {object} settings - The Mini cards block settings
   @param {string} cards - The rendered card blocks
@@ -21,7 +22,7 @@
 {{ 'component-mini-cards.css' | asset_url | stylesheet_tag }}
 <div
   class="mini-cards mini-cards--mobile-{{ settings.mobile_columns | default: '1' }}{{ mobile_class }}"
-  style="--mini-gap: {{ settings.gap }}px; --mini-radius: {{ settings.radius }}px; --mini-thumb: {{ thumb }}px; --mini-bg: {{ settings.background }}; --mini-bg-opacity: {{ opacity }}%; --mini-text: {{ settings.text_color }};{% if settings.blur > 0 %} --mini-blur: blur({{ settings.blur }}px);{% endif %}"
+  style="--mini-gap: {{ settings.gap }}px;{% if settings.radius_style == 'custom' %} --mini-radius: {{ settings.radius }}px;{% endif %} --mini-thumb: {{ thumb }}px; --mini-bg: {{ settings.background }}; --mini-bg-opacity: {{ opacity }}%; --mini-text: {{ settings.text_color }};{% if settings.blur > 0 %} --mini-blur: blur({{ settings.blur }}px);{% endif %}"
   {{ attributes }}
 >
   {{ cards }}

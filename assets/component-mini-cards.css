@@ -1,7 +1,13 @@
 /* Mini cards under the buttons of a hero or slideshow slide (snippets/mini-cards.liquid).
-   Variables: --mini-gap, --mini-radius, --mini-thumb, --mini-bg, --mini-bg-opacity,
-   --mini-text and --mini-blur (left out when the blur is 0). Up to three cards show. */
+   Variables: --mini-gap, --mini-thumb, --mini-bg, --mini-bg-opacity, --mini-text,
+   --mini-blur (left out when the blur is 0) and --mini-radius (only with a custom radius).
+   Up to three cards show.
+   Corners: the theme's button corner radius (--radius-button) unless a custom radius is set,
+   with 12px as a last resort. The thumbnail sits inside the card padding, so its radius is
+   the card radius minus that padding, never below 0. */
 .mini-cards {
+  --mini-card-radius: var(--mini-radius, var(--radius-button, 12px));
+  --mini-pad: 0.5rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: var(--align, flex-start);
@@ -27,9 +33,9 @@
   inline-size: 100%;
   max-inline-size: 18rem;
   min-block-size: 2.75rem;
-  padding: 0.5rem;
+  padding: var(--mini-pad);
   padding-inline-end: 1rem;
-  border-radius: var(--mini-radius);
+  border-radius: var(--mini-card-radius);
   background-color: color-mix(in srgb, var(--mini-bg) var(--mini-bg-opacity), transparent);
   -webkit-backdrop-filter: var(--mini-blur, none);
   backdrop-filter: var(--mini-blur, none);
@@ -43,6 +49,7 @@ a.mini-card:hover {
   background-color: color-mix(in srgb, var(--mini-bg) calc(var(--mini-bg-opacity) + 12%), transparent);
 }
 
+/* The outline follows the card's border-radius, so the ring matches the corners. */
 a.mini-card:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -55,7 +62,7 @@ a.mini-card:focus-visible {
   inline-size: var(--mini-thumb);
   block-size: var(--mini-thumb);
   overflow: hidden;
-  border-radius: max(calc(var(--mini-radius) - 0.25rem), 0px);
+  border-radius: max(calc(var(--mini-card-radius) - var(--mini-pad)), 0px);
   background-color: rgb(255 255 255 / 0.2);
 }
 
