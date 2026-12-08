@@ -4,13 +4,21 @@
   - stacked: every image in one or two columns on desktop, a swipe gallery on mobile
   - swipe: compact swipe gallery (quick view)
   On mobile, dots can replace the thumbnails (rail) or the counter (stacked).
-  The selected variant's media is shown first. Loads media-gallery.js.
+
+  Color filter: with color_names set, each slide is tagged with the colors it belongs to
+  (data-colors="|red|navy|"): the colors of the variants that use it as their image, and the
+  color values found in its alt text. Only the selected color's media shows, plus media
+  without a color (shared) when show_shared is on; with no match, everything shows. The
+  selected variant's media comes first. media-gallery.js repeats this on variant change.
+
+  Full-screen viewer (lightbox): every media item, one at a time, with a counter, previous
+  and next, optional thumbnails, zoom and pan, video and 3D. Loads media-gallery.js.
 
   @param {product} product - The product
   @param {string} section_id - The section id, used for unique ids and variant events
   @param {string} [layout] - rail, stacked or swipe. Default rail.
   @param {boolean} [priority] - Load the first image as the LCP image
-  @param {boolean} [lightbox] - Allow opening images full screen. Default true.
+  @param {boolean} [lightbox] - Allow opening media full screen. Default true.
   @param {string} [ratio] - portrait, square or adapt. Default portrait.
   @param {string} [thumb_position] - Rail layout: left, right or below. Default left.
   @param {string} [columns] - Stacked layout: '1' or '2' columns on desktop. Default 1.
@@ -18,7 +26,9 @@
   @param {number} [width] - Share of the page the gallery takes on desktop, in percent. Default 60.
   @param {number} [zoom] - Hover zoom level (1.5 to 3) for mouse users; 0 or empty for none
   @param {boolean} [arrows] - Previous and next arrows on the main image (rail layout, and the mobile swipe gallery)
-  @param {object} [settings] - Section settings for the arrows: arrow_style, arrow_button_style, arrow_shape, arrow_size, arrows_on_hover, gallery_loop
+  @param {string} [color_names] - Comma-separated option names that count as color; empty turns the color filter off
+  @param {boolean} [show_shared] - With the color filter, also show media that belongs to no color
+  @param {object} [settings] - Section settings: arrow_style, arrow_button_style, arrow_shape, arrow_size, arrows_on_hover, gallery_loop, lightbox_background, lightbox_thumbnails, lightbox_expand_button
 {%- enddoc -%}
 {%- liquid
   assign layout = layout | default: 'rail'
@@ -34,23 +44,107 @@
     assign column_count = 2
   endif
   assign width = width | default: 60
+  if lightbox == false
+    assign use_lightbox = false
+  else
+    assign use_lightbox = true
+  endif
+  assign lightbox_background = settings.lightbox_background
+  unless lightbox_background == 'white' or lightbox_background == 'black'
+    assign lightbox_background = 'scheme'
+  endunless
+  assign lightbox_thumbs = true
+  if settings.lightbox_thumbnails == false
+    assign lightbox_thumbs = false
+  endif
+
+  assign variant = product.selected_or_first_available_variant
+  assign track_id = 'gallery-track-' | append: section_id
+  assign lightbox_id = 'Lightbox-' | append: section_id
+
+  # ---------- Color filter ----------
+  assign color_index = -1
+  if color_names != blank
+    assign wanted = ','
+    assign names = color_names | split: ','
+    for name in names
+      assign wanted = wanted | append: name | strip | downcase | append: ','
+    endfor
+    for option in product.options_with_values
+      assign option_key = option.name | strip | downcase | prepend: ',' | append: ','
+      if wanted contains option_key
+        assign color_index = forloop.index0
+        break
+      endif
+    endfor
+  endif
+
+  # media_tags: ";<media id>=|color|color|" for every media item; "|" alone means shared.
+  assign media_tags = ';'
+  assign filtering = false
+  if color_index >= 0
+    assign color_values = product.options_with_values[color_index].values
+    assign selected_key = variant.options[color_index] | downcase | prepend: '|' | append: '|'
+    assign variant_pairs = '|'
+    for item in product.variants
+      if item.featured_media
+        assign item_color = item.options[color_index] | downcase
+        assign variant_pairs = variant_pairs | append: item.featured_media.id | append: ':' | append: item_color | append: '|'
+      endif
+    endfor
+    assign matched = 0
+    for media in product.media
+      assign tags = '|'
+      assign alt = media.alt | downcase
+      for value in color_values
+        assign color = value.name | downcase
+        assign pair = '|' | append: media.id | append: ':' | append: color | append: '|'
+        if variant_pairs contains pair or alt contains color
+          assign tags = tags | append: color | append: '|'
+        endif
+      endfor
+      if tags contains selected_key
+        assign matched = matched | plus: 1
+      endif
+      assign media_tags = media_tags | append: media.id | append: '=' | append: tags | append: ';'
+    endfor
+    if matched > 0
+      assign filtering = true
+    endif
+  endif
+
+  # visible_ids: ",<id>,<id>," for the media that shows now.
+  assign visible_ids = ','
+  assign visible_count = 0
+  for media in product.media
+    assign show = true
+    if filtering
+      assign tag_key = ';' | append: media.id | append: '='
+      assign tags = media_tags | split: tag_key | last | split: ';' | first
+      unless tags contains selected_key or show_shared and tags == '|'
+        assign show = false
+      endunless
+    endif
+    if show
+      assign visible_ids = visible_ids | append: media.id | append: ','
+      assign visible_count = visible_count | plus: 1
+    endif
+  endfor
+
+  assign featured = variant.featured_media | default: product.featured_media
+  assign featured_key = ',' | append: featured.id | append: ','
+  unless visible_ids contains featured_key
+    assign featured = nil
+  endunless
+
   assign show_arrows = false
-  if arrows and product.media.size > 1 and layout != 'swipe'
+  if arrows and visible_count > 1 and layout != 'swipe'
     assign show_arrows = true
   endif
   assign loop = false
   if show_arrows and settings.gallery_loop
     assign loop = true
   endif
-  if lightbox == false
-    assign use_lightbox = false
-  else
-    assign use_lightbox = true
-  endif
-  assign featured = product.selected_or_first_available_variant.featured_media | default: product.featured_media
-  assign track_id = 'gallery-track-' | append: section_id
-  assign lightbox_id = 'Lightbox-' | append: section_id
-  assign media_count = product.media.size
 
   assign desktop_vw = width | divided_by: column_count
   case layout
@@ -61,42 +155,140 @@
   endcase
 -%}
 <media-viewer
-  class="gallery gallery--{{ layout }}{% if layout == 'rail' %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if mobile_dots and media_count > 1 %} gallery--dots{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}"
+  class="gallery gallery--{{ layout }}{% if layout == 'rail' %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if mobile_dots and product.media.size > 1 %} gallery--dots{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}"
   {% if zoom > 1 %}data-zoom-level="{{ zoom }}"{% endif %}
   {% if loop %}data-loop{% endif %}
+  {% if color_index >= 0 %}
+    data-color-index="{{ color_index }}"
+    data-color="{{ selected_key | remove: '|' | escape }}"
+    {% if show_shared %}data-show-shared{% endif %}
+  {% endif %}
   data-section="{{ section_id }}"
+  data-item-label="{{ 'products.product.media.show_item' | t: index: '[index]', count: '[count]' }}"
   {% if use_lightbox %}data-lightbox="{{ lightbox_id }}"{% endif %}
 >
-  {%- if media_count == 0 -%}
+  {%- if product.media.size == 0 -%}
     <div class="gallery__viewport">
       <div class="gallery__placeholder media ratio-{{ ratio }}">
         {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
       </div>
     </div>
   {%- else -%}
-    {%- if layout == 'rail' and media_count > 1 -%}
-      <ul class="gallery__thumbs" role="list" data-thumbs aria-label="{{ 'products.product.media.thumbnails' | t }}">
-{%- assign position = 0 -%}
-        {%- for pass in (1..2) -%}
-          {%- for media in product.media -%}
-            {%- if pass == 1 and media.id != featured.id -%}{%- continue -%}{%- endif -%}
-            {%- if pass == 2 and media.id == featured.id -%}{%- continue -%}{%- endif -%}
-            {%- assign position = position | plus: 1 -%}
-            {%- assign index0 = position | minus: 1 -%}
-          <li>
+    {%- liquid
+      # One pass builds the thumbnails, slides and viewer items in the same order: the
+      # featured media first, then the rest in product order. Hidden (filtered out) items stay
+      # in the markup with data-index -1, so the script can bring them back without a request.
+      assign thumbs_html = ''
+      assign slides_html = ''
+      assign viewer_html = ''
+      assign viewer_thumbs_html = ''
+      assign position = 0
+      assign order = 0
+    -%}
+    {%- for pass in (1..2) -%}
+      {%- for media in product.media -%}
+        {%- liquid
+          if pass == 1 and media.id != featured.id
+            continue
+          endif
+          if pass == 2 and media.id == featured.id
+            continue
+          endif
+          assign media_key = ',' | append: media.id | append: ','
+          assign visible = false
+          assign index0 = -1
+          if visible_ids contains media_key
+            assign visible = true
+            assign position = position | plus: 1
+            assign index0 = position | minus: 1
+          endif
+          assign tag_key = ';' | append: media.id | append: '='
+          assign tags = media_tags | split: tag_key | last | split: ';' | first
+          if color_index < 0
+            assign tags = ''
+          endif
+          assign is_priority = false
+          if position == 1 and visible and priority
+            assign is_priority = true
+          endif
+          capture media_label
+            if media.media_type == 'model'
+              echo 'products.product.media.view_model' | t
+            else
+              echo 'products.product.media.play_video' | t
+            endif
+          endcapture
+          assign order = order | plus: 1
+        -%}
+        {%- capture thumb -%}
+          <li data-media-id="{{ media.id }}"{% unless visible %} hidden{% endunless %}>
             <button
               type="button"
               class="gallery__thumb media ratio-{{ ratio }}"
               data-thumb="{{ index0 }}"
               aria-controls="{{ track_id }}"
-              {% if position == 1 %}aria-current="true"{% endif %}
+              aria-label="{{ 'products.product.media.show_item' | t: index: position, count: visible_count }}"
+              {% if visible and position == 1 %}aria-current="true"{% endif %}
             >
               {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', sizes: '5rem', widths: '80, 160', alt: '' }}
-              <span class="visually-hidden">{{ 'products.product.media.show_item' | t: index: position, count: media_count }}</span>
             </button>
           </li>
-          {%- endfor -%}
-        {%- endfor -%}
+        {%- endcapture -%}
+        {%- capture slide -%}
+          <li
+            class="gallery__slide{% if visible and position == 1 %} is-active{% endif %}"
+            data-media-id="{{ media.id }}"
+            data-index="{{ index0 }}"
+            data-order="{{ order }}"
+            data-media-type="{{ media.media_type }}"
+            {% if color_index >= 0 %}data-colors="{{ tags | escape }}"{% endif %}
+            {% unless visible %}hidden{% endunless %}
+          >
+            <div
+              class="gallery__media media ratio-{{ ratio }}"
+              {% if ratio == 'adapt' %}style="--ratio: {{ media.aspect_ratio | default: 0.8 }};"{% endif %}
+            >
+              {% render 'product-media', media: media, sizes: sizes, priority: is_priority, label: media_label %}
+            </div>
+            {%- if use_lightbox and media.media_type == 'image' -%}
+              <button type="button" class="gallery__zoom" data-zoom aria-haspopup="dialog">
+                <span class="visually-hidden">{{ 'products.product.media.open_viewer' | t }}</span>
+              </button>
+            {%- endif -%}
+          </li>
+        {%- endcapture -%}
+        {%- capture viewer_item -%}
+          <li class="lightbox__item" data-media-id="{{ media.id }}" data-media-type="{{ media.media_type }}"{% unless visible %} hidden{% endunless %}>
+            {%- if media.media_type == 'image' -%}
+              <div class="lightbox__frame">
+                {{ media | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '1080, 1600, 2048, 2400', class: 'lightbox__image', draggable: 'false' }}
+              </div>
+            {%- else -%}
+              <div class="lightbox__frame lightbox__frame--media media" style="--ratio: {{ media.aspect_ratio | default: 1 }};">
+                {% render 'product-media', media: media, sizes: '(min-width: 990px) 70vw, 100vw', label: media_label %}
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endcapture -%}
+        {%- capture viewer_thumb -%}
+          <li data-media-id="{{ media.id }}"{% unless visible %} hidden{% endunless %}>
+            <button type="button" class="lightbox__thumb media" data-viewer-thumb aria-label="{{ 'products.product.media.show_item' | t: index: position, count: visible_count }}">
+              {{ media.preview_image | image_url: width: 120 | image_tag: loading: 'lazy', sizes: '3.5rem', widths: '60, 120', alt: '' }}
+            </button>
+          </li>
+        {%- endcapture -%}
+        {%- liquid
+          assign thumbs_html = thumbs_html | append: thumb
+          assign slides_html = slides_html | append: slide
+          assign viewer_html = viewer_html | append: viewer_item
+          assign viewer_thumbs_html = viewer_thumbs_html | append: viewer_thumb
+        -%}
+      {%- endfor -%}
+    {%- endfor -%}
+
+    {%- if layout == 'rail' and product.media.size > 1 -%}
+      <ul class="gallery__thumbs" role="list" data-thumbs aria-label="{{ 'products.product.media.thumbnails' | t }}"{% if visible_count < 2 %} hidden{% endif %}>
+        {{- thumbs_html -}}
       </ul>
     {%- endif -%}
 
@@ -108,46 +300,7 @@
         tabindex="0"
         aria-label="{{ 'products.product.media.gallery' | t: title: product.title | escape }}"
       >
-{%- assign position = 0 -%}
-        {%- for pass in (1..2) -%}
-          {%- for media in product.media -%}
-            {%- if pass == 1 and media.id != featured.id -%}{%- continue -%}{%- endif -%}
-            {%- if pass == 2 and media.id == featured.id -%}{%- continue -%}{%- endif -%}
-            {%- assign position = position | plus: 1 -%}
-            {%- assign index0 = position | minus: 1 -%}
-          {%- liquid
-            assign is_priority = false
-            if position == 1 and priority
-              assign is_priority = true
-            endif
-            capture media_label
-              if media.media_type == 'model'
-                echo 'products.product.media.view_model' | t
-              else
-                echo 'products.product.media.play_video' | t
-              endif
-            endcapture
-          -%}
-          <li
-            class="gallery__slide{% if position == 1 %} is-active{% endif %}"
-            data-media-id="{{ media.id }}"
-            data-index="{{ index0 }}"
-            data-media-type="{{ media.media_type }}"
-          >
-            <div
-              class="gallery__media media ratio-{{ ratio }}"
-              {% if ratio == 'adapt' %}style="--ratio: {{ media.aspect_ratio | default: 0.8 }};"{% endif %}
-            >
-              {% render 'product-media', media: media, sizes: sizes, priority: is_priority, label: media_label %}
-            </div>
-            {%- if use_lightbox and media.media_type == 'image' -%}
-              <button type="button" class="gallery__zoom" data-zoom="{{ index0 }}" aria-haspopup="dialog">
-                <span class="visually-hidden">{{ 'products.product.media.open_zoom' | t: index: position, count: media_count }}</span>
-              </button>
-            {%- endif -%}
-          </li>
-          {%- endfor -%}
-        {%- endfor -%}
+        {{- slides_html -}}
       </ul>
 
       {%- if show_arrows -%}
@@ -164,50 +317,69 @@
         </div>
       {%- endif -%}
 
-      {%- if media_count > 1 -%}
-        <p class="gallery__counter caption" aria-hidden="true">
-          <span data-gallery-current>1</span> / {{ media_count }}
+      {%- if use_lightbox and settings.lightbox_expand_button -%}
+        <button type="button" class="icon-button gallery__expand" data-expand aria-haspopup="dialog">
+          {% render 'icon', icon: 'expand' %}
+          <span class="visually-hidden">{{ 'products.product.media.open_viewer' | t }}</span>
+        </button>
+      {%- endif -%}
+
+      {%- if product.media.size > 1 -%}
+        <p class="gallery__counter caption" aria-hidden="true"{% if visible_count < 2 %} hidden{% endif %}>
+          <span data-gallery-current>1</span> / <span data-gallery-total>{{ visible_count }}</span>
         </p>
       {%- endif -%}
     </div>
 
-    {%- if mobile_dots and media_count > 1 -%}
-      <div class="gallery__dots">
+    {%- if mobile_dots and product.media.size > 1 -%}
+      <div class="gallery__dots"{% if visible_count < 2 %} hidden{% endif %}>
         {%- for media in product.media -%}
           <button
             type="button"
             class="gallery__dot"
             data-thumb="{{ forloop.index0 }}"
             aria-controls="{{ track_id }}"
-            aria-label="{{ 'accessibility.go_to_item' | t: index: forloop.index, count: media_count }}"
+            aria-label="{{ 'products.product.media.show_item' | t: index: forloop.index, count: visible_count }}"
             {% if forloop.first %}aria-current="true"{% endif %}
+            {% if forloop.index > visible_count %}hidden{% endif %}
           ></button>
         {%- endfor -%}
       </div>
     {%- endif -%}
 
     {%- if use_lightbox -%}
-      <dialog id="{{ lightbox_id }}" class="lightbox" aria-label="{{ 'products.product.media.zoom_label' | t | escape }}">
-        <button type="button" class="icon-button lightbox__close" data-dialog-close autofocus>
-          {% render 'icon', icon: 'close' %}
-          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
-        </button>
-        <ul class="lightbox__list" role="list" tabindex="0">
-{%- assign position = 0 -%}
-        {%- for pass in (1..2) -%}
-          {%- for media in product.media -%}
-            {%- if pass == 1 and media.id != featured.id -%}{%- continue -%}{%- endif -%}
-            {%- if pass == 2 and media.id == featured.id -%}{%- continue -%}{%- endif -%}
-            {%- assign position = position | plus: 1 -%}
-            {%- assign index0 = position | minus: 1 -%}
-            {%- if media.media_type == 'image' -%}
-              <li class="lightbox__item" data-index="{{ index0 }}">
-                {{ media | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '1080, 1600, 2400', class: 'lightbox__image' }}
-              </li>
-            {%- endif -%}
-          {%- endfor -%}
-        {%- endfor -%}
+      <dialog
+        id="{{ lightbox_id }}"
+        class="lightbox lightbox--{{ lightbox_background }}{% if lightbox_thumbs %} lightbox--thumbs{% endif %}"
+        aria-label="{{ 'products.product.media.zoom_label' | t | escape }}"
+        aria-modal="true"
+        data-lightbox-dialog
+      >
+        <div class="lightbox__bar">
+          <p class="lightbox__counter caption" aria-live="polite">
+            <span data-viewer-current>1</span> / <span data-viewer-total>{{ visible_count }}</span>
+          </p>
+          <button type="button" class="icon-button lightbox__close" data-dialog-close autofocus>
+            {% render 'icon', icon: 'close' %}
+            <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+          </button>
+        </div>
+        <ul class="lightbox__stage" role="list" data-viewer-stage>
+          {{- viewer_html -}}
         </ul>
+        <button type="button" class="icon-button lightbox__nav lightbox__nav--prev" data-viewer-prev>
+          {% render 'icon', icon: 'chevron-left' %}
+          <span class="visually-hidden">{{ 'accessibility.previous_slide' | t }}</span>
+        </button>
+        <button type="button" class="icon-button lightbox__nav lightbox__nav--next" data-viewer-next>
+          {% render 'icon', icon: 'chevron-right' %}
+          <span class="visually-hidden">{{ 'accessibility.next_slide' | t }}</span>
+        </button>
+        {%- if lightbox_thumbs and product.media.size > 1 -%}
+          <ul class="lightbox__thumbs" role="list" aria-label="{{ 'products.product.media.thumbnails' | t }}" data-viewer-thumbs>
+            {{- viewer_thumbs_html -}}
+          </ul>
+        {%- endif -%}
       </dialog>
     {%- endif -%}
   {%- endif -%}

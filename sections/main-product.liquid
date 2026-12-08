@@ -32,10 +32,14 @@
       assign media_width = 60
   endcase
 
-  # Zoom: "Click to open full screen" turns the full-screen viewer on by itself.
+  # Zoom: an older saved "lightbox" zoom value means no hover zoom with the viewer on.
   assign use_lightbox = ss.enable_lightbox
   if ss.image_zoom == 'lightbox'
     assign use_lightbox = true
+  endif
+  assign color_names = ''
+  if ss.filter_by_color
+    assign color_names = ss.color_option_names | default: 'Color'
   endif
   assign zoom_level = 0
   if ss.image_zoom == 'hover'
@@ -66,6 +70,8 @@
         lightbox: use_lightbox,
         zoom: zoom_level,
         arrows: ss.show_arrows,
+        color_names: color_names,
+        show_shared: ss.show_shared_media,
         settings: ss,
         thumb_position: ss.thumb_position,
         columns: ss.stacked_columns,
@@ -217,8 +223,7 @@
       "info": "t:sections.main_product.settings.image_zoom.info",
       "options": [
         { "value": "none", "label": "t:sections.main_product.settings.image_zoom.options__1.label" },
-        { "value": "hover", "label": "t:sections.main_product.settings.image_zoom.options__2.label" },
-        { "value": "lightbox", "label": "t:sections.main_product.settings.image_zoom.options__3.label" }
+        { "value": "hover", "label": "t:sections.main_product.settings.image_zoom.options__2.label" }
       ],
       "default": "hover"
     },
@@ -233,7 +238,25 @@
       "default": 2,
       "visible_if": "{{ section.settings.image_zoom == 'hover' }}"
     },
-    { "type": "checkbox", "id": "enable_lightbox", "label": "t:sections.main_product.settings.enable_lightbox.label", "default": true, "visible_if": "{{ section.settings.image_zoom != 'lightbox' }}" },
+    { "type": "checkbox", "id": "enable_lightbox", "label": "t:sections.main_product.settings.enable_lightbox.label", "default": true },
+    {
+      "type": "select",
+      "id": "lightbox_background",
+      "label": "t:sections.main_product.settings.lightbox_background.label",
+      "options": [
+        { "value": "scheme", "label": "t:sections.main_product.settings.lightbox_background.options__1.label" },
+        { "value": "white", "label": "t:sections.main_product.settings.lightbox_background.options__2.label" },
+        { "value": "black", "label": "t:sections.main_product.settings.lightbox_background.options__3.label" }
+      ],
+      "default": "scheme",
+      "visible_if": "{{ section.settings.enable_lightbox }}"
+    },
+    { "type": "checkbox", "id": "lightbox_thumbnails", "label": "t:sections.main_product.settings.lightbox_thumbnails.label", "default": true, "visible_if": "{{ section.settings.enable_lightbox }}" },
+    { "type": "checkbox", "id": "lightbox_expand_button", "label": "t:sections.main_product.settings.lightbox_expand_button.label", "info": "t:sections.main_product.settings.lightbox_expand_button.info", "default": false, "visible_if": "{{ section.settings.enable_lightbox }}" },
+    { "type": "header", "content": "t:sections.main_product.settings.header_color_filter" },
+    { "type": "checkbox", "id": "filter_by_color", "label": "t:sections.main_product.settings.filter_by_color.label", "info": "t:sections.main_product.settings.filter_by_color.info", "default": true },
+    { "type": "text", "id": "color_option_names", "label": "t:sections.main_product.settings.color_option_names.label", "info": "t:sections.main_product.settings.color_option_names.info", "default": "Color, Colour", "visible_if": "{{ section.settings.filter_by_color }}" },
+    { "type": "checkbox", "id": "show_shared_media", "label": "t:sections.main_product.settings.show_shared_media.label", "info": "t:sections.main_product.settings.show_shared_media.info", "default": true, "visible_if": "{{ section.settings.filter_by_color }}" },
     { "type": "header", "content": "t:sections.main_product.settings.header_arrows" },
     { "type": "checkbox", "id": "show_arrows", "label": "t:labels.show_arrows", "info": "t:sections.main_product.settings.show_arrows.info", "default": false },
     { "type": "checkbox", "id": "arrows_on_hover", "label": "t:sections.main_product.settings.arrows_on_hover.label", "default": false, "visible_if": "{{ section.settings.show_arrows }}" },

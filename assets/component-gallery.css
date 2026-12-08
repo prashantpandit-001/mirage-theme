@@ -363,60 +363,240 @@
   background: var(--color-surface);
 }
 
-/* Lightbox */
+/* ---------- Full-screen viewer (media-lightbox.js) ----------
+   Bar (counter, close), the stage with one media item at a time, and optional thumbnails.
+   Background: the color scheme, white or black (lightbox--white / lightbox--black). */
 .lightbox {
-  width: 100vw;
+  --viewer-bg: var(--color-background);
+  --viewer-fg: var(--color-foreground);
+  inset: 0;
+  width: 100%;
   max-width: none;
-  height: 100svh;
+  height: 100dvh;
   max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--color-background);
-  color: var(--color-foreground);
+  overflow: hidden;
+  background: var(--viewer-bg);
+  color: var(--viewer-fg);
 }
 
-.lightbox::backdrop {
-  background: var(--color-background);
+.lightbox--white {
+  --viewer-bg: #fff;
+  --viewer-fg: #1f1a1b;
+}
+
+.lightbox--black {
+  --viewer-bg: #000;
+  --viewer-fg: #fff;
 }
 
 .lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   animation: fade-in var(--motion-duration) var(--motion-ease);
 }
 
-.lightbox__close {
-  position: fixed;
-  inset-block-start: 1rem;
-  inset-inline-end: 1rem;
-  z-index: 1;
-  background: var(--color-background);
+.lightbox::backdrop {
+  background: transparent;
 }
 
-.lightbox__list {
+.lightbox .icon-button {
+  color: inherit;
+  background: none;
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem var(--page-margin);
+}
+
+.lightbox__counter {
+  margin: 0;
+  color: inherit;
+}
+
+.lightbox__stage {
+  position: relative;
   display: grid;
-  gap: 1rem;
-  height: 100%;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-y: auto;
+  overflow: hidden;
+  touch-action: none;
 }
 
 .lightbox__item {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  min-height: 0;
+  padding: 0 clamp(3.5rem, 7vw, 6rem);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.lightbox__item.is-current {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox__frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
 }
 
 .lightbox__image {
-  width: auto;
   max-width: 100%;
+  max-height: 100%;
+  width: auto;
   height: auto;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.lightbox__item.is-zoomed .lightbox__image {
+  cursor: grab;
+}
+
+.lightbox__stage.is-dragging .lightbox__image {
+  cursor: grabbing;
+}
+
+/* Video and 3D keep their own shape inside the stage. */
+.lightbox__frame--media {
+  width: min(100%, calc((100dvh - 9rem) * var(--ratio)));
+  height: auto;
+}
+
+.lightbox__nav {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 2;
+  translate: 0 -50%;
+}
+
+.lightbox__nav--prev {
+  inset-inline-start: 0.5rem;
+}
+
+.lightbox__nav--next {
+  inset-inline-end: 0.5rem;
+}
+
+[dir='rtl'] .lightbox__nav svg {
+  transform: scaleX(-1);
+}
+
+.lightbox--single .lightbox__nav,
+.lightbox--single .lightbox__thumbs {
+  display: none;
+}
+
+.lightbox__thumbs {
+  display: flex;
+  justify-content: safe center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem var(--page-margin);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lightbox__thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.lightbox__thumb {
+  display: block;
+  width: 3.5rem;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.lightbox__thumb:hover,
+.lightbox__thumb[aria-current='true'] {
+  opacity: 1;
+}
+
+.lightbox__thumb[aria-current='true'] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.lightbox__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox__item {
+    transition: opacity 0.3s var(--motion-ease), visibility 0s 0.3s;
+  }
+
+  .lightbox__item.is-current {
+    transition: opacity 0.3s var(--motion-ease);
+  }
+
+  .lightbox__image {
+    transition: transform 0.3s var(--motion-ease);
+  }
+
+  .lightbox__stage.is-dragging .lightbox__image {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lightbox[open] {
     animation: none;
   }
+}
+
+@media (max-width: 749px) {
+  .lightbox__item {
+    padding: 0;
+  }
+
+  .lightbox__nav {
+    inset-block-start: auto;
+    inset-block-end: 0.5rem;
+    translate: none;
+  }
+}
+
+/* ---------- Expand button and the color change fade ---------- */
+.gallery__expand {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+}
+
+.gallery__viewport,
+.gallery__thumbs,
+.gallery__dots {
+  transition: opacity 0.16s var(--motion-ease);
+}
+
+.gallery.is-changing :is(.gallery__viewport, .gallery__thumbs, .gallery__dots) {
+  opacity: 0;
 }
 
 /* "View in your space": Shopify XR removes data-shopify-xr-hidden on AR-capable devices. */

@@ -1275,15 +1275,12 @@
         },
         "image_zoom": {
           "label": "Image zoom",
-          "info": "Hover zoom works with a mouse. On touch screens a tap opens the image full screen.",
+          "info": "Hover zoom works with a mouse. On touch screens, a tap opens the full-screen viewer when it is on.",
           "options__1": {
             "label": "None"
           },
           "options__2": {
             "label": "Hover zoom"
-          },
-          "options__3": {
-            "label": "Click to open full screen"
           }
         },
         "zoom_level": {
@@ -1305,6 +1302,38 @@
         "header_page": "Page",
         "enable_lightbox": {
           "label": "Open images in full screen"
+        },
+        "lightbox_background": {
+          "label": "Viewer background",
+          "options__1": {
+            "label": "Color scheme"
+          },
+          "options__2": {
+            "label": "White"
+          },
+          "options__3": {
+            "label": "Black"
+          }
+        },
+        "lightbox_thumbnails": {
+          "label": "Show thumbnails in the viewer"
+        },
+        "lightbox_expand_button": {
+          "label": "Show expand button",
+          "info": "A small button on the image that opens the viewer. Clicking the image opens it too."
+        },
+        "header_color_filter": "Color filter",
+        "filter_by_color": {
+          "label": "Filter gallery by selected color",
+          "info": "Shows only the media of the chosen color. A media item belongs to a color when it is the image of a variant in that color (assign it in the variant editor), or when its alt text contains the color name, for example \"Red\" or \"color: red\". Media with no color is shared. When nothing matches, every media item shows."
+        },
+        "color_option_names": {
+          "label": "Color option names",
+          "info": "Separate names with commas. Add the option name in each language your store uses, for example \"Color, Colour, Couleur\"."
+        },
+        "show_shared_media": {
+          "label": "Show shared media with every color",
+          "info": "Shared media has no color in its alt text and is not the image of any variant, such as a detail or packaging shot."
         },
         "sticky_info": {
           "label": "Keep product information visible while scrolling"

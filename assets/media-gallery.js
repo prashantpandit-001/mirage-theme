@@ -8,9 +8,13 @@
  * - Hover zoom for mouse users (data-zoom-level): the image grows inside its frame and follows
  *   the pointer; its sizes attribute is raised on the first hover, so the browser fetches a
  *   sharper file only then.
- * - Shows the selected variant's media on `theme:variant-change`
+ * - On `theme:variant-change`: with the color filter (data-color-index) and a new color, only that
+ *   color's media shows (see snippets/product-media-gallery.liquid for the rules), the variant's
+ *   media first; the slides, thumbnails, dots, counter, arrows and the viewer follow, with a
+ *   short fade. Otherwise the gallery moves to the variant's media.
  * - Registers 3D models with Shopify XR for the "View in your space" button
- * - Full-screen lightbox in a native <dialog> (focus is trapped by showModal and restored on close)
+ * - Opens the full-screen viewer (media-lightbox.js, loaded on first use) from an image or the
+ *   expand button, at the shown media
  * - Pauses videos that scroll out of view
  * Video and 3D models are handled by <poster-media>.
  */
@@ -49,17 +53,18 @@ class MediaViewer extends HTMLElement {
       this.resizer.observe(this.thumbs);
     }
 
-    this.querySelectorAll('[data-zoom]').forEach((button) => {
-      button.addEventListener('click', () => this.openLightbox(Number(button.getAttribute('data-zoom')), button), { signal });
-    });
+    this.addEventListener('click', (event) => {
+      const button = /** @type {HTMLElement} */ (event.target).closest('[data-zoom], [data-expand]');
+      if (!button) return;
+      const slide = button.closest('[data-index]');
+      this.openLightbox(slide ? Number(slide.getAttribute('data-index')) : (this.activeIndex ?? 0), button);
+    }, { signal });
 
     document.addEventListener(
       'theme:variant-change',
       (event) => {
         const detail = /** @type {CustomEvent} */ (event).detail;
-        if (detail?.sectionId !== this.dataset.section) return;
-        const mediaId = detail.variant?.featured_media?.id;
-        if (mediaId) this.showMedia(String(mediaId));
+        if (detail?.sectionId === this.dataset.section && detail.variant) this.onVariant(detail.variant);
       },
       { signal }
     );
@@ -74,7 +79,7 @@ class MediaViewer extends HTMLElement {
       },
       { threshold: 0.6 }
     );
-    this.slides.forEach((slide) => this.observer?.observe(slide));
+    this.allSlides.forEach((slide) => this.observer?.observe(slide));
   }
 
   /** Registers 3D models with Shopify XR so "View in your space" works on AR-capable devices. */
@@ -120,7 +125,7 @@ class MediaViewer extends HTMLElement {
     const level = Number(this.dataset.zoomLevel);
     if (!(level > 1) || prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     this.style.setProperty('--zoom-scale', String(level));
-    for (const slide of this.slides) {
+    for (const slide of this.allSlides) {
       const frame = slide.querySelector('.gallery__media');
       const image = frame?.querySelector('img');
       if (slide.dataset.mediaType !== 'image' || !frame || !image) continue;
@@ -177,9 +182,14 @@ class MediaViewer extends HTMLElement {
     if (top || left) list.scrollBy({ top, left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
-  /** @returns {HTMLElement[]} */
-  get slides() {
+  /** Every slide, shown or filtered out. @returns {HTMLElement[]} */
+  get allSlides() {
     return /** @type {HTMLElement[]} */ ([...(this.track?.children || [])]);
+  }
+
+  /** The slides that show now. @returns {HTMLElement[]} */
+  get slides() {
+    return this.allSlides.filter((slide) => !slide.hidden);
   }
 
   get isSwipe() {
@@ -200,23 +210,121 @@ class MediaViewer extends HTMLElement {
     this.setActive(index);
   }
 
-  /** @param {string} mediaId */
-  showMedia(mediaId) {
-    const slide = this.slides.find((element) => element.getAttribute('data-media-id') === mediaId);
-    if (!slide || !this.track) return;
-    if (this.isSwipe) {
-      this.goTo(Number(slide.getAttribute('data-index')));
-    } else if (slide !== this.track.firstElementChild) {
-      // Stacked layout: bring the variant image to the top instead of scrolling the page.
-      this.track.prepend(slide);
+  /** @param {{ id: number, options?: string[], featured_media?: { id: number } }} variant */
+  onVariant(variant) {
+    const featured = variant.featured_media ? String(variant.featured_media.id) : '';
+    const colorIndex = this.dataset.colorIndex;
+    if (colorIndex !== undefined) {
+      const color = String(variant.options?.[Number(colorIndex)] ?? '').toLowerCase();
+      if (color !== this.dataset.color) {
+        this.dataset.color = color;
+        this.filter(color, featured);
+        return;
+      }
     }
+    if (featured) this.showMedia(featured);
+  }
+
+  /**
+   * Shows one color's media: tagged with that color, plus shared media when allowed;
+   * everything when no media has the color.
+   * @param {string} color
+   * @param {string} featured Media id to show first
+   */
+  filter(color, featured) {
+    const key = `|${color}|`;
+    const tags = (/** @type {HTMLElement} */ slide) => slide.dataset.colors || '|';
+    const all = this.allSlides;
+    const shared = this.hasAttribute('data-show-shared');
+    const matched = all.filter((slide) => tags(slide).includes(key));
+    const shown = matched.length ? all.filter((slide) => tags(slide).includes(key) || (shared && tags(slide) === '|')) : all;
+    const order = [...all].sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order)).map((slide) => slide.dataset.mediaId || '');
+    this.fade(() => this.arrange(order, new Set(shown.map((slide) => slide.dataset.mediaId || '')), featured));
+  }
+
+  /** Brings a variant's media into view (or to the top of the stacked layout). @param {string} mediaId */
+  showMedia(mediaId) {
+    const slide = this.slides.find((element) => element.dataset.mediaId === mediaId);
+    if (!slide) return;
+    if (this.isSwipe) {
+      this.goTo(Number(slide.dataset.index));
+    } else if (slide !== this.slides[0]) {
+      const order = this.allSlides.map((element) => element.dataset.mediaId || '');
+      this.fade(() => this.arrange(order, new Set(this.slides.map((element) => element.dataset.mediaId || '')), mediaId));
+    }
+  }
+
+  /** Runs a change of the shown media behind a short fade. @param {() => void} change */
+  fade(change) {
+    if (prefersReducedMotion()) {
+      change();
+      return;
+    }
+    this.classList.add('is-changing');
+    window.setTimeout(() => {
+      change();
+      requestAnimationFrame(() => this.classList.remove('is-changing'));
+    }, 160);
+  }
+
+  /**
+   * Puts every list (slides, thumbnails, viewer items and thumbnails) in one order, shows only
+   * the given media and numbers it again. The page keeps its scroll position.
+   * @param {string[]} order Media ids in product order
+   * @param {Set<string>} shown
+   * @param {string} [first] Media id to put first when shown
+   */
+  arrange(order, shown, first) {
+    if (!this.track) return;
+    const scroll = window.scrollY;
+    if (first && shown.has(first)) order = [first, ...order.filter((id) => id !== first)];
+    const rank = new Map(order.map((id, i) => [id, i]));
+    const dialog = this.dataset.lightbox ? document.getElementById(this.dataset.lightbox) : null;
+    const lists = [this.track, this.thumbs, dialog?.querySelector('[data-viewer-stage]'), dialog?.querySelector('[data-viewer-thumbs]')];
+    for (const list of lists) {
+      if (!list) continue;
+      const items = /** @type {HTMLElement[]} */ ([...list.children]);
+      items.sort((a, b) => (rank.get(a.dataset.mediaId || '') ?? 0) - (rank.get(b.dataset.mediaId || '') ?? 0));
+      list.append(...items);
+      for (const item of items) item.hidden = !shown.has(item.dataset.mediaId || '');
+    }
+
+    const count = shown.size;
+    const label = (/** @type {number} */ index) =>
+      (this.dataset.itemLabel || '').replace('[index]', String(index + 1)).replace('[count]', String(count));
+    let index = 0;
+    for (const slide of this.allSlides) slide.dataset.index = String(slide.hidden ? -1 : index++);
+    let thumbIndex = 0;
+    this.thumbs?.querySelectorAll('li').forEach((item) => {
+      const button = item.querySelector('[data-thumb]');
+      if (!button || item.hidden) return;
+      button.setAttribute('data-thumb', String(thumbIndex));
+      button.setAttribute('aria-label', label(thumbIndex++));
+    });
+    let viewerIndex = 0;
+    dialog?.querySelectorAll('[data-viewer-thumbs] li:not([hidden]) button').forEach((button) => button.setAttribute('aria-label', label(viewerIndex++)));
+    this.querySelectorAll('.gallery__dot').forEach((dot, i) => {
+      /** @type {HTMLElement} */ (dot).hidden = i >= count;
+      dot.setAttribute('aria-label', label(i));
+    });
+    this.querySelectorAll('[data-gallery-total]').forEach((total) => (total.textContent = String(count)));
+    for (const part of this.querySelectorAll('[data-thumbs], .gallery__dots, .gallery__counter, .gallery__arrows')) {
+      /** @type {HTMLElement} */ (part).hidden = count < 2;
+    }
+
+    this.activeIndex = undefined;
+    this.track.scrollTo({ left: 0, behavior: 'auto' });
+    this.thumbs?.scrollTo({ left: 0, top: 0, behavior: 'auto' });
+    this.setActive(0);
+    this.updateHints();
+    window.scrollTo({ top: scroll, behavior: 'auto' });
   }
 
   /** @param {number} index */
   setActive(index) {
     if (this.activeIndex === index) return;
     this.activeIndex = index;
-    this.slides.forEach((slide) => slide.classList.toggle('is-active', Number(slide.getAttribute('data-index')) === index));
+    this.allSlides.forEach((slide) => slide.classList.toggle('is-active', !slide.hidden && Number(slide.dataset.index) === index));
     this.querySelectorAll('[data-thumb]').forEach((thumb) => {
       if (Number(thumb.getAttribute('data-thumb')) !== index) thumb.removeAttribute('aria-current');
       else {
@@ -236,17 +344,17 @@ class MediaViewer extends HTMLElement {
     if (counter) counter.textContent = String(index + 1);
   }
 
-  /**
-   * @param {number} index
-   * @param {Element} opener
-   */
-  openLightbox(index, opener) {
-    const id = this.dataset.lightbox;
-    if (!id) return;
-    window.Theme?.openDialog?.(id, opener);
-    const dialog = document.getElementById(id);
-    const item = dialog?.querySelector(`[data-index="${index}"]`);
-    item?.scrollIntoView({ block: 'start' });
+  /** Opens the full-screen viewer at a shown media item. @param {number} index @param {Element} opener */
+  async openLightbox(index, opener) {
+    const dialog = /** @type {(HTMLDialogElement & { viewer?: import('@theme/media-lightbox').MediaLightbox }) | null} */ (
+      this.dataset.lightbox ? document.getElementById(this.dataset.lightbox) : null
+    );
+    if (!dialog) return;
+    if (!dialog.viewer) {
+      const { MediaLightbox } = await import('@theme/media-lightbox');
+      dialog.viewer ??= new MediaLightbox(dialog);
+    }
+    dialog.viewer.open(index, opener);
   }
 }
 

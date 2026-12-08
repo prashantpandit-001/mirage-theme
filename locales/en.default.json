@@ -362,7 +362,7 @@
         "gallery": "Images of {{ title }}",
         "thumbnails": "Choose an image",
         "show_item": "Show image {{ index }} of {{ count }}",
-        "open_zoom": "Open image {{ index }} of {{ count }} in full screen",
+        "open_viewer": "Open full screen",
         "zoom_label": "Full screen images",
         "play_video": "Play video",
         "view_model": "View in 3D",
