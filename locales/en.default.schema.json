@@ -820,14 +820,10 @@
     "footer": {
       "name": "Footer",
       "settings": {
-        "layout": {
-          "label": "Layout",
-          "options__1": {
-            "label": "Columns"
-          },
-          "options__2": {
-            "label": "Centered"
-          }
+        "columns": {
+          "label": "Number of columns",
+          "options__4": "4",
+          "options__5": "5"
         },
         "show_motif_band": {
           "label": "Show top border"

@@ -8,9 +8,17 @@
   if section.settings.show_language_selector and localization.available_languages.size > 1
     assign show_localization = true
   endif
+  # 4 or 5 columns; any other saved value (including the removed centered layout) uses 4.
+  assign columns = 4
+  if section.settings.columns == '5'
+    assign columns = 5
+  endif
 -%}
 
-<footer class="footer footer--{{ section.settings.layout }}{% if section.settings.show_motif_band %} footer--top-border{% endif %} color-{{ section.settings.color_scheme }}">
+<footer
+  class="footer{% if section.settings.show_motif_band %} footer--top-border{% endif %} color-{{ section.settings.color_scheme }}"
+  style="--footer-columns: {{ columns }};"
+>
 
   {%- if section.blocks.size > 0 -%}
     <div class="footer__blocks site-width">
@@ -18,19 +26,33 @@
         <div class="footer__block footer__block--{{ block.type }}" {{ block.shopify_attributes }}>
           {%- case block.type -%}
             {%- when 'menu' -%}
+              {%- capture links -%}
+                {%- if block.settings.menu.links.size > 0 -%}
+                  <ul class="footer__menu" role="list">
+                    {%- for link in block.settings.menu.links -%}
+                      <li>
+                        <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
+                          {{- link.title | escape -}}
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              {%- endcapture -%}
+              {%- comment -%}
+                A native disclosure: collapsed accordions under 750px, always open from 750px
+                (CSS shows the content; theme.js also sets the open state there).
+              {%- endcomment -%}
               {%- if block.settings.heading != blank -%}
-                <h2 class="footer__heading">{{ block.settings.heading | escape }}</h2>
-              {%- endif -%}
-              {%- if block.settings.menu.links.size > 0 -%}
-                <ul class="footer__menu" role="list">
-                  {%- for link in block.settings.menu.links -%}
-                    <li>
-                      <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
-                        {{- link.title | escape -}}
-                      </a>
-                    </li>
-                  {%- endfor -%}
-                </ul>
+                <details class="footer__group">
+                  <summary class="footer__summary">
+                    <h2 class="footer__heading">{{ block.settings.heading | escape }}</h2>
+                    <span class="footer__icon" aria-hidden="true"></span>
+                  </summary>
+                  {{ links }}
+                </details>
+              {%- else -%}
+                {{ links }}
               {%- endif -%}
             {%- when 'text' -%}
               {%- if block.settings.heading != blank -%}
@@ -110,13 +132,13 @@
   "settings": [
     {
       "type": "select",
-      "id": "layout",
-      "label": "t:sections.footer.settings.layout.label",
+      "id": "columns",
+      "label": "t:sections.footer.settings.columns.label",
       "options": [
-        { "value": "columns", "label": "t:sections.footer.settings.layout.options__1.label" },
-        { "value": "centered", "label": "t:sections.footer.settings.layout.options__2.label" }
+        { "value": "4", "label": "t:sections.footer.settings.columns.options__4" },
+        { "value": "5", "label": "t:sections.footer.settings.columns.options__5" }
       ],
-      "default": "columns"
+      "default": "4"
     },
     {
       "type": "checkbox",

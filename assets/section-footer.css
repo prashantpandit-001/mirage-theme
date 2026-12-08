@@ -1,45 +1,42 @@
-/* Footer: calm, aligned columns separated by hairlines. */
+/* Footer: one column layout. Blocks sit in a grid of 4 or 5 columns from 990px (2 from 750px),
+   aligned to a common top line and wrapping when there are more blocks than columns. Spacing,
+   gaps and type come from preset tokens, so each preset keeps its own character. Under 750px
+   menus are native accordions; other blocks stay open. */
 .footer {
-  padding-block: clamp(3.5rem, 7vw, 6rem) 2rem;
+  padding-block: calc(var(--section-space) * 0.75) 2rem;
   font-size: var(--text-s);
-}
-
-.footer a {
-  text-decoration: none;
 }
 
 .footer--top-border {
   border-block-start: 1px solid var(--color-border);
 }
 
+.footer a {
+  text-decoration: none;
+}
+
 .footer__blocks {
   display: grid;
-  gap: 3rem 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  padding-block-end: clamp(3rem, 6vw, 4.5rem);
+  gap: 2.5rem;
+  padding-block-end: calc(var(--section-space) * 0.5);
+}
+
+@media (min-width: 750px) {
+  .footer__blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: calc(var(--grid-gap) * 2.5) calc(var(--grid-gap) * 1.5);
+  }
 }
 
 @media (min-width: 990px) {
-  .footer--columns .footer__blocks {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .footer--columns .footer__block {
-    grid-column: span 2;
-  }
-
-  .footer--columns .footer__block--newsletter,
-  .footer--columns .footer__block--text {
-    grid-column: span 4;
-  }
-
-  .footer--columns .footer__block--newsletter {
-    padding-inline-end: 2rem;
+  .footer__blocks {
+    grid-template-columns: repeat(var(--footer-columns, 4), minmax(0, 1fr));
   }
 }
 
 .footer__heading {
-  margin-block-end: 1.25rem;
+  margin: 0 0 1.25rem;
   font-family: var(--font-body-family);
   font-size: var(--text-xs);
   font-style: normal;
@@ -82,6 +79,113 @@
   color: var(--color-muted);
 }
 
+/* Menu groups: <details>. The summary is the group heading. */
+.footer__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  list-style: none;
+}
+
+.footer__summary::-webkit-details-marker {
+  display: none;
+}
+
+.footer__icon {
+  position: relative;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.footer__icon::before,
+.footer__icon::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: currentColor;
+}
+
+.footer__icon::after {
+  transform: rotate(90deg);
+}
+
+.footer__group[open] .footer__icon::after {
+  transform: rotate(0deg);
+}
+
+@media (max-width: 749px) {
+  .footer__blocks {
+    row-gap: 0;
+  }
+
+  .footer__block:has(> .footer__group) {
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .footer__block:not(:has(> .footer__group)) {
+    padding-block: 2rem;
+  }
+
+  .footer__summary {
+    min-height: 3rem;
+    cursor: pointer;
+  }
+
+  .footer__summary .footer__heading {
+    margin: 0;
+  }
+
+  .footer__summary:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .footer__group .footer__menu {
+    padding-block-end: 1rem;
+  }
+}
+
+@media (max-width: 749px) and (prefers-reduced-motion: no-preference) {
+  .footer__group {
+    interpolate-size: allow-keywords;
+  }
+
+  .footer__group::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size var(--motion-duration) var(--motion-ease),
+      content-visibility var(--motion-duration) allow-discrete;
+  }
+
+  .footer__group[open]::details-content {
+    block-size: auto;
+  }
+
+  .footer__icon::after {
+    transition: transform var(--hover-duration) var(--motion-ease);
+  }
+}
+
+/* From 750px every group is open: the content always shows and the heading is not a control. */
+@media (min-width: 750px) {
+  .footer__group::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+
+  .footer__summary {
+    pointer-events: none;
+  }
+
+  .footer__icon {
+    display: none;
+  }
+}
+
 .footer__bottom {
   display: grid;
   gap: 1.5rem;
@@ -91,7 +195,7 @@
 }
 
 @media (min-width: 990px) {
-  .footer--columns .footer__bottom {
+  .footer__bottom {
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 2rem;
@@ -148,35 +252,6 @@
 
 .footer__follow:empty {
   display: none;
-}
-
-/* Centered, minimal layout. */
-.footer--centered .footer__blocks {
-  grid-template-columns: minmax(0, 34rem);
-  justify-content: center;
-  justify-items: center;
-  text-align: center;
-}
-
-.footer--centered .footer__bottom,
-.footer--centered .footer__legal {
-  justify-content: center;
-  justify-items: center;
-  text-align: center;
-}
-
-.footer--centered .footer__policies,
-.footer--centered .footer__payment-list,
-.footer--centered .social-icons {
-  justify-content: center;
-}
-
-.footer--centered .social-icons {
-  margin-inline-start: 0;
-}
-
-.footer--centered .newsletter-form {
-  margin-inline: auto;
 }
 
 .footer .disclosure__panel {

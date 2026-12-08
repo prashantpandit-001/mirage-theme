@@ -110,3 +110,19 @@ document.addEventListener('theme:cart-updated', (event) => {
 });
 
 window.Theme = Object.assign(window.Theme || {}, { openDialog, closeDialog });
+
+// Footer menu groups (<details>) are accordions under 750px and always open from 750px, where
+// the heading is not a control. CSS already shows the links without JavaScript; this keeps the
+// open state (and so what screen readers hear) in step and takes the heading out of the tab order.
+const footerWide = window.matchMedia('(min-width: 750px)');
+function syncFooterGroups() {
+  document.querySelectorAll('details.footer__group').forEach((group) => {
+    /** @type {HTMLDetailsElement} */ (group).open = footerWide.matches;
+    const summary = group.querySelector('summary');
+    if (footerWide.matches) summary?.setAttribute('tabindex', '-1');
+    else summary?.removeAttribute('tabindex');
+  });
+}
+syncFooterGroups();
+footerWide.addEventListener('change', syncFooterGroups);
+document.addEventListener('shopify:section:load', syncFooterGroups);

@@ -94,4 +94,4 @@ Other tokens: `--line-height-heading|body|tight`, `--heading-letter-spacing`,
 | Product card | Image swap on hover, badges overlaid, quick add button | Text below, no overlay, available sizes revealed on hover |
 | Product page | Gallery grid with thumbnails left, dense info stack | Stacked full-width media, sticky narrow info column |
 | Collection | Banner header, filter sidebar, 4 columns, page numbers | Editorial header, filter drawer, 3 columns, load more |
-| Footer | Columns (4), top border, scheme 2 | Columns, lighter type and more air, scheme 1 |
+| Footer | 4 columns, top border, Blush scheme, denser preset spacing | Same columns layout on preset tokens: more space and wider gaps, lighter heading weight, wider label tracking, Pearl scheme, no border |

@@ -12,7 +12,7 @@
       },
       "block_order": ["newsletter", "menu", "text", "social"],
       "settings": {
-        "layout": "columns",
+        "columns": "4",
         "show_motif_band": true,
         "color_scheme": "scheme-2",
         "show_country_selector": true,

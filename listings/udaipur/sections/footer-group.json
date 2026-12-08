@@ -32,7 +32,7 @@
         "social"
       ],
       "settings": {
-        "layout": "centered",
+        "columns": "4",
         "show_motif_band": false,
         "color_scheme": "scheme-1",
         "show_country_selector": true,
