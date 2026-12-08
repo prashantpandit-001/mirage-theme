@@ -1,0 +1,145 @@
+{{ 'section-hero.css' | asset_url | stylesheet_tag }}
+{{ 'section-slideshow.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign slide_count = section.blocks.size
+  assign has_video = false
+  for block in section.blocks
+    if block.settings.video != blank
+      assign has_video = true
+    endif
+  endfor
+  assign autoplay = false
+  if section.settings.autoplay and slide_count > 1
+    assign autoplay = true
+  endif
+-%}
+{%- if slide_count > 1 -%}
+  <script src="{{ 'slideshow.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+{%- if has_video -%}
+  <script src="{{ 'hero-video.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+<slide-show
+  class="slideshow hero--{{ section.settings.height }} color-{{ section.settings.color_scheme }}"
+  role="region"
+  aria-roledescription="{{ 'sections.slideshow.label' | t }}"
+  aria-label="{{ 'sections.slideshow.label' | t }}"
+  {% if autoplay %}
+    data-interval="{{ section.settings.interval | times: 1000 }}"
+  {% endif %}
+>
+  <div class="slideshow__track" data-slideshow-track>
+    {% content_for 'blocks' %}
+  </div>
+
+  {%- if slide_count > 1 -%}
+    <div class="slideshow__controls site-width">
+      <button type="button" class="icon-button slideshow__arrow" data-slideshow-prev aria-label="{{ 'accessibility.previous_slide' | t }}">
+        {% render 'icon', icon: 'chevron-left' %}
+      </button>
+      <div class="slideshow__dots">
+        {%- for block in section.blocks -%}
+          <button
+            type="button"
+            class="slideshow__dot"
+            aria-label="{{ 'accessibility.go_to_item' | t: index: forloop.index, count: slide_count }}"
+            {% if forloop.first %}aria-current="true"{% endif %}
+            data-slideshow-dot
+          ></button>
+        {%- endfor -%}
+      </div>
+      <button type="button" class="icon-button slideshow__arrow" data-slideshow-next aria-label="{{ 'accessibility.next_slide' | t }}">
+        {% render 'icon', icon: 'chevron-right' %}
+      </button>
+      {%- if autoplay -%}
+        <button
+          type="button"
+          class="icon-button slideshow__pause"
+          aria-label="{{ 'sections.slideshow.pause' | t }}"
+          data-label-pause="{{ 'sections.slideshow.pause' | t }}"
+          data-label-play="{{ 'sections.slideshow.play' | t }}"
+          data-slideshow-pause
+        >
+          <span class="slideshow__icon-pause">{% render 'icon', icon: 'pause' %}</span>
+          <span class="slideshow__icon-play">{% render 'icon', icon: 'play' %}</span>
+        </button>
+      {%- endif -%}
+    </div>
+    <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-slideshow-status></p>
+  {%- endif -%}
+</slide-show>
+
+{% schema %}
+{
+  "name": "t:sections.slideshow.name",
+  "class": "section-slideshow",
+  "max_blocks": 6,
+  "blocks": [{ "type": "_slide" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:sections.hero.settings.height.label",
+      "options": [
+        { "value": "medium", "label": "t:options.height.medium" },
+        { "value": "large", "label": "t:options.height.large" },
+        { "value": "full", "label": "t:options.height.full" }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:sections.slideshow.settings.autoplay.label",
+      "info": "t:sections.slideshow.settings.autoplay.info",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "interval",
+      "min": 4,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "t:sections.slideshow.settings.interval.label",
+      "default": 6,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.slideshow.presets.name",
+      "blocks": {
+        "slide_1": {
+          "type": "_slide",
+          "settings": { "content_position": "bottom_left" },
+          "blocks": {
+            "eyebrow": { "type": "text", "settings": { "text": "<p>New season</p>", "style": "eyebrow", "size": "s" } },
+            "heading": { "type": "heading", "settings": { "heading": "Pieces made to be lived in", "size": "heading-2xl", "tag": "h2" } },
+            "button": { "type": "button", "settings": { "label": "Shop the collection", "link": "shopify://collections/all", "style": "primary" } }
+          },
+          "block_order": ["eyebrow", "heading", "button"]
+        },
+        "slide_2": {
+          "type": "_slide",
+          "settings": { "content_position": "middle_center" },
+          "blocks": {
+            "heading": { "type": "heading", "settings": { "heading": "Natural fibers, quiet colors", "size": "heading-2xl", "tag": "h2" } },
+            "text": { "type": "text", "settings": { "text": "<p>Use each slide for a collection, a story or a season.</p>", "style": "body", "size": "l" } },
+            "button": { "type": "button", "settings": { "label": "Browse collections", "link": "shopify://collections", "style": "secondary" } }
+          },
+          "block_order": ["heading", "text", "button"]
+        }
+      },
+      "block_order": ["slide_1", "slide_2"]
+    }
+  ]
+}
+{% endschema %}

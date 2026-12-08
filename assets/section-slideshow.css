@@ -1,0 +1,89 @@
+/* Slideshow: hero-style slides on a scroll-snap track, with a quiet control bar underneath. */
+.slideshow {
+  display: block;
+}
+
+.slideshow.hero--medium {
+  --hero-height: 70svh;
+}
+
+.slideshow__track {
+  display: grid;
+  grid-auto-columns: 100%;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.slideshow__track::-webkit-scrollbar {
+  display: none;
+}
+
+.slideshow .slideshow__slide {
+  --hero-height: inherit;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.slideshow__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-block: 0.5rem;
+}
+
+.slideshow__dots {
+  display: flex;
+  align-items: center;
+}
+
+.slideshow__dot {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.slideshow__dot::before {
+  content: '';
+  width: 1rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+.slideshow__dot[aria-current='true']::before {
+  height: 2px;
+  opacity: 1;
+}
+
+.slideshow__dot:focus-visible {
+  outline-offset: -4px;
+}
+
+.slideshow__pause {
+  margin-inline-start: 0.5rem;
+}
+
+.slideshow__pause .slideshow__icon-play,
+.slideshow__pause.is-paused .slideshow__icon-pause {
+  display: none;
+}
+
+.slideshow__pause.is-paused .slideshow__icon-play {
+  display: contents;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slideshow__dot::before {
+    transition: opacity var(--hover-duration) var(--motion-ease);
+  }
+}

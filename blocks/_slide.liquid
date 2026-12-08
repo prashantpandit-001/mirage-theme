@@ -1,0 +1,116 @@
+{%- doc -%}
+  One slideshow slide: full-bleed media (image, optional mobile image, optional background
+  video) with heading, text and button blocks laid over it at one of six positions. Shares the
+  hero's layout and styles. Only the first slide of the first section loads eagerly.
+{%- enddoc -%}
+{%- liquid
+  assign slide_index = 1
+  for item in section.blocks
+    if item.id == block.id
+      assign slide_index = forloop.index
+      break
+    endif
+  endfor
+  assign slide_count = section.blocks.size
+
+  assign priority = false
+  if section.index == 1 and slide_index == 1
+    assign priority = true
+  endif
+
+  assign positions = 'middle_left,middle_center,middle_right,bottom_left,bottom_center,bottom_right' | split: ','
+  assign position = block.settings.content_position
+  unless positions contains position
+    assign position = 'bottom_left'
+  endunless
+  assign align = 'start'
+  if position contains 'center'
+    assign align = 'center'
+  elsif position contains 'right'
+    assign align = 'end'
+  endif
+-%}
+<div
+  class="slideshow__slide hero"
+  role="group"
+  aria-roledescription="{{ 'sections.slideshow.slide' | t }}"
+  aria-label="{{ 'sections.slideshow.slide_label' | t: index: slide_index, count: slide_count }}"
+  style="--overlay: {{ block.settings.overlay_opacity | divided_by: 100.0 }};"
+  data-slide
+  {{ block.shopify_attributes }}
+>
+  {% render 'hero-media',
+    image: block.settings.image,
+    image_mobile: block.settings.image_mobile,
+    video: block.settings.video,
+    priority: priority,
+    placeholder: 'lifestyle-2'
+  %}
+  <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
+    <div class="hero__content content-stack content-align-{{ align }}">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.slide.name",
+  "blocks": [{ "type": "@theme" }],
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image",
+      "info": "t:sections.hero.settings.image.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "t:sections.hero.settings.image_mobile.label",
+      "info": "t:sections.hero.settings.image_mobile.info"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.hero.settings.video.label",
+      "info": "t:sections.hero.settings.video.info"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.hero.settings.content_position.label",
+      "info": "t:sections.hero.settings.content_position.info",
+      "options": [
+        { "value": "middle_left", "label": "t:sections.hero.settings.content_position.options__middle_left" },
+        { "value": "middle_center", "label": "t:sections.hero.settings.content_position.options__middle_center" },
+        { "value": "middle_right", "label": "t:sections.hero.settings.content_position.options__middle_right" },
+        { "value": "bottom_left", "label": "t:sections.hero.settings.content_position.options__bottom_left" },
+        { "value": "bottom_center", "label": "t:sections.hero.settings.content_position.options__bottom_center" },
+        { "value": "bottom_right", "label": "t:sections.hero.settings.content_position.options__bottom_right" }
+      ],
+      "default": "bottom_left"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.hero.settings.overlay_opacity.label",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.slide.name",
+      "blocks": {
+        "heading": { "type": "heading", "settings": { "heading": "Slide heading", "size": "heading-2xl", "tag": "h2" } },
+        "button": { "type": "button", "settings": { "label": "Shop now", "link": "shopify://collections/all", "style": "primary" } }
+      },
+      "block_order": ["heading", "button"]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,84 @@
+{%- doc -%}
+  Full-bleed media container (.hero__media) for the hero and for slideshow slides: an optional mobile image through a
+  <picture> source, a placeholder when no image is set, and an optional Shopify-hosted background
+  video laid over the image. The image stays visible until the video plays and is the LCP element; the video starts
+  only through assets/hero-video.js (when visible, never under reduced motion).
+
+  @param {image} [image] - Desktop image
+  @param {image} [image_mobile] - Mobile image (under 750px)
+  @param {video} [video] - Background video (Shopify-hosted)
+  @param {boolean} [priority] - Eager load the image (LCP only)
+  @param {string} [placeholder] - Placeholder SVG name, default lifestyle-1
+{%- enddoc -%}
+{%- liquid
+  assign placeholder = placeholder | default: 'lifestyle-1'
+  # A video without an image uses its own preview frame as the still (and LCP) image.
+  if image == blank and image_mobile == blank and video != blank
+    assign image = video.preview_image
+  endif
+  assign tag = 'div'
+  if video != blank
+    assign tag = 'ambient-video'
+  endif
+-%}
+<{{ tag }} class="hero__media media">
+{%- if image != blank -%}
+  {%- if image_mobile != blank -%}
+    <picture>
+      <source
+        media="(max-width: 749px)"
+        srcset="{{ image_mobile | image_url: width: 750 }} 750w, {{ image_mobile | image_url: width: 1100 }} 1100w"
+        sizes="100vw"
+        width="{{ image_mobile.width }}"
+        height="{{ image_mobile.height }}"
+      >
+      {% render 'responsive-image', image: image, sizes: '100vw', priority: priority %}
+    </picture>
+  {%- else -%}
+    {% render 'responsive-image', image: image, sizes: '100vw', priority: priority %}
+  {%- endif -%}
+{%- elsif image_mobile != blank -%}
+  {% render 'responsive-image', image: image_mobile, sizes: '100vw', priority: priority %}
+{%- else -%}
+  {{ placeholder | placeholder_svg_tag: 'placeholder-svg' }}
+{%- endif -%}
+{%- if video != blank -%}
+  {%- liquid
+    # One MP4 rendition: the sharpest one up to 1080p, so phones do not download 4K.
+    assign mp4 = nil
+    assign mp4_height = 0
+    for source in video.sources
+      if source.mime_type == 'video/mp4' and source.height <= 1080 and source.height > mp4_height
+        assign mp4 = source
+        assign mp4_height = source.height
+      endif
+    endfor
+  -%}
+  <video
+    class="hero__video"
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-hidden="true"
+    tabindex="-1"
+    data-hero-video
+  >
+    {%- if mp4 -%}
+      <source src="{{ mp4.url }}" type="video/mp4">
+    {%- endif -%}
+  </video>
+  <button
+    type="button"
+    class="icon-button hero__video-toggle"
+    aria-label="{{ 'accessibility.pause_video' | t }}"
+    data-label-pause="{{ 'accessibility.pause_video' | t }}"
+    data-label-play="{{ 'accessibility.play_video' | t }}"
+    data-video-toggle
+    hidden
+  >
+    <span class="hero__video-icon-pause">{% render 'icon', icon: 'pause' %}</span>
+    <span class="hero__video-icon-play">{% render 'icon', icon: 'play' %}</span>
+  </button>
+{%- endif -%}
+</{{ tag }}>

@@ -1,4 +1,7 @@
 {{ 'section-hero.css' | asset_url | stylesheet_tag }}
+{%- if section.settings.video != blank -%}
+  <script src="{{ 'hero-video.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {%- liquid
   assign priority = false
@@ -34,28 +37,7 @@
   class="hero hero--{{ section.settings.height }} color-{{ section.settings.color_scheme }}"
   style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
 >
-  <div class="hero__media media">
-    {%- if section.settings.image != blank -%}
-      {%- if section.settings.image_mobile != blank -%}
-        <picture>
-          <source
-            media="(max-width: 749px)"
-            srcset="{{ section.settings.image_mobile | image_url: width: 750 }} 750w, {{ section.settings.image_mobile | image_url: width: 1100 }} 1100w"
-            sizes="100vw"
-            width="{{ section.settings.image_mobile.width }}"
-            height="{{ section.settings.image_mobile.height }}"
-          >
-          {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: priority %}
-        </picture>
-      {%- else -%}
-        {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: priority %}
-      {%- endif -%}
-    {%- elsif section.settings.image_mobile != blank -%}
-      {% render 'responsive-image', image: section.settings.image_mobile, sizes: '100vw', priority: priority %}
-    {%- else -%}
-      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
-    {%- endif -%}
-  </div>
+  {% render 'hero-media', image: section.settings.image, image_mobile: section.settings.image_mobile, video: section.settings.video, priority: priority %}
   <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
     <div class="hero__content content-stack content-align-{{ align }}">
       {% content_for 'blocks' %}
@@ -80,6 +62,12 @@
       "id": "image_mobile",
       "label": "t:sections.hero.settings.image_mobile.label",
       "info": "t:sections.hero.settings.image_mobile.info"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.hero.settings.video.label",
+      "info": "t:sections.hero.settings.video.info"
     },
     {
       "type": "select",

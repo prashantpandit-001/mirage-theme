@@ -216,6 +216,8 @@
     "next_slide": "Next slide",
     "previous_slide": "Previous slide",
     "pause_marquee": "Pause scrolling text",
+    "pause_video": "Pause background video",
+    "play_video": "Play background video",
     "cart_label_one": "Cart, 1 item",
     "cart_label_other": "Cart, {{ count }} items",
     "go_to_item": "Go to item {{ index }} of {{ count }}"
@@ -268,6 +270,13 @@
       "placeholder_title": "Your product name",
       "placeholder_text": "Choose a product to show its photos, price and buy buttons here.",
       "view_details": "View full details"
+    },
+    "slideshow": {
+      "label": "Slideshow",
+      "slide": "Slide",
+      "slide_label": "{{ index }} of {{ count }}",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow"
     }
   },
   "localization": {

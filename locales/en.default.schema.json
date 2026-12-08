@@ -889,6 +889,10 @@
           "label": "Mobile image",
           "info": "Optional. Shown on screens under 750px. Without a desktop image it is used on all screens."
         },
+        "video": {
+          "label": "Background video",
+          "info": "Optional. Plays muted and looped behind the content, with a pause button. The image shows until the video starts and when motion is reduced. Keep it short and under 10 MB."
+        },
         "height": {
           "label": "Height"
         },
@@ -1628,6 +1632,21 @@
           "label": "Full width"
         }
       }
+    },
+    "slideshow": {
+      "name": "Slideshow",
+      "settings": {
+        "autoplay": {
+          "label": "Auto-rotate slides",
+          "info": "Off by default. Pauses on hover and focus, and never runs when the visitor prefers reduced motion. A pause button is always shown."
+        },
+        "interval": {
+          "label": "Change slides every"
+        }
+      },
+      "presets": {
+        "name": "Slideshow"
+      }
     }
   },
   "blocks": {
@@ -1827,6 +1846,9 @@
           "label": "Maximum products"
         }
       }
+    },
+    "slide": {
+      "name": "Slide"
     }
   }
 }

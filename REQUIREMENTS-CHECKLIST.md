@@ -256,7 +256,7 @@ Each preset gets its own listing form. Complete for **Jaipur** and for **Udaipur
 - [x] G.6 Complementary products block inside the product information column
 - [x] G.7 "View in your space" (AR) button for 3D model media
 - [x] G.8 Sale badge option to show the amount saved
-- [ ] G.9 Hero slideshow layout (no autoplay by default, pause control) and background video layout (poster as LCP, pause control)
+- [ ] G.9 Hero slideshow layout (no autoplay by default, pause control) and background video layout (poster as LCP, pause control) — *slideshow section and hero background video built 2026-12-08; slideshow tested in browser; background video untested (no Shopify-hosted video in the dev store)*
 - [ ] G.10 Alternate templates: pre-order product, gift card product, collection without filters, FAQ and about pages
 - [ ] G.11 Logo list section (merchant-uploaded logos only)
 - [ ] G.12 Storefront and editor translations: fr, de, es, it, pt-BR
