@@ -17,10 +17,7 @@
         "pagination_type": "numbers",
         "enable_filtering": true,
         "filter_layout": "sidebar",
-        "enable_sorting": true,
-        "color_scheme": "scheme-1",
-        "spacing_top": "0.5",
-        "spacing_bottom": "1"
+        "enable_sorting": true
       }
     }
   },

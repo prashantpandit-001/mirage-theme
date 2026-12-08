@@ -180,7 +180,7 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Jaipur")
 - [x] 18.2 One preset named after the theme: presets are "Jaipur" (default) and "Udaipur"
 - [x] 18.6 Name clash resolved: "Mirage" is a preset name of another Theme Store theme, so the theme was renamed "Jaipur". Confirm "Jaipur" is available when submitting in the Partner Dashboard
-- [ ] 18.3 `/listings/<preset>/templates` for each preset
+- [ ] 18.3 `/listings/<preset>/templates` for each preset — *Udaipur: index, product, collection and list-collections templates plus header and footer groups (2026-12-08). Jaipur uses the root templates; confirm at submission whether the default preset also needs its own folder*
 - [ ] 18.4 Preset install state matches demo store **(manual)**
 - [ ] 18.5 Name not already on the Theme Store (search found no match; confirm in Partner Dashboard) **(manual)**
 

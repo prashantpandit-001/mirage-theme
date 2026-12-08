@@ -1,0 +1,245 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "height": "full",
+        "content_position": "middle_center",
+        "overlay_opacity": 20,
+        "color_scheme": "scheme-1"
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The lake edit</p>",
+            "style": "eyebrow",
+            "size": "s"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Quiet pieces for slow, light days",
+            "size": "heading-2xl",
+            "tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Washed linens and soft silks in the colors of still water.</p>",
+            "style": "body",
+            "size": "l"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Explore the collection",
+            "style": "primary",
+            "link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "intro": {
+      "type": "rich-text",
+      "settings": {
+        "width": "narrow",
+        "content_alignment": "center",
+        "color_scheme": "scheme-1",
+        "spacing_top": "1.4",
+        "spacing_bottom": "1.4"
+      },
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made to be lived in",
+            "size": "heading-2xl",
+            "tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Use this space to introduce your store: what you make, who makes it and why it is worth keeping for years.</p>",
+            "style": "muted",
+            "size": "l"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text"
+      ]
+    },
+    "story": {
+      "type": "image-with-text",
+      "settings": {
+        "composition": "layered",
+        "layout": "image_end",
+        "image_ratio": "portrait",
+        "content_alignment": "start",
+        "color_scheme": "scheme-4"
+      },
+      "blocks": {
+        "eyebrow": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The workshop</p>",
+            "style": "eyebrow",
+            "size": "s"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Cut, stitched and finished by hand",
+            "size": "heading-l",
+            "tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Share how your pieces are made: the fabrics you choose, the people who sew them and the details you never skip.</p>",
+            "style": "muted",
+            "size": "m"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Read our story",
+            "style": "link"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "button"
+      ]
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "all",
+        "products_to_show": 6,
+        "layout": "grid",
+        "columns": 3,
+        "columns_mobile": "1",
+        "info_alignment": "center",
+        "heading": "New this season",
+        "heading_size": "heading-l",
+        "alignment": "center",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "film": {
+      "type": "video",
+      "settings": {
+        "full_width": true,
+        "ratio": "wide",
+        "eyebrow": "In motion",
+        "heading": "A morning by the water",
+        "alignment": "center",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "values": {
+      "type": "multicolumn",
+      "settings": {
+        "style": "divided",
+        "columns": 3,
+        "column_alignment": "center",
+        "heading": "How we make",
+        "alignment": "center",
+        "color_scheme": "scheme-3"
+      },
+      "blocks": {
+        "v1": {
+          "type": "column",
+          "settings": {
+            "title": "Natural fibers"
+          }
+        },
+        "v2": {
+          "type": "column",
+          "settings": {
+            "title": "Small workshops"
+          }
+        },
+        "v3": {
+          "type": "column",
+          "settings": {
+            "title": "Thoughtful care"
+          }
+        }
+      },
+      "block_order": [
+        "v1",
+        "v2",
+        "v3"
+      ]
+    },
+    "lookbook": {
+      "type": "lookbook",
+      "settings": {
+        "layout": "image_end",
+        "eyebrow": "Shop the look",
+        "heading": "Linen for long afternoons",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "h1": {
+          "type": "hotspot",
+          "settings": {
+            "position_x": 40,
+            "position_y": 32
+          }
+        },
+        "h2": {
+          "type": "hotspot",
+          "settings": {
+            "position_x": 60,
+            "position_y": 62
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2"
+      ]
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "layout": "split",
+        "show_motif": false,
+        "heading": "Letters from the lake",
+        "alignment": "start",
+        "color_scheme": "scheme-5"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "intro",
+    "story",
+    "featured",
+    "film",
+    "values",
+    "lookbook",
+    "newsletter"
+  ]
+}

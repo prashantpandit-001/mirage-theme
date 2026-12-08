@@ -11,16 +11,13 @@
         "heading_tag": "h1",
         "text_size": "m",
         "alignment": "start",
-        "products_per_page": 18,
+        "products_per_page": 24,
         "columns_desktop": 3,
         "columns_mobile": "1",
         "pagination_type": "load_more",
         "enable_filtering": true,
-        "filter_layout": "drawer",
-        "enable_sorting": true,
-        "color_scheme": "scheme-1",
-        "spacing_top": "0.5",
-        "spacing_bottom": "1"
+        "filter_layout": "panel",
+        "enable_sorting": true
       }
     }
   },
