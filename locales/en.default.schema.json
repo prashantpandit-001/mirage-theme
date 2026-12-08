@@ -1355,8 +1355,8 @@
           },
           "options__horizontal": "Horizontal dropdowns",
           "options__sidebar": "Left sidebar",
-          "options__panel": "Single filter dropdown",
-          "info": "Single filter dropdown shows one Filter button that opens every filter group side by side. Under 750px, every layout opens filters and sorting in a drawer."
+          "options__panel": "Filter drawer",
+          "info": "Filter drawer shows one Filter button that opens every filter group in a side drawer. Under 750px, every layout opens filters and sorting in a drawer."
         },
         "enable_sorting": {
           "label": "Show sort"
@@ -1374,9 +1374,6 @@
           "options__open": "All open",
           "options__first": "First three open",
           "options__collapsed": "All collapsed"
-        },
-        "panel_dividers": {
-          "label": "Show dividers between filter columns"
         },
         "show_price_filter": {
           "label": "Show price filter"

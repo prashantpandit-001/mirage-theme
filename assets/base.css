@@ -21,8 +21,10 @@ html {
   scroll-padding-block-start: calc(var(--header-height, 0px) + 1rem);
 }
 
+/* Scroll lock while a modal dialog is open; the gutter stays so the page does not shift. */
 html:has(dialog[open].is-modal) {
   overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 body {

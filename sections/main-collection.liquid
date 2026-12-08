@@ -34,8 +34,9 @@
   endif
 
   # "Horizontal dropdowns" is the default; any other saved value (such as the removed
-  # "drawer") falls back to it. Without filters the sidebar and the single filter dropdown
-  # have nothing to hold, so sort goes in the horizontal bar.
+  # "drawer") falls back to it. 'panel' is the "Filter drawer" layout: a Filter button opens
+  # the side drawer on every screen size. Without filters the sidebar and the drawer have
+  # nothing to hold, so sort goes in the horizontal bar.
   assign layout = 'horizontal'
   if show_filters
     if s.filter_layout == 'sidebar' or s.filter_layout == 'panel'
@@ -85,6 +86,7 @@
     endif
   endfor
 
+  assign filter_title = 'products.facets.filter' | t
   if show_filters and show_sort
     assign drawer_title = 'products.facets.filter_and_sort' | t
   elsif show_filters
@@ -178,9 +180,16 @@
               data-dialog-open="{{ drawer_id }}"
               data-facets-open
               aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="{{ drawer_id }}"
             >
               {% render 'icon', icon: 'filter' %}
-              <span class="label">{{ drawer_title }}</span>
+              {%- if layout == 'panel' and drawer_title != filter_title -%}
+                <span class="label collection-bar__label--small">{{ drawer_title }}</span>
+                <span class="label collection-bar__label--large">{{ filter_title }}</span>
+              {%- else -%}
+                <span class="label">{{ drawer_title }}</span>
+              {%- endif -%}
               <span class="caption" data-update-key="filter-count">
                 {%- if active_total > 0 -%}({{ active_total }}){%- endif -%}
               </span>
@@ -203,53 +212,6 @@
                 sort: show_sort,
                 sort_by: sort_by
               %}
-            </div>
-          {%- endif -%}
-
-          {%- if layout == 'panel' -%}
-            {%- assign panel_id = 'filter-panel-' | append: section.id -%}
-            <div class="collection-bar__panel facet facet--all" data-facet-all>
-              <button
-                type="button"
-                class="facet__toggle"
-                id="{{ panel_id }}-toggle"
-                aria-expanded="false"
-                aria-controls="{{ panel_id }}"
-                data-facet-toggle
-              >
-                {% render 'icon', icon: 'filter' %}
-                <span class="facet__label">{{ 'products.facets.filter' | t }}</span>
-                <span class="facet__count caption" data-update-key="panel-filter-count">
-                  {%- if active_total > 0 -%}
-                    ({{ active_total }})<span class="visually-hidden"> {{ 'products.facets.selected' | t }}</span>
-                  {%- endif -%}
-                </span>
-                <span class="facet__icon" aria-hidden="true"></span>
-              </button>
-              <div
-                class="facet__panel filter-panel{% if s.panel_dividers %} filter-panel--dividers{% endif %}"
-                id="{{ panel_id }}"
-                hidden
-                data-facet-panel
-              >
-                <div class="filter-panel__groups" data-facets-slot="panel">
-                  {% render 'facets',
-                    results: collection,
-                    section_id: section.id,
-                    form_id: form_id,
-                    mode: 'columns',
-                    show_price: show_price
-                  %}
-                </div>
-                <div class="filter-panel__footer">
-                  <a href="{{ collection.url }}?sort_by={{ sort_by | url_encode }}" class="active-facets__clear underline-grow" data-filter-link>
-                    {{- 'products.facets.clear_all' | t -}}
-                  </a>
-                  <button type="button" class="button" data-panel-close>
-                    <span data-update-key="panel-count">{{ 'products.facets.show_count' | t: count: collection.products_count }}</span>
-                  </button>
-                </div>
-              </div>
             </div>
           {%- endif -%}
 
@@ -401,21 +363,51 @@
     </div>
 
     {%- if has_controls -%}
-      <dialog id="{{ drawer_id }}" class="drawer drawer--start filter-drawer" aria-labelledby="{{ drawer_id }}-title">
+      <dialog
+        id="{{ drawer_id }}"
+        class="drawer drawer--start filter-drawer"
+        aria-modal="true"
+        aria-labelledby="{{ drawer_id }}-title"
+      >
         <div class="dialog__header">
-          <h2 class="dialog__title" id="{{ drawer_id }}-title">{{ drawer_title }}</h2>
+          <h2 class="dialog__title" id="{{ drawer_id }}-title">
+            {%- if layout == 'panel' and drawer_title != filter_title -%}
+              <span class="collection-bar__label--small">{{ drawer_title }}</span>
+              <span class="collection-bar__label--large">{{ filter_title }}</span>
+            {%- else -%}
+              {{ drawer_title }}
+            {%- endif -%}
+          </h2>
           <button type="button" class="icon-button" data-dialog-close>
             {% render 'icon', icon: 'close' %}
             <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
           </button>
         </div>
-        <div class="dialog__body filter-drawer__body" data-facets-slot="drawer"></div>
+        <div class="dialog__body filter-drawer__body" data-facets-slot="drawer">
+          {%- comment -%} Filter drawer layout: the form lives here on every screen size. {%- endcomment -%}
+          {%- if layout == 'panel' -%}
+            {% render 'facets',
+              results: collection,
+              section_id: section.id,
+              form_id: form_id,
+              groups: 'single',
+              show_price: show_price
+            %}
+          {%- endif -%}
+        </div>
         <div class="filter-drawer__footer">
           <a href="{{ collection.url }}?sort_by={{ sort_by | url_encode }}" class="button button--secondary" data-filter-link>
             <span>{{ 'products.facets.clear_all' | t }}</span>
           </a>
           <button type="button" class="button" data-dialog-close>
-            <span data-update-key="drawer-count">{{ 'products.facets.apply_count' | t: count: collection.products_count }}</span>
+            <span data-update-key="drawer-count">
+              {%- if layout == 'panel' -%}
+                <span class="collection-bar__label--small">{{ 'products.facets.apply_count' | t: count: collection.products_count }}</span>
+                <span class="collection-bar__label--large">{{ 'products.facets.show_count' | t: count: collection.products_count }}</span>
+              {%- else -%}
+                {{ 'products.facets.apply_count' | t: count: collection.products_count }}
+              {%- endif -%}
+            </span>
           </button>
         </div>
       </dialog>
@@ -702,13 +694,6 @@
       ],
       "default": "first",
       "visible_if": "{{ section.settings.enable_filtering and section.settings.filter_layout == 'sidebar' }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "panel_dividers",
-      "label": "t:sections.main_collection.settings.panel_dividers.label",
-      "default": true,
-      "visible_if": "{{ section.settings.enable_filtering and section.settings.filter_layout == 'panel' }}"
     },
     {
       "type": "checkbox",

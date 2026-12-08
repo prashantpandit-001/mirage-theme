@@ -475,6 +475,12 @@ collection-facets[aria-busy='true'] .collection-results {
   overflow-y: auto;
 }
 
+/* Filter drawer layout: the button and drawer title read "Filter" from 750px, where sort stays
+   in the bar, and "Filter and sort" below it. */
+.collection-bar__label--large {
+  display: none;
+}
+
 .filter-drawer__footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -619,6 +625,47 @@ collection-facets[aria-busy='true'] .collection-results {
   }
 }
 
+/* Filter drawer layout from 750px: the Filter button stays in the bar and opens the same drawer
+   as on small screens, narrower, with swatches as small circles in a wrapped row. */
+@media (min-width: 750px) {
+  .collection-bar--panel .collection-bar__drawer-button {
+    display: inline-flex;
+  }
+
+  .collection-page--panel .collection-bar__label--small {
+    display: none;
+  }
+
+  .collection-page--panel .collection-bar__label--large {
+    display: inline;
+  }
+
+  .collection-page--panel .filter-drawer {
+    width: min(420px, 90vw);
+  }
+
+  .collection-page--panel .filter-drawer .facet__values--swatch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .collection-page--panel .filter-drawer .facet__values--swatch .facet__value {
+    position: relative;
+    justify-content: center;
+    min-width: 2.75rem;
+  }
+
+  .collection-page--panel .filter-drawer .facet__values--swatch .facet__value-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media (min-width: 990px) {
   .view-toggle {
     display: flex;
@@ -701,204 +748,6 @@ collection-facets[aria-busy='true'] .collection-results {
 .collection-bar__sort .facet__toggle[aria-expanded='true'] .facet__icon {
   margin-block-start: 0.2rem;
   transform: rotate(-135deg);
-}
-
-/* Single filter dropdown: one Filter button; every group side by side in one wide panel that
-   drops down under the whole bar. */
-.collection-bar__panel {
-  display: none;
-  border: 0;
-}
-
-@media (min-width: 750px) {
-  .collection-bar__panel {
-    display: block;
-  }
-}
-
-.facet--all > .facet__toggle {
-  width: auto;
-  min-height: 3.5rem;
-}
-
-.facet--all > .facet__toggle .icon {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.facet--all > .facet__toggle .facet__icon {
-  width: 0.4rem;
-  height: 0.4rem;
-  margin-block-start: -0.2rem;
-  margin-inline-start: 0.125rem;
-  border-inline-end: 1px solid currentColor;
-  border-block-end: 1px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform var(--hover-duration) var(--motion-ease);
-}
-
-.facet--all > .facet__toggle .facet__icon::before,
-.facet--all > .facet__toggle .facet__icon::after {
-  content: none;
-}
-
-.facet--all > .facet__toggle[aria-expanded='true'] .facet__icon {
-  margin-block-start: 0.2rem;
-  transform: rotate(-135deg);
-}
-
-.facet--all > .facet__toggle[aria-expanded='true'] .facet__label {
-  text-decoration: underline;
-  text-underline-offset: 0.35em;
-  text-decoration-thickness: 1px;
-}
-
-.filter-panel {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline: 0;
-  z-index: 5;
-  /* At most 70vh, and never past the bottom of the screen (facets.js measures the space left),
-     so the Show N products row is always in view. */
-  max-height: min(70vh, var(--panel-space, 70vh));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1.5rem clamp(1.25rem, 3vw, 2rem) 0;
-  border: 1px solid var(--color-border);
-  border-block-start: 0;
-  background: var(--color-background);
-}
-
-/* Groups run left to right in columns of at least 180px and wrap into aligned rows. auto-fill
-   keeps every column at that width even with only two or three groups, like a mega menu;
-   auto-fit would stretch a few groups across the whole panel. */
-.facets--columns {
-  --panel-gap: 2.5rem;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
-  gap: 1.5rem var(--panel-gap);
-}
-
-.facets--columns .facet {
-  position: relative;
-  min-width: 0;
-  border: 0;
-}
-
-/* Thin vertical divider in the middle of each column gap. A strip in the panel color covers the
-   line before the first column of every row, so lines only show between columns. */
-.filter-panel--dividers .facets--columns .facet::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(var(--panel-gap) / -2);
-  border-inline-start: 1px solid var(--color-border);
-}
-
-.filter-panel--dividers .facets--columns::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(var(--panel-gap) / -2 - 1px);
-  z-index: 1;
-  width: 3px;
-  background: var(--color-background);
-}
-
-/* Group names are headings here, not buttons: every group stays open. */
-.facets--columns .facet__toggle {
-  min-height: 2.75rem;
-  cursor: default;
-}
-
-.facets--columns .facet__icon {
-  display: none;
-}
-
-/* A long group scrolls inside its own column, so no column makes the panel taller. */
-.facets--columns .facet__values {
-  max-height: 16rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  margin-inline: -0.25rem;
-  padding: 0.25rem;
-}
-
-/* Color swatches: small circles in a wrapped row; the name stays for screen readers and as a
-   tooltip. */
-.facets--columns .facet__values--swatch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.facets--columns .facet__values--swatch .facet__value {
-  justify-content: center;
-  min-width: 2.75rem;
-  gap: 0;
-}
-
-.facets--columns .facet__values--swatch .facet__value-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Price: both fields share the column width. */
-.facets--columns .facet__price {
-  gap: 0.5rem;
-}
-
-.facets--columns .facet__price-input,
-.facets--columns .facet__price-input .input {
-  min-width: 0;
-  width: 100%;
-}
-
-.facets--columns .facet__price-input > span {
-  inset-inline-start: 0.625rem;
-}
-
-.facets--columns .facet__price-input .input {
-  padding-inline: 1.625rem 0.5rem;
-}
-
-.filter-panel__footer {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1rem 2rem;
-  margin-block-start: 1.5rem;
-  padding-block: 1rem;
-  border-block-start: 1px solid var(--color-border);
-  background: var(--color-background);
-}
-
-/* A short fade in and out; browsers without discrete transitions simply show and hide it. */
-@media (prefers-reduced-motion: no-preference) {
-  .filter-panel {
-    transition:
-      opacity var(--hover-duration) var(--motion-ease),
-      display var(--hover-duration) allow-discrete;
-  }
-
-  .filter-panel[hidden] {
-    opacity: 0;
-  }
-
-  @starting-style {
-    .filter-panel:not([hidden]) {
-      opacity: 0;
-    }
-  }
 }
 
 /* The bar draws the line under the header, so the header drops its own. */

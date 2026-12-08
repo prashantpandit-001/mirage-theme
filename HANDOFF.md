@@ -14,7 +14,7 @@ Done in this phase:
 - Featured collection: separate desktop and mobile layouts on the shared `slide-rail` carousel.
 - Product card: image gallery, color swatches, size quick add, an "After adding to cart" setting.
 - Collection page:
-  - filter layouts: horizontal dropdowns, sidebar, or a single filter dropdown with left-to-right columns;
+  - filter layouts: horizontal dropdowns, sidebar, or a filter drawer (the mobile drawer, opened from a Filter button on every screen size);
   - editorial tiles in three sizes;
   - pagination: numbers, load more or infinite scroll.
 - Originality audit (2026-12-08): custom elements, events, ids and classes now use the theme's own
@@ -29,8 +29,6 @@ Done in this phase:
 - The announcement demo text promises free shipping over $150 and 30-day returns. Confirm or change it.
 - Some checklist notes still say "in Phase 5" for cart items that may already be done. Re-verify
   4.2, 4.3, 4.17, 4.19 and 12.12 and tick them.
-- The closing fade of the filter panel needs a browser with discrete transitions. Other browsers
-  close it instantly.
 
 ## Next 5 tasks (in order)
 1. Preview the renamed parts on the test theme and in the editor:

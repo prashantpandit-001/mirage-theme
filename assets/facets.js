@@ -3,8 +3,7 @@
  * sorting and pagination through the Section Rendering API, for collections and search.
  * - Filters and sort apply on change (price inputs and the price slider after a short pause)
  * - Filter groups are buttons with panels: dropdowns in the horizontal bar (one open at a time,
- *   closed by a click outside, Escape or tabbing away), open columns inside the single Filter
- *   dropdown, and accordions in the sidebar and drawer
+ *   closed by a click outside, Escape or tabbing away) and accordions in the sidebar and drawer
  * - Active filter chips, clear all and page links load in place
  * - Load more appends the next page (and "Load previous" prepends the one before); infinite scroll
  *   loads pages one at a time near the end of the grid, then hands over to the button so the
@@ -13,7 +12,8 @@
  * - History: every change gets its own URL; back and forward re-render the results
  * - Focus stays on the control that changed; after links, focus moves to the results count;
  *   the new result count is announced
- * - Below the breakpoint the form (and the sort group) moves into the drawer while it is open
+ * - Below the breakpoint the form (and the sort group) moves into the drawer while it is open;
+ *   the "Filter drawer" layout keeps the form in the drawer on every screen size
  * - Optional column switcher (2, 3 or 4 columns) remembered for the visit
  * Product cards set themselves up when inserted, so swapped and appended results just work.
  * Without JavaScript, the form and links work as normal page loads.
@@ -48,11 +48,12 @@ class CollectionFacets extends HTMLElement {
 
     this.debouncedPrice = debounce(() => this.render(this.queryFromForm()), 700);
 
-    // One form: in the bar or sidebar on large screens, in the drawer while it is open on small ones.
+    // One form: in the bar or sidebar on large screens, in the drawer while it is open on small
+    // ones (with the Filter drawer layout its home is the drawer itself).
     this.drawer = /** @type {HTMLDialogElement|null} */ (document.getElementById(this.dataset.drawer || ''));
     this.formHome = this.form?.parentElement || null;
-    // The bar and the single filter dropdown style the form; in the drawer it is plain accordions.
-    this.formMode = ['bar', 'columns'].find((mode) => this.form?.classList.contains(`facets--${mode}`)) || '';
+    // The bar styles the form as a row of dropdowns; in the drawer it is plain accordions.
+    this.barForm = Boolean(this.form?.classList.contains('facets--bar'));
     this.autoLoads = 0;
     this.sortGroup = this.querySelector('[data-sort-slot] [data-facet-sort]');
     this.sortHome = this.sortGroup?.parentElement || null;
@@ -88,45 +89,30 @@ class CollectionFacets extends HTMLElement {
     const toDrawer = opening && !this.large.matches;
     const target = toDrawer ? drawerSlot : this.formHome;
     if (form.parentElement !== target) target.append(form);
-    // In the drawer the bar's dropdown row or the panel's columns become stacked accordions.
-    if (this.formMode) form.classList.toggle(`facets--${this.formMode}`, !toDrawer);
+    // In the drawer the bar's dropdown row becomes stacked accordions.
+    if (this.barForm) form.classList.toggle('facets--bar', !toDrawer);
     if (this.sortGroup && this.sortHome) {
       const sortTarget = toDrawer ? drawerSlot : this.sortHome;
       if (this.sortGroup.parentElement !== sortTarget) sortTarget.append(this.sortGroup);
     }
-    // Dropdowns start closed; columns in the Filter panel are always open; in the drawer,
-    // groups with a selection start open.
+    // Dropdowns start closed; in the drawer on small screens, groups with a selection start open.
     this.querySelectorAll('[data-facet-toggle]').forEach((toggle) => {
       const group = toggle.closest('.facet');
       const active = Boolean(group?.querySelector('.facet__count')?.textContent?.trim());
-      const inColumns = Boolean(toggle.closest('[data-facets-slot="panel"]'));
-      this.setStatic(toggle, inColumns);
       if (this.isDropdown(toggle)) this.setOpen(toggle, false);
-      else if (inColumns) this.setOpen(toggle, true);
       else if (toDrawer) this.setOpen(toggle, active);
     });
-  }
-
-  /** In the Filter panel a group heading is not a control: it stays open and out of the tab order. @param {Element} toggle @param {boolean} value */
-  setStatic(toggle, value) {
-    if (value) {
-      toggle.setAttribute('aria-disabled', 'true');
-      toggle.setAttribute('tabindex', '-1');
-    } else {
-      toggle.removeAttribute('aria-disabled');
-      toggle.removeAttribute('tabindex');
-    }
   }
 
   /* ---------- Groups: dropdowns and accordions ---------- */
 
   /** @param {Element} toggle */
   isDropdown(toggle) {
-    if (toggle.closest('dialog, [data-facets-slot="panel"]')) return false;
-    return Boolean(toggle.closest('[data-facets-slot="bar"], [data-sort-slot], [data-facet-all]'));
+    if (toggle.closest('dialog')) return false;
+    return Boolean(toggle.closest('[data-facets-slot="bar"], [data-sort-slot]'));
   }
 
-  /** The dropdown an element sits in (the Filter panel holds groups that are not dropdowns). @param {EventTarget|null} element */
+  /** The dropdown an element sits in. @param {EventTarget|null} element */
   dropdownFacet(element) {
     let facet = element instanceof Element ? element.closest('.facet') : null;
     while (facet) {
@@ -155,18 +141,12 @@ class CollectionFacets extends HTMLElement {
 
   /** @param {HTMLElement} toggle */
   onToggle(toggle) {
-    if (toggle.getAttribute('aria-disabled') === 'true') return;
     const open = toggle.getAttribute('aria-expanded') !== 'true';
     if (this.isDropdown(toggle)) {
       this.closeDropdowns(toggle);
       this.setOpen(toggle, open);
       if (open) {
         const panel = document.getElementById(toggle.getAttribute('aria-controls') || '');
-        // The wide Filter panel stops at the bottom of the screen, keeping its buttons in view.
-        if (panel?.classList.contains('filter-panel')) {
-          const space = window.innerHeight - panel.getBoundingClientRect().top - 16;
-          panel.style.setProperty('--panel-space', `${Math.max(space, 240)}px`);
-        }
         const first = panel?.querySelector('input:checked:not([disabled]), input:not([disabled]):not([tabindex="-1"])');
         if (first instanceof HTMLElement) first.focus({ preventScroll: true });
       }
@@ -314,16 +294,6 @@ class CollectionFacets extends HTMLElement {
       return;
     }
 
-    // "Show N products": filters already applied, so it closes the panel.
-    if (event.target.closest('[data-panel-close]')) {
-      const dropdown = this.dropdownFacet(event.target);
-      if (dropdown) {
-        this.setOpen(dropdown.toggle, false);
-        dropdown.toggle.focus();
-      }
-      return;
-    }
-
     const retry = event.target.closest('[data-load-retry]');
     if (retry) {
       const link = retry.closest('[data-pagination], [data-previous]')?.querySelector('[data-load-more], [data-load-previous]');
@@ -344,9 +314,7 @@ class CollectionFacets extends HTMLElement {
     if (link instanceof HTMLAnchorElement) {
       event.preventDefault();
       const fromPagination = !!link.closest('[data-pagination]');
-      // Clear all inside an open dropdown keeps it open with focus where it was.
-      const inDropdown = Boolean(this.dropdownFacet(link));
-      this.render(new URL(link.href).searchParams.toString(), { focusResults: !inDropdown, scroll: fromPagination });
+      this.render(new URL(link.href).searchParams.toString(), { focusResults: true, scroll: fromPagination });
       if (this.drawer?.open && link.closest('dialog')) this.drawer.close();
     }
   };
