@@ -1,46 +1,24 @@
 {%- doc -%}
   Previous and next arrows for a <slide-rail> (assets/carousel.js). They show on
   desktop only and start hidden; the script shows them when the track can scroll.
+  The buttons come from snippets/arrow-button.liquid and follow the section's arrow settings.
 
   @param {string} track_id - The id of the carousel track
+  @param {object} settings - The section settings (arrow_style and the arrow button settings)
   @param {string} [position] - 'sides' (default, centered on the images) or 'top_right'
-  @param {string} [style] - 'long' (default) or 'chevron'
-  @param {boolean} [background] - Show the icon inside a round button
-  @param {boolean} [border] - Add a 1px border to the round button
 {%- enddoc -%}
 {%- liquid
   assign position = position | default: 'sides' | replace: '_', '-'
-  if style == 'chevron'
-    capture icon
-      render 'icon-arrow-chevron'
-    endcapture
-  else
-    capture icon
-      render 'icon-arrow-long'
-    endcapture
-  endif
+  assign controls = 'aria-controls="' | append: track_id | append: '"'
+  assign prev_attributes = 'data-carousel-prev ' | append: controls
+  assign next_attributes = 'data-carousel-next ' | append: controls
+  assign button_style = settings.arrow_button_style | default: 'icon'
 -%}
 <div
-  class="carousel-arrows carousel-arrows--{{ position }}{% if background %} carousel-arrows--background{% if border %} carousel-arrows--border{% endif %}{% endif %}"
+  class="carousel-arrows carousel-arrows--{{ position }}{% if button_style != 'icon' %} carousel-arrows--framed{% endif %}"
   data-carousel-arrows
   hidden
 >
-  <button
-    type="button"
-    class="carousel-arrow carousel-arrow--prev"
-    data-carousel-prev
-    aria-controls="{{ track_id }}"
-    aria-label="{{ 'accessibility.previous_slide' | t }}"
-  >
-    {{- icon -}}
-  </button>
-  <button
-    type="button"
-    class="carousel-arrow carousel-arrow--next"
-    data-carousel-next
-    aria-controls="{{ track_id }}"
-    aria-label="{{ 'accessibility.next_slide' | t }}"
-  >
-    {{- icon -}}
-  </button>
+  {% render 'arrow-button', direction: 'prev', settings: settings, icon: settings.arrow_style, attributes: prev_attributes %}
+  {% render 'arrow-button', direction: 'next', settings: settings, icon: settings.arrow_style, attributes: next_attributes %}
 </div>

@@ -27,7 +27,10 @@
   scroll-snap-stop: always;
 }
 
+/* The arrows sit on the section background, so an unset arrow background color uses a
+   light tint of the text color. */
 .slideshow__controls {
+  --arrow-background-auto: color-mix(in srgb, var(--color-foreground) 8%, var(--color-background));
   display: flex;
   align-items: center;
   justify-content: center;

@@ -1,0 +1,135 @@
+/* Arrow buttons shared by the carousels (featured collection, collection list) and the slideshow.
+   Classes come from snippets/arrow-button.liquid:
+   - style: --icon (no frame), --background, --border, --background-border; framed ones add --framed
+   - shape: --square (theme button radius) or --round
+   - size: --small, --medium, --large
+   Variables (from snippets/arrow-button-style.liquid, all optional): --arrow-color,
+   --arrow-background, --arrow-border-color, --arrow-border-width. A wrapper may set
+   --arrow-background-auto, the background used when no color is chosen.
+   The button always keeps a 44px tap area; the visible frame is drawn by ::before. */
+.arrow-button {
+  --arrow-frame: 2.5rem;
+  --arrow-icon: 1.25rem;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: max(2.75rem, var(--arrow-frame));
+  block-size: max(2.75rem, var(--arrow-frame));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--arrow-color, var(--color-foreground));
+  cursor: pointer;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.arrow-button--small {
+  --arrow-frame: 2.25rem;
+  --arrow-icon: 1rem;
+}
+
+.arrow-button--large {
+  --arrow-frame: 3rem;
+  --arrow-icon: 1.5rem;
+}
+
+/* Inside a frame the icon is drawn smaller, so it never crowds the edge. */
+.arrow-button--framed {
+  --arrow-icon: 0.875rem;
+}
+
+.arrow-button--framed.arrow-button--small {
+  --arrow-icon: 0.75rem;
+}
+
+.arrow-button--framed.arrow-button--large {
+  --arrow-icon: 1.125rem;
+}
+
+.arrow-button--framed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  inline-size: var(--arrow-frame);
+  block-size: var(--arrow-frame);
+  margin: auto;
+  border-radius: var(--radius-button);
+  transition: box-shadow var(--hover-duration) var(--motion-ease);
+}
+
+.arrow-button--round,
+.arrow-button--round::before {
+  border-radius: 50%;
+}
+
+.arrow-button--square {
+  border-radius: var(--radius-button);
+}
+
+.arrow-button--background::before,
+.arrow-button--background-border::before {
+  background-color: var(--arrow-background, var(--arrow-background-auto, rgb(var(--color-background-rgb))));
+}
+
+/* The border follows the icon color unless a border color is chosen. */
+.arrow-button--border::before,
+.arrow-button--background-border::before {
+  border: var(--arrow-border-width, 1px) solid var(--arrow-border-color, currentColor);
+}
+
+/* Hover: the bare icon fades; a framed button gets a light tint of the icon color.
+   Nothing changes size. */
+.arrow-button:hover:not(:disabled) {
+  opacity: 0.6;
+}
+
+.arrow-button--framed:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.arrow-button--framed:hover:not(:disabled)::before {
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.arrow-button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.arrow-button--framed:disabled {
+  opacity: 0.4;
+}
+
+.arrow-button svg {
+  position: relative;
+  display: block;
+  inline-size: var(--arrow-icon);
+  block-size: var(--arrow-icon);
+}
+
+/* The chevron's drawing sits half a unit right of center in its box; nudge it back. */
+.arrow-button .icon-arrow--chevron {
+  translate: -2% 0;
+}
+
+/* Previous is the same icon flipped; in right-to-left languages the two swap. */
+.arrow-button--prev svg,
+[dir='rtl'] .arrow-button--next svg {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .arrow-button--prev svg {
+  transform: none;
+}
+
+.arrow-button--prev .icon-arrow--chevron,
+[dir='rtl'] .arrow-button--next .icon-arrow--chevron {
+  translate: 2% 0;
+}
+
+[dir='rtl'] .arrow-button--prev .icon-arrow--chevron {
+  translate: -2% 0;
+}

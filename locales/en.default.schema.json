@@ -83,13 +83,20 @@
     "arrow_position": "Arrow position",
     "arrow_position_info": "Top right places the arrows beside the heading.",
     "arrow_style": "Arrow style",
+    "arrow_button_style": "Arrow button style",
+    "arrow_button_style_info": "Icon only shows the arrow without a background or border.",
+    "arrow_shape": "Arrow shape",
+    "arrow_size": "Arrow size",
+    "arrow_size_info": "Every size keeps a 44px tap area.",
     "arrow_color": "Arrow icon color",
     "arrow_color_info": "Leave empty to use the color scheme text color.",
-    "arrow_background": "Show arrow background",
     "arrow_background_color": "Arrow background color",
-    "arrow_background_color_info": "Leave empty to use the color scheme background.",
-    "arrow_border": "Show arrow border",
-    "info_alignment": "Info alignment"
+    "arrow_background_color_info": "Leave empty to use a color from the color scheme.",
+    "arrow_border_width": "Border width",
+    "arrow_border_color": "Border color",
+    "arrow_border_color_info": "Leave empty to use the arrow icon color.",
+    "info_alignment": "Info alignment",
+    "header_arrows": "Arrows"
   },
   "options": {
     "alignment": {
@@ -179,6 +186,16 @@
     "arrow_style": {
       "long": "Long arrow",
       "chevron": "Chevron"
+    },
+    "arrow_button_style": {
+      "background": "Background",
+      "border": "Border",
+      "background_border": "Background and border",
+      "icon": "Icon only"
+    },
+    "arrow_shape": {
+      "square": "Square",
+      "round": "Round"
     },
     "theme_setting": "Use theme setting"
   },

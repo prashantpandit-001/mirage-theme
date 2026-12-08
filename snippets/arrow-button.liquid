@@ -1,0 +1,36 @@
+{%- doc -%}
+  One previous or next arrow button for a carousel or slideshow. Its look comes from the
+  section's arrow settings and assets/component-arrow-button.css; the section root sets the
+  color variables with snippets/arrow-button-style.liquid. The icon points right and CSS
+  flips it for "previous" and for right-to-left languages.
+
+  @param {string} direction - 'prev' or 'next'
+  @param {object} settings - The section settings: arrow_button_style, arrow_shape and arrow_size
+  @param {string} [icon] - 'long' (default), 'chevron' or 'compact' (the slideshow's chevron)
+  @param {string} [attributes] - Extra attributes, such as data hooks and aria-controls
+{%- enddoc -%}
+{%- liquid
+  assign button_style = settings.arrow_button_style | default: 'icon'
+  assign shape = settings.arrow_shape | default: 'round'
+  assign size = settings.arrow_size | default: 'medium'
+  if direction == 'prev'
+    assign label = 'accessibility.previous_slide' | t
+  else
+    assign label = 'accessibility.next_slide' | t
+  endif
+-%}
+<button
+  type="button"
+  class="arrow-button arrow-button--{{ direction }} arrow-button--{{ button_style | replace: '_', '-' }} arrow-button--{{ shape }} arrow-button--{{ size }}{% if button_style != 'icon' %} arrow-button--framed{% endif %}"
+  aria-label="{{ label }}"
+  {{ attributes }}
+>
+  {%- case icon -%}
+    {%- when 'chevron' -%}
+      {% render 'icon-arrow-chevron' %}
+    {%- when 'compact' -%}
+      {% render 'icon', icon: 'chevron-right', class: 'icon-arrow' %}
+    {%- else -%}
+      {% render 'icon-arrow-long' %}
+  {%- endcase -%}
+</button>

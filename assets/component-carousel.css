@@ -97,9 +97,8 @@ slide-rail {
   }
 }
 
-/* ---------- Arrows (desktop carousel) ---------- */
+/* ---------- Arrows (desktop carousel); the buttons are in component-arrow-button.css ---------- */
 .carousel-arrows {
-  --arrow-icon: 20px;
   display: none;
   gap: 0.5rem;
 }
@@ -112,90 +111,6 @@ slide-rail {
 
 .carousel-arrows[hidden] {
   display: none;
-}
-
-.carousel-arrow {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--arrow-color, var(--color-foreground));
-  cursor: pointer;
-  transition: opacity var(--hover-duration) var(--motion-ease);
-}
-
-.carousel-arrow:hover:not(:disabled) {
-  opacity: 0.6;
-}
-
-.carousel-arrow:disabled {
-  opacity: 0.25;
-  cursor: default;
-}
-
-/* With background: the icon sits smaller inside a 40px circle; the button keeps its 44px tap area. */
-.carousel-arrows--background {
-  --arrow-icon: 14px;
-}
-
-.carousel-arrows--background .carousel-arrow::before {
-  content: '';
-  position: absolute;
-  inset: 0.125rem;
-  border-radius: 50%;
-  background-color: var(--arrow-background, rgb(var(--color-background-rgb)));
-  transition: transform var(--hover-duration) var(--motion-ease);
-}
-
-.carousel-arrows--border .carousel-arrow::before {
-  border: 1px solid var(--arrow-color, var(--color-border));
-}
-
-.carousel-arrows--background .carousel-arrow:hover:not(:disabled) {
-  opacity: 1;
-}
-
-.carousel-arrows--background .carousel-arrow:hover:not(:disabled)::before {
-  transform: scale(1.08);
-}
-
-.carousel-arrows--background .carousel-arrow:disabled {
-  opacity: 0.4;
-}
-
-.icon-arrow {
-  position: relative;
-  display: block;
-  width: var(--arrow-icon, 20px);
-  height: var(--arrow-icon, 20px);
-}
-
-/* The chevron's drawing sits half a unit right of center in its box; nudge it back. */
-.icon-arrow--chevron {
-  translate: -2% 0;
-}
-
-/* Previous is the same icon flipped; in right-to-left languages the two swap. */
-.carousel-arrow--prev .icon-arrow,
-[dir='rtl'] .carousel-arrow--next .icon-arrow {
-  transform: scaleX(-1);
-}
-
-[dir='rtl'] .carousel-arrow--prev .icon-arrow {
-  transform: none;
-}
-
-.carousel-arrow--prev .icon-arrow--chevron,
-[dir='rtl'] .carousel-arrow--next .icon-arrow--chevron {
-  translate: 2% 0;
-}
-
-[dir='rtl'] .carousel-arrow--prev .icon-arrow--chevron {
-  translate: -2% 0;
 }
 
 /* On the sides: centered on the images, worked out from the card width and image ratio. */
@@ -217,7 +132,7 @@ slide-rail {
   }
 }
 
-.carousel-arrows--sides .carousel-arrow {
+.carousel-arrows--sides .arrow-button {
   pointer-events: auto;
 }
 
@@ -245,13 +160,16 @@ slide-rail {
     justify-items: start;
   }
 
+  /* Beside the heading the arrows sit on the section background, so an unset
+     background color uses a light tint of the text color instead. */
   .carousel-arrows--top-right {
+    --arrow-background-auto: color-mix(in srgb, var(--color-foreground) 8%, var(--color-background));
     flex: none;
     margin-inline-start: auto;
     margin-inline-end: -0.75rem;
   }
 
-  .carousel-arrows--top-right.carousel-arrows--background {
+  .carousel-arrows--top-right.carousel-arrows--framed {
     margin-inline-end: 0;
   }
 }

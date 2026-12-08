@@ -1,0 +1,10 @@
+{%- doc -%}
+  CSS custom properties for the arrow buttons, written into the section root's style
+  attribute. Empty colors are left out, so the buttons fall back to the color scheme.
+
+  @param {object} settings - The section settings
+{%- enddoc -%}
+{%- if settings.arrow_color != blank %} --arrow-color: {{ settings.arrow_color }};{% endif -%}
+{%- if settings.arrow_background_color != blank %} --arrow-background: {{ settings.arrow_background_color }};{% endif -%}
+{%- if settings.arrow_border_color != blank %} --arrow-border-color: {{ settings.arrow_border_color }};{% endif -%}
+{%- if settings.arrow_border_width != blank %} --arrow-border-width: {{ settings.arrow_border_width }}px;{% endif -%}

@@ -1,5 +1,6 @@
 {{ 'section-hero.css' | asset_url | stylesheet_tag }}
 {{ 'section-slideshow.css' | asset_url | stylesheet_tag }}
+{{ 'component-arrow-button.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign slide_count = section.blocks.size
   assign has_video = false
@@ -22,6 +23,7 @@
 
 <slide-show
   class="slideshow hero--{{ section.settings.height }} color-{{ section.settings.color_scheme }}"
+  style="{% render 'arrow-button-style', settings: section.settings %}"
   role="region"
   aria-roledescription="{{ 'sections.slideshow.label' | t }}"
   aria-label="{{ 'sections.slideshow.label' | t }}"
@@ -35,9 +37,7 @@
 
   {%- if slide_count > 1 -%}
     <div class="slideshow__controls site-width">
-      <button type="button" class="icon-button slideshow__arrow" data-slideshow-prev aria-label="{{ 'accessibility.previous_slide' | t }}">
-        {% render 'icon', icon: 'chevron-left' %}
-      </button>
+      {% render 'arrow-button', direction: 'prev', settings: section.settings, icon: 'compact', attributes: 'data-slideshow-prev' %}
       <div class="slideshow__dots">
         {%- for block in section.blocks -%}
           <button
@@ -49,9 +49,7 @@
           ></button>
         {%- endfor -%}
       </div>
-      <button type="button" class="icon-button slideshow__arrow" data-slideshow-next aria-label="{{ 'accessibility.next_slide' | t }}">
-        {% render 'icon', icon: 'chevron-right' %}
-      </button>
+      {% render 'arrow-button', direction: 'next', settings: section.settings, icon: 'compact', attributes: 'data-slideshow-next' %}
       {%- if autoplay -%}
         <button
           type="button"
@@ -111,6 +109,77 @@
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_arrows"
+    },
+    {
+      "type": "select",
+      "id": "arrow_button_style",
+      "label": "t:labels.arrow_button_style",
+      "info": "t:labels.arrow_button_style_info",
+      "options": [
+        { "value": "background", "label": "t:options.arrow_button_style.background" },
+        { "value": "border", "label": "t:options.arrow_button_style.border" },
+        { "value": "background_border", "label": "t:options.arrow_button_style.background_border" },
+        { "value": "icon", "label": "t:options.arrow_button_style.icon" }
+      ],
+      "default": "icon"
+    },
+    {
+      "type": "select",
+      "id": "arrow_shape",
+      "label": "t:labels.arrow_shape",
+      "options": [
+        { "value": "square", "label": "t:options.arrow_shape.square" },
+        { "value": "round", "label": "t:options.arrow_shape.round" }
+      ],
+      "default": "square",
+      "visible_if": "{{ section.settings.arrow_button_style != 'icon' }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_size",
+      "label": "t:labels.arrow_size",
+      "info": "t:labels.arrow_size_info",
+      "options": [
+        { "value": "small", "label": "t:options.size.s" },
+        { "value": "medium", "label": "t:options.size.m" },
+        { "value": "large", "label": "t:options.size.l" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "t:labels.arrow_color",
+      "info": "t:labels.arrow_color_info"
+    },
+    {
+      "type": "color",
+      "id": "arrow_background_color",
+      "label": "t:labels.arrow_background_color",
+      "info": "t:labels.arrow_background_color_info",
+      "visible_if": "{{ section.settings.arrow_button_style == 'background' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_width",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.arrow_border_width",
+      "default": 1,
+      "visible_if": "{{ section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "t:labels.arrow_border_color",
+      "info": "t:labels.arrow_border_color_info",
+      "visible_if": "{{ section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
     }
   ],
   "presets": [

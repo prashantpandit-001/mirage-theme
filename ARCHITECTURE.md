@@ -31,6 +31,7 @@ Color schemes use Shopify's `color_scheme_group`; every section has a `color_sch
 Art direction is driven by theme settings, not by duplicated code. Media has square corners in both presets, and dividers are always plain 1px lines.
 - `card_style`: `editorial` (hover image swap, overlaid badges, quick add) or `minimal` (text below, size list on hover).
 - `motion_style`: `lively`, `slow`, `none`.
+- Carousel and slideshow arrows: one button snippet (`arrow-button`) and one stylesheet (`component-arrow-button.css`) serve the featured collection, collection list and slideshow. Each section exposes the same arrow settings (button style, shape, size, icon, background and border colors, border width); `arrow-button-style` writes the color variables.
 - Header section `layout`: `center_mega` (centered logo, mega menu with image tiles) or `left_drawer` (left logo, minimal links, slide-in drawer).
 
 ## 3. JS strategy
