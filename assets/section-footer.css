@@ -79,6 +79,19 @@
   color: var(--color-muted);
 }
 
+/* Optional image in a text block: a fixed width, height from the image's own ratio (the width
+   and height attributes reserve the space, so nothing shifts). */
+.footer__image {
+  width: min(var(--footer-image-width), 100%);
+  margin-block-end: 1.25rem;
+}
+
+.footer__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* Menu groups: <details>. The summary is the group heading. */
 .footer__summary {
   display: flex;

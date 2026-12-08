@@ -852,7 +852,18 @@
           }
         },
         "text": {
-          "name": "Text"
+          "name": "Text",
+          "settings": {
+            "image": {
+              "info": "Optional. Shows above the heading. Add alt text to the image in Files; without it the image is treated as decorative."
+            },
+            "image_width": {
+              "label": "Image width",
+              "options__small": "Small (80px)",
+              "options__medium": "Medium (160px)",
+              "options__large": "Large (240px)"
+            }
+          }
         },
         "newsletter": {
           "name": "Email signup",
