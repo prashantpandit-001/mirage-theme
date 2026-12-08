@@ -1,38 +1,43 @@
 {%- doc -%}
   Email signup form that adds the visitor as a subscribed customer.
+  The look follows the theme setting "Signup form style" (bordered or underline).
 
   @param {string} id - Unique id used for the form and its fields
 {%- enddoc -%}
 {%- liquid
-  assign form_id = 'Newsletter-' | append: id
+  assign form_id = 'newsletter-' | append: id
   assign input_id = 'newsletter-email-' | append: id
   assign message_id = 'newsletter-message-' | append: id
+  assign form_class = 'newsletter-form newsletter-form--' | append: settings.signup_style
 -%}
-{%- form 'customer', id: form_id, class: 'newsletter-form' -%}
+{%- form 'customer', id: form_id, class: form_class -%}
   <input type="hidden" name="contact[tags]" value="newsletter">
   <div class="newsletter-form__row">
-    <div class="field newsletter-form__field">
-      <label for="{{ input_id }}" class="field__label">{{ 'newsletter.label' | t }}</label>
-      <input
-        type="email"
-        id="{{ input_id }}"
-        name="contact[email]"
-        class="input"
-        value="{{ form.email }}"
-        autocomplete="email"
-        autocorrect="off"
-        autocapitalize="off"
-        required
-        {% if form.errors or form.posted_successfully? %}
-          aria-describedby="{{ message_id }}"
-        {% endif %}
-        {% if form.errors %}
-          aria-invalid="true"
-        {% endif %}
-      >
-    </div>
+    <label for="{{ input_id }}" class="visually-hidden">{{ 'newsletter.label' | t }}</label>
+    <input
+      type="email"
+      id="{{ input_id }}"
+      name="contact[email]"
+      class="newsletter-form__input"
+      value="{{ form.email }}"
+      placeholder="{{ 'newsletter.placeholder' | t }}"
+      autocomplete="email"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      required
+      {% if form.errors or form.posted_successfully? %}
+        aria-describedby="{{ message_id }}"
+      {% endif %}
+      {% if form.errors %}
+        aria-invalid="true"
+      {% endif %}
+    >
     <button type="submit" class="newsletter-form__button" name="commit">
       <span>{{ 'newsletter.button' | t }}</span>
+      {%- if settings.signup_style == 'underline' -%}
+        {% render 'icon', icon: 'arrow-right' %}
+      {%- endif -%}
     </button>
   </div>
 

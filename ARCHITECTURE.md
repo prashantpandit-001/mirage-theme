@@ -24,7 +24,7 @@ Tokens are rendered in `snippets/css-variables.liquid` from theme settings.
 | Typography | `--font-heading-family/weight/style`, `--font-body-family/weight/style`, `--font-heading-scale`, `--font-body-scale`, `--heading-letter-spacing`, `--heading-text-transform` |
 | Layout | `--site-width`, `--page-margin`, `--section-space`, `--grid-gap`, `--radius-button`, `--radius-input`, `--radius-card` |
 | Color (per scheme) | `--color-background`, `--color-foreground`, `--color-muted`, `--color-accent`, `--color-button`, `--color-button-text`, `--color-secondary-button`, `--color-border`, `--color-badge-sale`, `--color-badge-text` |
-| Art direction | `--motion-duration` (lively 0.35s / slow 0.9s); dividers and section borders are 1px lines in the scheme's border color |
+| Art direction | `--motion-duration` (lively 0.35s / slow 0.9s); dividers and section borders are 1px lines in the scheme's border color; signup form style (`signup_style`: bordered in Jaipur, underline in Udaipur) styles the one shared `newsletter-form` snippet |
 
 Color schemes use Shopify's `color_scheme_group`; every section has a `color_scheme` setting and outputs `class="color-{{ section.settings.color_scheme }}"`.
 

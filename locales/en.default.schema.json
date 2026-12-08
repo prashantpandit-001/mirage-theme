@@ -401,7 +401,7 @@
       "name": "Art direction",
       "settings": {
         "paragraph": {
-          "content": "These settings shape motion and corners across the store."
+          "content": "These settings shape motion, corners and the signup form across the store."
         },
         "motion_style": {
           "label": "Motion",
@@ -421,6 +421,15 @@
         },
         "input_radius": {
           "label": "Input corner radius"
+        },
+        "signup_style": {
+          "label": "Signup form style",
+          "options__1": {
+            "label": "Bordered field and filled button"
+          },
+          "options__2": {
+            "label": "Underlined field and text button"
+          }
         }
       }
     },

@@ -285,6 +285,7 @@
   },
   "newsletter": {
     "label": "Email",
+    "placeholder": "Email address",
     "button": "Subscribe",
     "success": "Thanks for subscribing."
   },

@@ -478,6 +478,22 @@
         "unit": "px",
         "label": "t:settings_schema.art_direction.settings.input_radius.label",
         "default": 2
+      },
+      {
+        "type": "select",
+        "id": "signup_style",
+        "label": "t:settings_schema.art_direction.settings.signup_style.label",
+        "options": [
+          {
+            "value": "bordered",
+            "label": "t:settings_schema.art_direction.settings.signup_style.options__1.label"
+          },
+          {
+            "value": "underline",
+            "label": "t:settings_schema.art_direction.settings.signup_style.options__2.label"
+          }
+        ],
+        "default": "bordered"
       }
     ]
   },
