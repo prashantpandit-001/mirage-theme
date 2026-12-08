@@ -277,6 +277,10 @@ class CollectionTabs extends HTMLElement {
     panel.hidden = true;
     panel.setAttribute('data-loaded', '');
     const next = this.tabs[0];
+    // A single tab left on the storefront needs no tab row.
+    if (this.tabs.length === 1 && !window.Shopify?.designMode) {
+      this.querySelector('.featured-tabs__bar')?.classList.add('featured-tabs__bar--single');
+    }
     if (wasActive && next) this.select(next, false, true);
     else if (!next) {
       const root = /** @type {HTMLElement | null} */ (this.closest('.featured-tabs'));

@@ -7,6 +7,16 @@
   display: none;
 }
 
+/* One tab left on the storefront: its products only; arrows keep their place in the row. */
+.featured-tabs__bar--single .featured-tabs__list,
+.featured-tabs__bar--single:not(.featured-tabs__bar--arrows) {
+  display: none;
+}
+
+.featured-tabs__bar--single.featured-tabs__bar--arrows {
+  justify-content: flex-end;
+}
+
 /* ---------- Tab row ---------- */
 .featured-tabs__bar {
   display: flex;

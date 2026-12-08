@@ -110,6 +110,11 @@
     endif
   endfor
   assign shown = shown_ids | split: ','
+  # One tab left on the storefront: no tab row, just its products (arrows stay if they live there).
+  assign single = false
+  if shown.size == 1 and request.design_mode == false
+    assign single = true
+  endif
   assign active_id = shown | first
   assign tab_seen = false
   assign panel_seen = false
@@ -190,7 +195,7 @@
         {%- endif -%}
 
         <div
-          class="featured-tabs__bar featured-tabs__bar--{{ tab_alignment }}{% if arrow_place == 'tabs' %} featured-tabs__bar--arrows{% endif %}{% if s.tab_divider %} featured-tabs__bar--divider{% endif %} featured-tabs__bar--{{ s.tab_font }} featured-tabs__bar--size-{{ s.tab_size }}"
+          class="featured-tabs__bar featured-tabs__bar--{{ tab_alignment }}{% if arrow_place == 'tabs' %} featured-tabs__bar--arrows{% endif %}{% if s.tab_divider %} featured-tabs__bar--divider{% endif %}{% if single %} featured-tabs__bar--single{% endif %} featured-tabs__bar--{{ s.tab_font }} featured-tabs__bar--size-{{ s.tab_size }}"
         >
           <div class="featured-tabs__list" role="tablist" aria-label="{{ track_label | escape }}" data-tab-list>
             {%- for block in section.blocks -%}
@@ -228,12 +233,11 @@
           {%- endif -%}
         </div>
 
+        {%- comment -%}
+          No style tag in here: HTML parsed with scripting off (the theme editor's section
+          re-render) turns noscript content into live markup, which would hide the tab row.
+        {%- endcomment -%}
         <noscript>
-          <style>
-            .featured-tabs__bar {
-              display: none;
-            }
-          </style>
           <ul class="featured-tabs__fallback" role="list">
             {%- for block in section.blocks -%}
               {%- if shown contains block.id and block.settings.collection != blank -%}
@@ -309,9 +313,9 @@
                 hidden
               {% endunless %}
             >
-              {%- unless usable -%}
+              {%- if usable == false and request.design_mode -%}
                 <p class="featured-tabs__note">{{ 'sections.featured_collection_tabs.empty_note' | t }}</p>
-              {%- endunless -%}
+              {%- endif -%}
               <ul
                 id="{{ track_id }}"
                 class="grid product-grid carousel-track"

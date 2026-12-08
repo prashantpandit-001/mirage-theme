@@ -3,12 +3,16 @@
    nothing overlaps. Root classes (sections/slideshow.liquid):
    - slideshow--arrows-{sides|stacked_middle|stacked_bottom|bottom}, slideshow--arrows-mobile
    - slideshow--controls, slideshow--controls-{bottom_left|bottom_center|bottom_right}
-   Variables: --arrow-inset (distance from the edges), --arrow-box (button size). */
+   - slideshow--effect-{slide|fade|fade_zoom|reveal|parallax}; slideshow--stacked for the
+     effects that layer the slides instead of scrolling them (fade, fade_zoom, reveal)
+   Variables: --arrow-inset (distance from the edges), --arrow-box (button size),
+   --zoom-time (length of the slow zoom), --wipe-from (1 or -1, set by slideshow.js). */
 .slideshow {
   --edge: max(var(--page-margin), (100% - var(--site-width)) / 2);
   --controls-inset: 1.25rem;
   --controls-size: 2.75rem;
   --arrow-room: calc(var(--arrow-inset) + var(--arrow-box) + 0.75rem);
+  --slide-duration: calc(var(--motion-duration) * 2);
   position: relative;
   display: block;
 }
@@ -35,6 +39,89 @@
   --hero-height: inherit;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+
+/* ---------- Layered effects: fade, fade with slow zoom, reveal ----------
+   The slides share one grid cell. The active slide sits on top; the one it replaces stays
+   visible underneath until the change ends. Before the script runs (and with one slide) the
+   first slide shows. Swipes are handled by slideshow.js, so vertical scrolling stays free. */
+.slideshow--stacked .slideshow__track {
+  overflow: hidden;
+  scroll-snap-type: none;
+  touch-action: pan-y;
+}
+
+.slideshow--stacked .slideshow__slide {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.slideshow--stacked .slideshow__slide.is-active,
+.slideshow--stacked .slideshow__slide.is-leaving,
+.slideshow--stacked .slideshow__track:not(:has(.is-active)) > .slideshow__slide:first-child {
+  visibility: visible;
+}
+
+.slideshow--stacked .slideshow__slide.is-active {
+  z-index: 2;
+}
+
+.slideshow--stacked .slideshow__slide.is-leaving {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slideshow--effect-fade .slideshow__slide.is-active:not([data-still]),
+  .slideshow--effect-fade_zoom .slideshow__slide.is-active:not([data-still]) {
+    animation: slide-fade var(--slide-duration) var(--motion-ease) both;
+  }
+
+  .slideshow--effect-fade_zoom .slideshow__slide.is-active .hero__media img {
+    animation: slide-zoom var(--zoom-time) linear both;
+  }
+
+  /* Reveal: the slide moves in while its image moves back the same distance, so the image
+     stays still and only its edge sweeps across. */
+  .slideshow--effect-reveal .slideshow__slide.is-active:not([data-still]) {
+    animation: slide-wipe var(--slide-duration) var(--motion-ease) both;
+  }
+
+  .slideshow--effect-reveal .slideshow__slide.is-active:not([data-still]) > .hero__media {
+    animation: slide-wipe-media var(--slide-duration) var(--motion-ease) both;
+  }
+
+  /* Parallax: slides scroll as usual; each image trails at half speed (--parallax from -1
+     to 1 is set by slideshow.js). The slide clips the image, so no edge ever shows. */
+  .slideshow--effect-parallax .slideshow__slide > .hero__media {
+    transform: translateX(calc(var(--parallax, 0) * -50%));
+  }
+}
+
+@keyframes slide-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes slide-wipe {
+  from {
+    transform: translateX(calc(var(--wipe-from, 1) * 100%));
+  }
+}
+
+@keyframes slide-wipe-media {
+  from {
+    transform: translateX(calc(var(--wipe-from, 1) * -100%));
+  }
 }
 
 /* ---------- Room for the arrows and controls inside each slide ---------- */

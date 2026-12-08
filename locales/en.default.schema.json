@@ -1,58 +1,21 @@
 {
   "general": {
-    "404": "Not found",
-    "article": "Article",
-    "block": "Block",
-    "blog": "Blog",
-    "cart": "Cart",
-    "collection": "Collection",
-    "collections": "Collections",
-    "collection_card": "Collection card",
-    "collections_grid": "Collections grid",
-    "colors": "Colors",
     "column": "Column",
-    "content": "Content",
     "custom_section": "Custom section",
-    "fonts": "Fonts",
-    "footer": "Footer",
     "group": "Group",
-    "header": "Header",
     "layout": "Layout",
-    "main": "Main",
-    "page": "Page",
-    "password": "Password",
-    "primary": "Primary",
-    "product": "Product",
-    "row": "Row",
-    "search": "Search",
-    "secondary": "Secondary",
-    "section": "Section",
-    "settings": "Settings",
-    "sidebar": "Sidebar",
-    "text": "Text",
-    "theme": "Theme",
-    "typography": "Typography"
+    "row": "Row"
   },
   "labels": {
     "alignment": "Alignment",
     "background": "Background",
-    "foreground": "Foreground",
-    "grid_gap": "Grid spacing",
-    "grid_item_width": "Grid item width",
-    "input_corner_radius": "Input corner radius",
     "layout_direction": "Layout direction",
-    "menu": "Menu",
     "padding": "Padding",
-    "page_margin": "Page margin",
-    "page_width": "Page width",
-    "show_payment_icons": "Show payment icons",
-    "text_style": "Text style",
     "text": "Text",
     "color_scheme": "Color scheme",
     "colors": "Colors",
     "link": "Link",
     "heading": "Heading",
-    "subheading": "Subheading",
     "image": "Image",
     "show_country_selector": "Show country/region selector",
     "show_language_selector": "Show language selector",
@@ -61,7 +24,6 @@
     "heading_tag_info": "Choose the level that fits the page outline. Use one H1 per page.",
     "text_size": "Text size",
     "content_alignment": "Content alignment",
-    "description": "Description",
     "button_label": "Button label",
     "spacing_top": "Top spacing",
     "spacing_bottom": "Bottom spacing",
@@ -102,8 +64,7 @@
     "alignment": {
       "left": "Left",
       "center": "Center",
-      "right": "Right",
-      "start": "Start"
+      "right": "Right"
     },
     "direction": {
       "horizontal": "Horizontal",
@@ -114,17 +75,11 @@
       "wide": "Wide"
     },
     "size": {
-      "large": "Large",
       "small": "Small",
       "s": "Small",
       "m": "Medium",
       "l": "Large",
       "xl": "Extra large"
-    },
-    "text_style": {
-      "title": "Title",
-      "subtitle": "Subtitle",
-      "normal": "Normal text"
     },
     "heading_tag": {
       "h1": "H1",
@@ -133,11 +88,9 @@
       "p": "Paragraph"
     },
     "height": {
-      "small": "Small",
       "medium": "Medium",
       "large": "Large",
-      "full": "Full screen",
-      "adapt": "Adapt to image"
+      "full": "Full screen"
     },
     "columns": {
       "one": "One",
@@ -1663,6 +1616,24 @@
         },
         "interval": {
           "label": "Change slides every"
+        },
+        "transition_effect": {
+          "label": "Transition effect",
+          "options__1": {
+            "label": "Slide"
+          },
+          "options__2": {
+            "label": "Fade"
+          },
+          "options__3": {
+            "label": "Fade with slow zoom"
+          },
+          "options__4": {
+            "label": "Reveal (wipe)"
+          },
+          "options__5": {
+            "label": "Parallax slide"
+          }
         },
         "arrow_position": {
           "info": "Arrows sit on the image. The slide content keeps clear of them.",

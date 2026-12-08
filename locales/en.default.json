@@ -140,9 +140,6 @@
       "set_default": "Set as default address"
     }
   },
-  "collections": {
-    "title": "Collections"
-  },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
     "card": "Gift card",

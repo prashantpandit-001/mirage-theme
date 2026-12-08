@@ -49,7 +49,22 @@
     assign show_pause = true
   endif
 
+  # Transition effect. An unknown or older saved value falls back to Slide.
+  assign effect = ss.transition_effect
+  assign effects = 'slide,fade,fade_zoom,reveal,parallax' | split: ','
+  unless effects contains effect
+    assign effect = 'slide'
+  endunless
+  assign zoom_time = ss.interval | default: 6 | plus: 2 | append: 's'
+  if settings.motion_style == 'none'
+    assign zoom_time = '0s'
+  endif
+
   assign root_class = 'slideshow hero--' | append: ss.height | append: ' color-' | append: ss.color_scheme
+  assign root_class = root_class | append: ' slideshow--effect-' | append: effect
+  if effect == 'fade' or effect == 'fade_zoom' or effect == 'reveal'
+    assign root_class = root_class | append: ' slideshow--stacked'
+  endif
   if show_arrows
     assign root_class = root_class | append: ' slideshow--arrows-' | append: arrow_position
     if ss.show_arrows_mobile
@@ -76,10 +91,11 @@
 
 <slide-show
   class="{{ root_class }}"
-  style="--arrow-inset: {{ ss.arrow_inset }}px; --arrow-box: {{ arrow_box }};{% render 'arrow-button-style', settings: ss %}"
+  style="--arrow-inset: {{ ss.arrow_inset }}px; --arrow-box: {{ arrow_box }}; --zoom-time: {{ zoom_time }};{% render 'arrow-button-style', settings: ss %}"
   role="region"
   aria-roledescription="{{ 'sections.slideshow.label' | t }}"
   aria-label="{{ 'sections.slideshow.label' | t }}"
+  data-effect="{{ effect }}"
   data-slide-label="{{ 'sections.slideshow.slide_label' | t: index: '[index]', count: '[count]' }}"
   {% if autoplay %}
     data-interval="{{ ss.interval | times: 1000 }}"
@@ -176,6 +192,19 @@
       "label": "t:sections.slideshow.settings.interval.label",
       "default": 6,
       "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "select",
+      "id": "transition_effect",
+      "label": "t:sections.slideshow.settings.transition_effect.label",
+      "options": [
+        { "value": "slide", "label": "t:sections.slideshow.settings.transition_effect.options__1.label" },
+        { "value": "fade", "label": "t:sections.slideshow.settings.transition_effect.options__2.label" },
+        { "value": "fade_zoom", "label": "t:sections.slideshow.settings.transition_effect.options__3.label" },
+        { "value": "reveal", "label": "t:sections.slideshow.settings.transition_effect.options__4.label" },
+        { "value": "parallax", "label": "t:sections.slideshow.settings.transition_effect.options__5.label" }
+      ],
+      "default": "slide"
     },
     {
       "type": "color_scheme",
