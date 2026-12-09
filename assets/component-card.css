@@ -368,10 +368,19 @@ shop-card {
 .quick-add__button {
   width: 100%;
   min-height: 2.75rem;
-  padding-inline: 1rem;
+  padding-inline: clamp(0.5rem, 5%, 1rem);
   --button-bg: var(--color-background);
   --button-fg: var(--color-foreground);
   --button-border: var(--color-background);
+}
+
+/* One line on narrow cards: the label shortens with an ellipsis; its full name stays for
+   assistive technology. */
+.quick-add__button > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .quick-add__button:hover {

@@ -250,7 +250,7 @@ details[open] > .header__nav-link .icon {
 
 /* Menu drawer */
 .nav-drawer {
-  width: min(26rem, 100vw);
+  width: min(26rem, 100%);
 }
 
 .nav-drawer__list,

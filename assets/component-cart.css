@@ -1,6 +1,6 @@
 /* Cart drawer and cart page. */
 .cart-panel {
-  width: min(28rem, 100vw);
+  width: min(28rem, 100%);
 }
 
 .cart-panel__count {

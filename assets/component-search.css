@@ -141,7 +141,7 @@ search-suggestions[aria-busy] .search-field__submit {
 
 /* ---------- Drawer style: full screen on small screens, a share of the width on desktop ---------- */
 .search-drawer {
-  width: 100vw;
+  width: 100%;
 }
 
 @media (min-width: 990px) {

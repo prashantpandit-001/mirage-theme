@@ -433,13 +433,13 @@
   font-size: var(--text-s);
 }
 
-/* Spam trap: off screen, out of the tab order and hidden from assistive technology. */
+/* Spam trap: clipped to nothing, out of the tab order and hidden from assistive technology. */
 .notify__trap {
   position: absolute;
-  inset-inline-start: -100vw;
   width: 1px;
   height: 1px;
   overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .product-price__row {
@@ -606,7 +606,7 @@
 }
 
 .size-guide {
-  width: min(48rem, 100vw - 2rem);
+  width: min(48rem, 100% - 2rem);
 }
 
 .size-guide__body table {
@@ -723,7 +723,7 @@
 
 /* Quick view */
 .quick-view {
-  width: min(60rem, 100vw - 2rem);
+  width: min(60rem, 100% - 2rem);
 }
 
 .quick-view__close {
