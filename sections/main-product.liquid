@@ -88,28 +88,60 @@
   </div>
 
   {%- if section.settings.enable_sticky_bar -%}
-    <sticky-buy-bar class="sticky-buy color-{{ section.settings.color_scheme }}" data-form="{{ form_id }}" inert>
+    {%- liquid
+      # Saved sections only had the checkbox (mobile); unknown values fall back to mobile and bottom.
+      assign sticky_devices = 'mobile'
+      if ss.sticky_devices == 'all'
+        assign sticky_devices = 'all'
+      endif
+      assign sticky_position = 'bottom'
+      if sticky_devices == 'all' and ss.sticky_position == 'top'
+        assign sticky_position = 'top'
+      endif
+      assign sticky_image = variant.featured_media.preview_image | default: product.featured_media.preview_image
+    -%}
+    {%- comment -%}
+      Price, button label and state are copied from the buy box by sticky-buy-bar.js, so the bar
+      always matches it (quantity total, selling plan, Notify me, Pre-book now, Sold out).
+    {%- endcomment -%}
+    <sticky-buy-bar
+      class="sticky-buy sticky-buy--{{ sticky_devices }} sticky-buy--{{ sticky_position }} color-{{ ss.color_scheme }}"
+      role="region"
+      aria-label="{{ 'products.product.sticky_bar' | t: title: product.title | escape }}"
+      data-form="{{ form_id }}"
+      data-position="{{ sticky_position }}"
+      inert
+    >
       <div class="sticky-buy__inner">
-        {%- if product.featured_media -%}
-          <span class="sticky-buy__image media ratio-portrait">
-            {{ product.featured_media.preview_image | image_url: width: 120 | image_tag: loading: 'lazy', widths: '60, 120', sizes: '3rem', alt: '' }}
-          </span>
-        {%- endif -%}
+        <span class="sticky-buy__image media ratio-portrait" data-update-key="sticky-image-{{ section.id }}">
+          {%- if sticky_image -%}
+            {{ sticky_image | image_url: width: 120 | image_tag: loading: 'lazy', widths: '60, 120', sizes: '3rem', alt: '' }}
+          {%- endif -%}
+        </span>
         <div class="sticky-buy__text">
           <p class="sticky-buy__title">{{ product.title | escape }}</p>
-          <div class="sticky-buy__price" data-update-key="sticky-price-{{ section.id }}">
+          {%- unless product.has_only_default_variant -%}
+            <p class="sticky-buy__variant" data-update-key="sticky-variant-{{ section.id }}">{{ variant.title | escape }}</p>
+          {%- endunless -%}
+          <div class="sticky-buy__price" aria-live="polite" aria-atomic="true" data-update-key="sticky-price-{{ section.id }}">
             {% render 'price', product: product, variant: variant, compact: true %}
           </div>
         </div>
-        <div class="sticky-buy__action" data-update-key="sticky-add-{{ section.id }}">
+        {%- unless product.has_only_default_variant -%}
+          <button type="button" class="button button--secondary sticky-buy__options" data-sticky-options>
+            {{- 'products.product.select_options' | t -}}
+          </button>
+        {%- endunless -%}
+        <div class="sticky-buy__action">
           <button
             type="submit"
             name="add"
             form="{{ form_id }}"
             class="button"
+            data-sticky-add
             {% unless variant.available %}aria-disabled="true"{% endunless %}
           >
-            <span>
+            <span data-add-label>
               {%- if variant.available -%}
                 {{- 'products.product.add_to_cart' | t -}}
               {%- else -%}
@@ -139,6 +171,7 @@
     { "type": "_product-buy-buttons" },
     { "type": "_product-size-guide" },
     { "type": "_product-inventory" },
+    { "type": "_product-share" },
     { "type": "_product-pickup" },
     { "type": "_product-complementary" },
     { "type": "_product-accordion" },
@@ -367,6 +400,28 @@
       "label": "t:sections.main_product.settings.enable_sticky_bar.label",
       "info": "t:sections.main_product.settings.enable_sticky_bar.info",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "sticky_devices",
+      "label": "t:sections.main_product.settings.sticky_devices.label",
+      "options": [
+        { "value": "mobile", "label": "t:sections.main_product.settings.sticky_devices.options__mobile" },
+        { "value": "all", "label": "t:sections.main_product.settings.sticky_devices.options__all" }
+      ],
+      "default": "mobile",
+      "visible_if": "{{ section.settings.enable_sticky_bar }}"
+    },
+    {
+      "type": "select",
+      "id": "sticky_position",
+      "label": "t:sections.main_product.settings.sticky_position.label",
+      "options": [
+        { "value": "bottom", "label": "t:sections.main_product.settings.sticky_position.options__bottom" },
+        { "value": "top", "label": "t:sections.main_product.settings.sticky_position.options__top" }
+      ],
+      "default": "bottom",
+      "visible_if": "{{ section.settings.enable_sticky_bar and section.settings.sticky_devices == 'all' }}"
     },
     { "type": "header", "content": "t:labels.header_style" },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-1" },

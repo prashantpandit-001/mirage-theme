@@ -57,7 +57,7 @@
   position: absolute;
   inset-block-end: calc(100% + 0.25rem);
   inset-inline-start: 0;
-  z-index: 40;
+  z-index: var(--z-popover);
   min-width: 100%;
   max-width: min(22rem, 100vw - 2rem);
   max-height: 18rem;

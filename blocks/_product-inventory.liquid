@@ -1,6 +1,6 @@
 {%- doc -%}
-  Stock message for the selected variant: pre-order, low stock (merchant threshold) or in stock.
-  Uses real inventory only.
+  Stock message for the selected variant: pre-order, low stock (merchant threshold) or in stock,
+  and optionally its SKU. Uses real inventory only; both update with the variant.
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product != blank -%}
@@ -43,6 +43,9 @@
           <span>{{ 'products.product.inventory.in_stock' | t }}</span>
         </p>
     {%- endcase -%}
+    {%- if block.settings.show_sku and variant.sku != blank -%}
+      <p class="product-inventory__sku caption">{{ 'products.product.sku' | t: sku: variant.sku }}</p>
+    {%- endif -%}
   </div>
 {%- endif -%}
 
@@ -59,6 +62,12 @@
       "label": "t:blocks.product_inventory.settings.low_stock_threshold.label",
       "info": "t:blocks.product_inventory.settings.low_stock_threshold.info",
       "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "t:blocks.product_inventory.settings.show_sku.label",
+      "default": false
     },
     {
       "type": "checkbox",

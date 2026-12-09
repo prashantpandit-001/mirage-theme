@@ -52,7 +52,8 @@
           "settings": {
             "low_stock_threshold": 5,
             "show_in_stock": false,
-            "text_size": "s"
+            "text_size": "s",
+            "show_sku": false
           }
         },
         "pickup": {
@@ -64,21 +65,23 @@
           "settings": {
             "heading": "Size and fit",
             "icon": "ruler",
-            "source": "text",
+            "source": "metafield",
             "content": "<p>Add fit notes, model measurements and the size the model wears. Connect a metafield to show product-specific details.</p>",
             "open": false,
-            "text_size": "s"
+            "text_size": "s",
+            "metafield": "custom.size_fit"
           }
         },
         "care": {
           "type": "_product-accordion",
           "settings": {
-            "heading": "Materials and care",
+            "heading": "Materials",
             "icon": "none",
-            "source": "text",
+            "source": "metafield",
             "content": "<p>Describe the fabric and how to care for it.</p>",
             "open": false,
-            "text_size": "s"
+            "text_size": "s",
+            "metafield": "custom.materials"
           }
         },
         "shipping": {
@@ -86,14 +89,19 @@
           "settings": {
             "heading": "Shipping and returns",
             "icon": "truck",
-            "source": "text",
+            "source": "metafield",
             "content": "<p>Share delivery times and your return policy.</p>",
             "open": false,
-            "text_size": "s"
+            "text_size": "s",
+            "metafield": "custom.shipping_info"
           }
         },
         "complementary": {
           "type": "_product-complementary",
+          "settings": {}
+        },
+        "share": {
+          "type": "_product-share",
           "settings": {}
         }
       },
@@ -109,7 +117,8 @@
         "complementary",
         "size_fit",
         "care",
-        "shipping"
+        "shipping",
+        "share"
       ],
       "settings": {
         "gallery_layout": "stacked",
@@ -120,7 +129,9 @@
         "enable_sticky_bar": true,
         "color_scheme": "scheme-1",
         "spacing_top": "0",
-        "spacing_bottom": "1"
+        "spacing_bottom": "1",
+        "sticky_devices": "mobile",
+        "sticky_position": "bottom"
       }
     },
     "recently_viewed": {

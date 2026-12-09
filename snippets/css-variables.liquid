@@ -146,6 +146,12 @@
     --motion-distance: {{ motion_distance }};
     --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     --hover-duration: 450ms;
+
+    /* Stacking scale. Dialogs (cart drawer, pop-ups) use the top layer and sit above all of these;
+       the store's cookie banner uses its own, higher value. */
+    --z-header: 30;
+    --z-sticky-bar: 35;
+    --z-popover: 40;
     --announcement-height: 2.25rem;
     --announcement-border: 0px;
   }

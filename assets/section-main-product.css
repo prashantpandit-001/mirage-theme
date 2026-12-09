@@ -1,6 +1,7 @@
 /* Product page layout. Two structures: rail (thumbnails + shaped image) and stacked (full-width images). */
 .main-product__grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 3rem);
 }
 
@@ -77,13 +78,16 @@
 }
 
 /* Sticky add to cart bar (small screens only). Fixed, so it causes no layout shift. */
+/* Sticky add to cart bar: bottom bar on mobile (safe-area padding); on desktop, when enabled,
+   a slim bar at the top or bottom. Fixed position, so it causes no layout shift. */
 .sticky-buy {
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
-  z-index: 20;
+  z-index: var(--z-sticky-bar);
   border-block-start: 1px solid var(--color-border);
   background: var(--color-background);
+  color: var(--color-foreground);
   transform: translateY(110%);
   transition: transform var(--motion-duration) var(--motion-ease);
 }
@@ -96,6 +100,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  max-width: calc(var(--site-width) + var(--page-margin) * 2);
+  margin-inline: auto;
   padding: 0.625rem var(--page-margin);
   padding-block-end: max(0.625rem, env(safe-area-inset-bottom));
 }
@@ -105,31 +111,81 @@
   width: 2.5rem;
 }
 
+.sticky-buy__image:empty {
+  display: none;
+}
+
 .sticky-buy__text {
   flex: 1;
   min-width: 0;
 }
 
-.sticky-buy__title {
+.sticky-buy__title,
+.sticky-buy__variant {
   margin: 0;
   overflow: hidden;
-  font-size: var(--text-s);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sticky-buy__title {
+  font-size: var(--text-s);
+}
+
+.sticky-buy__variant {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
 }
 
 .sticky-buy__price .price {
   font-size: var(--text-xs);
 }
 
-.sticky-buy__action .button {
+.sticky-buy__price .price__unit {
+  display: none;
+}
+
+.sticky-buy .button {
   min-height: 2.75rem;
   padding-inline: 1.25rem;
 }
 
-@media (min-width: 990px) {
-  .sticky-buy {
+/* The options button gives way first on narrow screens; the variant line still shows the choice. */
+@media (max-width: 479px) {
+  .sticky-buy__options {
     display: none;
+  }
+}
+
+@media (min-width: 990px) {
+  .sticky-buy--mobile {
+    display: none;
+  }
+
+  .sticky-buy__inner {
+    padding-block: 0.5rem;
+  }
+
+  .sticky-buy--top {
+    inset-block: 0 auto;
+    border-block-start: 0;
+    border-block-end: 1px solid var(--color-border);
+    transform: translateY(-110%);
+  }
+
+  .sticky-buy--top .sticky-buy__inner {
+    padding-block-end: 0.5rem;
+  }
+
+  /* Under a sticky header: sit just below it and slide out from underneath. */
+  html:has(.header--sticky) .sticky-buy--top {
+    inset-block-start: var(--header-height, 0px);
+    z-index: calc(var(--z-header) - 1);
+  }
+
+  /* The centered header moves up 0.75rem once scrolled (section-header.css). */
+  html:has(.header--sticky.header--center_mega.is-scrolled) .sticky-buy--top {
+    inset-block-start: calc(var(--header-height, 0px) - 0.75rem);
   }
 }
 

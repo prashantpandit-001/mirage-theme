@@ -126,3 +126,10 @@ function syncFooterGroups() {
 syncFooterGroups();
 footerWide.addEventListener('change', syncFooterGroups);
 document.addEventListener('shopify:section:load', syncFooterGroups);
+
+// Theme editor: a selected collapsible row (a <details> block) opens so its content shows.
+document.addEventListener('shopify:block:select', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const row = target?.matches('details.accordion') ? target : target?.querySelector(':scope > details.accordion');
+  if (row instanceof HTMLDetailsElement) row.open = true;
+});

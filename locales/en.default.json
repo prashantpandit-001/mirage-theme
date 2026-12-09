@@ -396,7 +396,10 @@
         "submit": "Send request",
         "success": "Thanks. We'll email you when it's back in stock.",
         "error": "Your request couldn't be sent. Check your email address and try again."
-      }
+      },
+      "sticky_bar": "Buy {{ title }}",
+      "select_options": "Select options",
+      "sku": "SKU: {{ sku }}"
     },
     "badges": {
       "sale": "Sale",

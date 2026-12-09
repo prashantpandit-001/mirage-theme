@@ -1,0 +1,21 @@
+{%- doc -%}
+  Share links for the product: plain links, no third-party scripts. See snippets/share-links.liquid.
+{%- enddoc -%}
+{%- assign product = closest.product -%}
+{%- if product != blank -%}
+  <div class="product-share" {{ block.shopify_attributes }}>
+    {% render 'share-links', url: product.url, title: product.title, image: product.featured_image %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:blocks.product_share.name",
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:blocks.product_share.name"
+    }
+  ]
+}
+{% endschema %}

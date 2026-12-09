@@ -1340,7 +1340,7 @@
           "label": "Keep product information visible while scrolling"
         },
         "enable_sticky_bar": {
-          "label": "Show sticky add to cart bar on mobile",
+          "label": "Show sticky add to cart bar",
           "info": "Appears after the add to cart button scrolls out of view."
         },
         "header_rows": "Collapsible rows",
@@ -1354,6 +1354,16 @@
         },
         "accordion_dividers": {
           "label": "Show dividers"
+        },
+        "sticky_devices": {
+          "label": "Sticky bar devices",
+          "options__mobile": "Mobile only",
+          "options__all": "Desktop and mobile"
+        },
+        "sticky_position": {
+          "label": "Desktop position",
+          "options__bottom": "Bottom",
+          "options__top": "Top"
         }
       }
     },
@@ -2047,7 +2057,7 @@
       }
     },
     "product_inventory": {
-      "name": "Inventory status",
+      "name": "SKU and inventory",
       "settings": {
         "low_stock_threshold": {
           "label": "Low stock threshold",
@@ -2059,6 +2069,9 @@
         "preorder_message": {
           "label": "Pre-order message",
           "info": "Shown when a variant is out of stock and set to continue selling."
+        },
+        "show_sku": {
+          "label": "Show SKU"
         }
       }
     },
@@ -2234,6 +2247,9 @@
           "info": "Leave empty to show “Shop now” in the visitor's language."
         }
       }
+    },
+    "product_share": {
+      "name": "Share"
     }
   }
 }

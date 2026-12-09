@@ -1035,6 +1035,28 @@ a:focus-visible > .media--zoom img {
 }
 
 
+/* ---------- Share links (articles and products) ---------- */
+.share-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--color-border);
+}
+
+.share-links .label {
+  margin: 0;
+}
+
+.share-links__list {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* ---------- Chips ---------- */
 .chip {
   display: inline-flex;
