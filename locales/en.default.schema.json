@@ -1223,6 +1223,18 @@
         "column": {
           "name": "Column",
           "settings": {
+            "video": {
+              "label": "Video",
+              "info": "Shown instead of the image. The image is used as the poster."
+            },
+            "video_autoplay": {
+              "label": "Autoplay video",
+              "info": "Plays muted and on a loop while in view. When off, a play button starts it with sound."
+            },
+            "video_controls": {
+              "label": "Show video controls",
+              "info": "Adds the play, pause, sound and timeline controls on the video."
+            },
             "mini_cards": {
               "label": "Show mini cards",
               "info": "Up to three small linked cards below this column's info. Their look is set in the section settings."

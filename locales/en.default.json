@@ -284,7 +284,9 @@
     },
     "multicolumn": {
       "carousel_label": "Columns",
-      "pause_marquee": "Pause moving columns"
+      "pause_marquee": "Pause moving columns",
+      "play_video": "Play video",
+      "pause_video": "Pause video"
     }
   },
   "localization": {

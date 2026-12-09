@@ -91,6 +91,15 @@
     endif
   endcapture
 
+  # Columns with a video load the card video script (collection-list.js).
+  assign has_video = false
+  for block in section.blocks
+    if block.settings.video != blank
+      assign has_video = true
+      break
+    endif
+  endfor
+
   assign root_tag = 'div'
   if has_carousel
     assign root_tag = 'slide-rail'
@@ -104,6 +113,9 @@
 {%- endif -%}
 {%- if has_marquee -%}
   <script src="{{ 'column-marquee.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+{%- if has_video -%}
+  <script src="{{ 'collection-list.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {%- capture arrows -%}
@@ -147,22 +159,92 @@
         {%- for block in section.blocks -%}
           {%- liquid
             assign b = block.settings
+            # A video shows in place of the image; the image (or the video's own frame) is its poster.
+            assign video = b.video
+            assign poster = b.image
+            if poster == blank and video != blank
+              assign poster = video.preview_image
+            endif
+            assign has_media = false
+            if b.image != blank or video != blank
+              assign has_media = true
+            endif
             assign item_on_image = false
-            if on_image and b.image != blank
+            if on_image and has_media
               assign item_on_image = true
+            endif
+            assign media_tag = 'div'
+            if video != blank
+              assign media_tag = 'collection-video'
             endif
           -%}
           <li
             class="multicolumn__item{% if item_on_image %} multicolumn__item--on-image multicolumn__item--{{ content_position }} multicolumn__item--text-{{ info_text }}{% endif %}"
             {{ block.shopify_attributes }}
           >
-            {%- if b.image != blank -%}
-              <div class="multicolumn__media media ratio-{{ s.image_ratio }}">
-                {% render 'responsive-image', image: b.image, sizes: sizes %}
+            {%- if has_media -%}
+              <{{ media_tag }}
+                class="multicolumn__media media ratio-{{ s.image_ratio }}"
+                {% if video != blank %}
+                  {% if b.video_autoplay == false %}data-autoplay="false"{% endif %}
+                  {% if b.video_controls %}data-controls{% endif %}
+                {% endif %}
+              >
+                {%- if poster != blank -%}
+                  {% render 'responsive-image', image: poster, sizes: sizes %}
+                {%- else -%}
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+                {%- if video != blank -%}
+                  <template data-video>
+                    {%- if b.video_autoplay == false and b.video_controls -%}
+                      {{- video | video_tag: playsinline: true, controls: true, preload: 'metadata', class: 'multicolumn__video' -}}
+                    {%- elsif b.video_autoplay == false -%}
+                      {{- video | video_tag: playsinline: true, preload: 'metadata', class: 'multicolumn__video' -}}
+                    {%- elsif b.video_controls -%}
+                      {{-
+                        video
+                        | video_tag:
+                          autoplay: true,
+                          muted: true,
+                          loop: true,
+                          playsinline: true,
+                          controls: true,
+                          preload: 'metadata',
+                          class: 'multicolumn__video'
+                      -}}
+                    {%- else -%}
+                      {{-
+                        video
+                        | video_tag:
+                          autoplay: true,
+                          muted: true,
+                          loop: true,
+                          playsinline: true,
+                          preload: 'metadata',
+                          class: 'multicolumn__video'
+                      -}}
+                    {%- endif -%}
+                  </template>
+                {%- endif -%}
                 {%- if item_on_image and overlay > 0 -%}
                   <span class="multicolumn__overlay" style="--overlay: {{ overlay | divided_by: 100.0 }};" aria-hidden="true"></span>
                 {%- endif -%}
-              </div>
+                {%- if video != blank -%}
+                  <button
+                    type="button"
+                    class="icon-button multicolumn__video-toggle"
+                    aria-label="{{ 'sections.multicolumn.play_video' | t }}"
+                    data-label-play="{{ 'sections.multicolumn.play_video' | t }}"
+                    data-label-pause="{{ 'sections.multicolumn.pause_video' | t }}"
+                    data-video-toggle
+                    hidden
+                  >
+                    <span class="multicolumn__video-icon-play">{% render 'icon', icon: 'play' %}</span>
+                    <span class="multicolumn__video-icon-pause">{% render 'icon', icon: 'pause' %}</span>
+                  </button>
+                {%- endif -%}
+              </{{ media_tag }}>
             {%- endif -%}
             <div class="multicolumn__info content-stack content-align-{{ s.column_alignment }}">
               {%- if b.title != blank -%}
@@ -961,6 +1043,28 @@
           "type": "image_picker",
           "id": "image",
           "label": "t:labels.image"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:sections.multicolumn.blocks.column.settings.video.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.video.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "video_autoplay",
+          "label": "t:sections.multicolumn.blocks.column.settings.video_autoplay.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.video_autoplay.info",
+          "default": true,
+          "visible_if": "{{ block.settings.video != blank }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "video_controls",
+          "label": "t:sections.multicolumn.blocks.column.settings.video_controls.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.video_controls.info",
+          "default": false,
+          "visible_if": "{{ block.settings.video != blank }}"
         },
         {
           "type": "text",
