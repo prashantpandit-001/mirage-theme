@@ -112,6 +112,8 @@
   .carousel--desktop-marquee .multicolumn__viewport {
     display: flex;
     overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
@@ -138,6 +140,8 @@
   .carousel--mobile-marquee .multicolumn__viewport {
     display: flex;
     overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }

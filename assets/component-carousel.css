@@ -39,6 +39,7 @@ slide-rail {
 @media (max-width: 749px) {
   .carousel--mobile-carousel .carousel-track {
     overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
@@ -50,6 +51,7 @@ slide-rail {
 @media (min-width: 750px) {
   .carousel--desktop-carousel .carousel-track {
     overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
@@ -64,6 +66,42 @@ slide-rail {
 
 .carousel-track > * {
   scroll-snap-align: start;
+}
+
+/* A scroll-driven reveal follows the nearest scroller. On a card inside a carousel that is the
+   track, so the cards would animate against the track and their offset would give the track a
+   few pixels of vertical scroll that catch the wheel and the finger. In a carousel the whole
+   row reveals against the page instead. */
+@media (max-width: 749px) {
+  .carousel--mobile-carousel .carousel-track > .reveal {
+    animation: none;
+  }
+}
+
+@media (min-width: 750px) {
+  .carousel--desktop-carousel .carousel-track > .reveal {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @media (max-width: 749px) {
+      .carousel--mobile-carousel .carousel-track:has(> .reveal) {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+    }
+
+    @media (min-width: 750px) {
+      .carousel--desktop-carousel .carousel-track:has(> .reveal) {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+    }
+  }
 }
 
 /* While the script animates or the mouse drags, snapping and CSS smoothing step aside. */

@@ -19,6 +19,7 @@
   padding: 0;
   list-style: none;
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -145,7 +146,8 @@
   padding: 0;
   list-style: none;
   overflow-x: auto;
-  overscroll-behavior: contain;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   mask-image: linear-gradient(var(--fade-dir), transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
@@ -510,6 +512,7 @@
   padding: 0.75rem var(--page-margin);
   list-style: none;
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
 }
 

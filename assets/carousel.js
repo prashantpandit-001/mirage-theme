@@ -91,6 +91,11 @@ class SlideRail extends HTMLElement {
     } else {
       this.dots.forEach((dot, index) => dot.addEventListener('click', () => this.goTo(index), { signal }));
     }
+    // Theme editor: a selected card that sits out of view glides in.
+    this.addEventListener('shopify:block:select', (event) => {
+      const index = this.items.findIndex((item) => item.contains(/** @type {Node} */ (event.target)));
+      if (index >= 0) this.goTo(index);
+    }, { signal });
     this.update();
   }
 
