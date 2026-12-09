@@ -131,6 +131,14 @@ export function whenVisible(element, callback, rootMargin = '200px 0px') {
 /** True when the visitor prefers reduced motion. */
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** True with data saver on, a 2G connection or no connection: background videos stay off. */
+export function prefersReducedData() {
+  if (navigator.onLine === false) return true;
+  const connection = /** @type {any} */ (navigator).connection;
+  if (!connection) return false;
+  return Boolean(connection.saveData) || /(^|-)2g$/.test(connection.effectiveType || '');
+}
+
 /**
  * Formats integer cents with the store's money format (window.Theme.moneyFormat), such as
  * "Rs. {{amount}}". Integer math only: cents are split into whole units and remainder.

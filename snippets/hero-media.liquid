@@ -1,14 +1,16 @@
 {%- doc -%}
   Full-bleed media container (.hero__media) for the hero and for slideshow slides: an optional mobile image through a
   <picture> source, a placeholder when no image is set, and an optional Shopify-hosted background
-  video laid over the image. The image stays visible until the video plays and is the LCP element; the video starts
-  only through assets/ambient-video.js (when visible, never under reduced motion).
+  video laid over the image. The image stays visible until the video plays and is the LCP element. The video waits in a
+  <template> (autoplay, muted, loop, no controls) until assets/ambient-video.js adds it near the viewport; under
+  reduced motion, data saver or a failed load the image stays.
 
   @param {image} [image] - Desktop image
   @param {image} [image_mobile] - Mobile image (under 750px)
   @param {video} [video] - Background video (Shopify-hosted)
   @param {boolean} [priority] - Eager load the image (LCP only)
   @param {string} [placeholder] - Placeholder SVG name, default lifestyle-1
+  @param {boolean} [suspended] - The video waits until a script lifts data-suspended (slideshow slides after the first)
 {%- enddoc -%}
 {%- liquid
   assign placeholder = placeholder | default: 'lifestyle-1'
@@ -21,7 +23,7 @@
     assign tag = 'ambient-video'
   endif
 -%}
-<{{ tag }} class="hero__media media">
+<{{ tag }} class="hero__media media"{% if video != blank and suspended %} data-suspended{% endif %}>
 {%- if image != blank -%}
   {%- if image_mobile != blank -%}
     <picture>
@@ -54,31 +56,20 @@
       endif
     endfor
   -%}
-  <video
-    class="hero__video"
-    muted
-    loop
-    playsinline
-    preload="none"
-    aria-hidden="true"
-    tabindex="-1"
-    data-ambient-video
-  >
-    {%- if mp4 -%}
-      <source src="{{ mp4.url }}" type="video/mp4">
-    {%- endif -%}
-  </video>
-  <button
-    type="button"
-    class="icon-button hero__video-toggle"
-    aria-label="{{ 'accessibility.pause_video' | t }}"
-    data-label-pause="{{ 'accessibility.pause_video' | t }}"
-    data-label-play="{{ 'accessibility.play_video' | t }}"
-    data-video-toggle
-    hidden
-  >
-    <span class="hero__video-icon-pause">{% render 'icon', icon: 'pause' %}</span>
-    <span class="hero__video-icon-play">{% render 'icon', icon: 'play' %}</span>
-  </button>
+  {%- if mp4 -%}
+    <template data-video>
+      <video
+        class="hero__video"
+        src="{{ mp4.url }}"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-hidden="true"
+        tabindex="-1"
+      ></video>
+    </template>
+  {%- endif -%}
 {%- endif -%}
 </{{ tag }}>

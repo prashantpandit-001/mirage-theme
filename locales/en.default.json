@@ -213,8 +213,6 @@
     "next_slide": "Next slide",
     "previous_slide": "Previous slide",
     "pause_marquee": "Pause scrolling text",
-    "pause_video": "Pause background video",
-    "play_video": "Play background video",
     "cart_label_one": "Cart, 1 item",
     "cart_label_other": "Cart, {{ count }} items",
     "go_to_item": "Go to item {{ index }} of {{ count }}"
@@ -284,9 +282,7 @@
     },
     "multicolumn": {
       "carousel_label": "Columns",
-      "pause_marquee": "Pause moving columns",
-      "play_video": "Play video",
-      "pause_video": "Pause video"
+      "pause_marquee": "Pause moving columns"
     }
   },
   "localization": {

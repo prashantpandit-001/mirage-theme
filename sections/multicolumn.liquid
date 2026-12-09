@@ -203,13 +203,7 @@
             {{ block.shopify_attributes }}
           >
             {%- if has_media -%}
-              <{{ media_tag }}
-                class="multicolumn__media media ratio-{{ s.image_ratio }}"
-                {% if video != blank %}
-                  {% if b.video_autoplay == false %}data-autoplay="false"{% endif %}
-                  {% if b.video_controls %}data-controls{% endif %}
-                {% endif %}
-              >
+              <{{ media_tag }} class="multicolumn__media media ratio-{{ s.image_ratio }}">
                 {%- if poster != blank -%}
                   {% render 'responsive-image', image: poster, sizes: sizes %}
                 {%- else -%}
@@ -217,52 +211,20 @@
                 {%- endif -%}
                 {%- if video != blank -%}
                   <template data-video>
-                    {%- if b.video_autoplay == false and b.video_controls -%}
-                      {{- video | video_tag: playsinline: true, controls: true, preload: 'metadata', class: 'multicolumn__video' -}}
-                    {%- elsif b.video_autoplay == false -%}
-                      {{- video | video_tag: playsinline: true, preload: 'metadata', class: 'multicolumn__video' -}}
-                    {%- elsif b.video_controls -%}
-                      {{-
-                        video
-                        | video_tag:
-                          autoplay: true,
-                          muted: true,
-                          loop: true,
-                          playsinline: true,
-                          controls: true,
-                          preload: 'metadata',
-                          class: 'multicolumn__video'
-                      -}}
-                    {%- else -%}
-                      {{-
-                        video
-                        | video_tag:
-                          autoplay: true,
-                          muted: true,
-                          loop: true,
-                          playsinline: true,
-                          preload: 'metadata',
-                          class: 'multicolumn__video'
-                      -}}
-                    {%- endif -%}
+                    {{-
+                      video
+                      | video_tag:
+                        autoplay: true,
+                        muted: true,
+                        loop: true,
+                        playsinline: true,
+                        preload: 'metadata',
+                        class: 'multicolumn__video'
+                    -}}
                   </template>
                 {%- endif -%}
                 {%- if item_on_image and overlay > 0 -%}
                   <span class="multicolumn__overlay" style="--overlay: {{ overlay | divided_by: 100.0 }};" aria-hidden="true"></span>
-                {%- endif -%}
-                {%- if video != blank -%}
-                  <button
-                    type="button"
-                    class="icon-button multicolumn__video-toggle"
-                    aria-label="{{ 'sections.multicolumn.play_video' | t }}"
-                    data-label-play="{{ 'sections.multicolumn.play_video' | t }}"
-                    data-label-pause="{{ 'sections.multicolumn.pause_video' | t }}"
-                    data-video-toggle
-                    hidden
-                  >
-                    <span class="multicolumn__video-icon-play">{% render 'icon', icon: 'play' %}</span>
-                    <span class="multicolumn__video-icon-pause">{% render 'icon', icon: 'pause' %}</span>
-                  </button>
                 {%- endif -%}
               </{{ media_tag }}>
             {%- endif -%}
@@ -1086,22 +1048,6 @@
           "id": "video",
           "label": "t:sections.multicolumn.blocks.column.settings.video.label",
           "info": "t:sections.multicolumn.blocks.column.settings.video.info"
-        },
-        {
-          "type": "checkbox",
-          "id": "video_autoplay",
-          "label": "t:sections.multicolumn.blocks.column.settings.video_autoplay.label",
-          "info": "t:sections.multicolumn.blocks.column.settings.video_autoplay.info",
-          "default": true,
-          "visible_if": "{{ block.settings.video != blank }}"
-        },
-        {
-          "type": "checkbox",
-          "id": "video_controls",
-          "label": "t:sections.multicolumn.blocks.column.settings.video_controls.label",
-          "info": "t:sections.multicolumn.blocks.column.settings.video_controls.info",
-          "default": false,
-          "visible_if": "{{ block.settings.video != blank }}"
         },
         {
           "type": "text",

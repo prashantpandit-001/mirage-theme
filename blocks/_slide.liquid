@@ -17,6 +17,11 @@
   if section.index == 1 and slide_index == 1
     assign priority = true
   endif
+  # Only the first slide's video may start before the slideshow script takes over.
+  assign suspended = false
+  if slide_index > 1
+    assign suspended = true
+  endif
 
   assign positions = 'middle_left,middle_center,middle_right,bottom_left,bottom_center,bottom_right' | split: ','
   assign position = block.settings.content_position
@@ -44,7 +49,8 @@
     image_mobile: block.settings.image_mobile,
     video: block.settings.video,
     priority: priority,
-    placeholder: 'lifestyle-2'
+    placeholder: 'lifestyle-2',
+    suspended: suspended
   %}
   <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
     <div class="hero__content content-stack content-align-{{ align }}">

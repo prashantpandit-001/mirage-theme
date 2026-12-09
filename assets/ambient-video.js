@@ -1,61 +1,81 @@
 /**
  * <ambient-video>: a muted, looping background video over a still image (hero and slideshow
- * slides). The still image stays visible until the video actually plays. The video plays only
- * while it is on screen and the tab is visible, never starts by itself under reduced motion,
- * and always has a pause/play button (WCAG 2.2.2). preload="none" keeps it off the critical path.
+ * slides; snippets/hero-media.liquid). The video waits in a <template data-video> and is added
+ * only when the element comes near the viewport and is not [data-suspended] (the slideshow sets
+ * that on every slide but the shown one, until its transition ends). It plays while on screen
+ * and the tab is visible, and the still image stays until it actually plays.
+ * Reduced motion, data saver or a failed load: the still image only.
  */
-import { prefersReducedMotion } from '@theme/utils';
+import { prefersReducedData, prefersReducedMotion, whenVisible } from '@theme/utils';
 
 class AmbientVideo extends HTMLElement {
-  connectedCallback() {
-    this.video = /** @type {HTMLVideoElement | null} */ (this.querySelector('[data-ambient-video]'));
-    this.toggle = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-video-toggle]'));
-    if (!this.video || !this.video.querySelector('source') || !this.toggle) return;
+  static get observedAttributes() {
+    return ['data-suspended'];
+  }
 
-    this.userPaused = prefersReducedMotion();
+  connectedCallback() {
+    this.template = /** @type {HTMLTemplateElement | null} */ (this.querySelector('template[data-video]'));
+    if (!this.template || prefersReducedMotion() || prefersReducedData()) return;
+
+    this.near = false;
     this.visible = false;
     this.abort = new AbortController();
-    const { signal } = this.abort;
+    document.addEventListener('visibilitychange', () => this.sync(), { signal: this.abort.signal });
 
-    this.toggle.hidden = false;
-    this.toggle.addEventListener('click', () => {
-      this.userPaused = !this.userPaused;
+    whenVisible(this, () => {
+      this.near = true;
       this.sync();
-    }, { signal });
-    this.video.addEventListener('playing', () => this.classList.add('is-playing'), { signal });
-    document.addEventListener('visibilitychange', () => this.sync(), { signal });
-
+    });
     this.observer = new IntersectionObserver(([entry]) => {
       this.visible = entry.isIntersecting;
       this.sync();
     }, { threshold: 0.2 });
     this.observer.observe(this);
-    this.updateButton();
   }
 
   disconnectedCallback() {
     this.abort?.abort();
+    this.abort = undefined;
     this.observer?.disconnect();
+    this.video?.pause();
+  }
+
+  attributeChangedCallback() {
+    this.sync();
+  }
+
+  /** Adds the video from its template, once. @returns {HTMLVideoElement | null} */
+  ensureVideo() {
+    if (this.video || this.failed || !this.abort) return this.video || null;
+    const video = /** @type {HTMLVideoElement | null} */ (this.template?.content.querySelector('video')?.cloneNode(true) || null);
+    if (!video) return null;
+    // This element decides when to play: the browser must not start it on insertion.
+    video.autoplay = false;
+    video.muted = true;
+    const { signal } = this.abort;
+    video.addEventListener('playing', () => this.classList.add('is-playing'), { signal });
+    video.addEventListener('error', () => this.fail(), { signal });
+    this.template?.before(video);
+    this.video = video;
+    return video;
   }
 
   sync() {
-    if (!this.video) return;
-    if (this.visible && !this.userPaused && !document.hidden) {
-      this.video.play().catch(() => {
-        this.userPaused = true;
-        this.updateButton();
-      });
-    } else {
-      this.video.pause();
+    const wanted = this.abort && !this.failed && this.near && this.visible && !document.hidden;
+    if (!wanted || this.hasAttribute('data-suspended')) {
+      this.video?.pause();
+      return;
     }
-    this.updateButton();
+    // A pause that interrupts the start rejects the promise; the state is already right.
+    this.ensureVideo()?.play().catch(() => {});
   }
 
-  updateButton() {
-    if (!this.toggle) return;
-    const label = this.userPaused ? this.toggle.dataset.labelPlay : this.toggle.dataset.labelPause;
-    if (label) this.toggle.setAttribute('aria-label', label);
-    this.toggle.classList.toggle('is-paused', this.userPaused);
+  /** The video could not load or play: remove it, so the still image stays. */
+  fail() {
+    this.failed = true;
+    this.video?.remove();
+    this.video = undefined;
+    this.classList.remove('is-playing');
   }
 }
 
