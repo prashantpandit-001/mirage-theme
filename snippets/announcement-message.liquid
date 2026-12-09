@@ -1,8 +1,10 @@
 {%- doc -%}
-  One announcement message, linked when the block has a link. A free shipping block builds its
-  message from the threshold in the cart theme settings.
+  One announcement message, linked when the block has a link and that link is not already shown
+  as the bar's button. A free shipping block builds its message from the threshold in the cart
+  theme settings.
 
   @param {object} block - The announcement or free shipping block
+  @param {boolean} [as_text] - Plain text even with a link (the bar's button carries the link)
 {%- enddoc -%}
 {%- liquid
   if block.type == 'free_shipping'
@@ -11,8 +13,16 @@
   else
     assign message = block.settings.text
   endif
+  # A message with its own link in the text is never wrapped in another link.
+  assign linked = false
+  if block.settings.link != blank and as_text != true
+    assign linked = true
+    if message contains '<a '
+      assign linked = false
+    endif
+  endif
 -%}
-{%- if block.settings.link != blank -%}
+{%- if linked -%}
   <a href="{{ block.settings.link }}" class="announcement__message">{{ message }}</a>
 {%- else -%}
   <span class="announcement__message">{{ message }}</span>

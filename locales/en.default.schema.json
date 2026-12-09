@@ -638,36 +638,53 @@
       "settings": {
         "mode": {
           "label": "Style",
-          "options__1": {
-            "label": "Marquee"
-          },
-          "options__2": {
-            "label": "Static"
-          },
-          "options__3": {
-            "label": "Rotating"
-          }
-        },
-        "speed": {
-          "label": "Scroll duration",
-          "info": "Time for one full loop. Higher is slower."
+          "info": "Rotating shows one announcement at a time. Static shows them all in one row on wide screens and the first one on phones.",
+          "options__rotate": "Rotating",
+          "options__static": "Static"
         },
         "interval": {
-          "label": "Change every"
+          "label": "Autoplay speed",
+          "info": "How long each announcement shows. Visitors who prefer reduced motion see the first announcement only."
         },
-        "autoplay": {
-          "label": "Autoplay"
+        "pause_on_hover": {
+          "label": "Pause on hover",
+          "info": "Holds the current announcement while the pointer is over the bar. Keyboard focus always holds it."
         },
         "separator": {
           "label": "Separator",
           "options__block_print": "Block-print motif",
           "options__dot": "Dot",
           "options__diamond": "Diamond",
-          "options__star": "Star"
+          "options__star": "Star",
+          "info": "Shown between announcements on wide screens."
         },
-        "show_pause": {
-          "label": "Show pause/play button",
-          "info": "Recommended. Moving text needs a way to stop it for visitors who use touch or find motion distracting."
+        "header_timer": {
+          "content": "Timer"
+        },
+        "show_timer": {
+          "label": "Show timer",
+          "info": "Counts down to a real end date, such as the end of a sale. Shown on the left, or below the announcement on phones."
+        },
+        "timer_end": {
+          "label": "End date and time",
+          "info": "In the store's time zone, written as YYYY-MM-DD HH:MM, for example 2026-12-31 18:00. The timer stays hidden while the value is not in this format."
+        },
+        "timer_seconds": {
+          "label": "Show seconds",
+          "info": "Off keeps the bar calmer: the timer changes once a minute."
+        },
+        "timer_ended": {
+          "label": "After the timer ends",
+          "info": "What the timer shows once the end time has passed.",
+          "options__hide": "Hide the timer",
+          "options__zeros": "Show zeros"
+        },
+        "header_button": {
+          "content": "Button"
+        },
+        "show_button": {
+          "label": "Show button",
+          "info": "A button on the right for announcements with a link. When off, the announcement text itself is the link."
         }
       },
       "blocks": {
@@ -676,6 +693,13 @@
           "settings": {
             "text": {
               "label": "Message"
+            },
+            "link": {
+              "info": "With the button on, the link opens from the button."
+            },
+            "button_label": {
+              "label": "Button label",
+              "info": "Leave blank for \"Shop now\" in the store's language."
             }
           }
         },

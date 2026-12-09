@@ -1,0 +1,36 @@
+{%- doc -%}
+  The announcement bar's timer (<bar-timer>, assets/announcement.js): days, hours, minutes and
+  optional seconds to a set end, in tabular numbers so the width never changes. The numbers
+  are rendered from the server time and kept current by the script; a visually hidden live
+  region gives screen readers the time left, at most once a minute.
+
+  @param {number} end - End time, seconds since 1970
+  @param {number} left - Seconds left when the page was rendered (0 or less once ended)
+  @param {boolean} [seconds] - Show seconds
+  @param {string} [ended] - 'hide' (default) or 'zeros': what shows after the end
+{%- enddoc -%}
+{%- liquid
+  assign left = left | at_least: 0
+  assign days = left | divided_by: 86400
+  assign hours = left | modulo: 86400 | divided_by: 3600
+  assign minutes = left | modulo: 3600 | divided_by: 60
+  assign secs = left | modulo: 60
+  assign after = 'hide'
+  if ended == 'zeros'
+    assign after = 'zeros'
+  endif
+-%}
+<bar-timer class="announcement__timer" data-end="{{ end }}" data-ended="{{ after }}">
+  <span class="announcement__time" aria-hidden="true">
+    {%- comment -%} Days show only when the timer starts a day or more out, so the width stays fixed. {%- endcomment -%}
+    {%- if days > 0 -%}
+      <span class="announcement__unit"><span data-part="days">{% if days < 10 %}0{% endif %}{{ days }}</span>{{ 'sections.announcement.timer.days' | t }}</span>
+    {%- endif -%}
+    <span class="announcement__unit"><span data-part="hours">{{ hours | prepend: '0' | slice: -2, 2 }}</span>{{ 'sections.announcement.timer.hours' | t }}</span>
+    <span class="announcement__unit"><span data-part="minutes">{{ minutes | prepend: '0' | slice: -2, 2 }}</span>{{ 'sections.announcement.timer.minutes' | t }}</span>
+    {%- if seconds -%}
+      <span class="announcement__unit"><span data-part="seconds">{{ secs | prepend: '0' | slice: -2, 2 }}</span>{{ 'sections.announcement.timer.seconds' | t }}</span>
+    {%- endif -%}
+  </span>
+  <span class="visually-hidden" aria-live="polite" aria-atomic="true" data-timer-status></span>
+</bar-timer>

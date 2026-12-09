@@ -1,4 +1,4 @@
-/* Announcement bar: marquee (CSS only), rotating (fade) or static.
+/* Announcement bar: rotating (fade) or static, with an optional timer and button.
    Height, border, case and spacing come from preset tokens, so the bar never shifts the page. */
 .announcement {
   display: flex;
@@ -10,6 +10,13 @@
   line-height: var(--line-height-tight);
   letter-spacing: var(--label-letter-spacing);
   text-transform: var(--label-text-transform);
+}
+
+.announcement__messages {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .announcement__message {
@@ -42,106 +49,32 @@ a.announcement__message:hover,
   height: 0.9em;
 }
 
-/* Pause and play: 32px or more, above the 24px minimum. */
-.announcement__pause,
-.announcement__control {
-  flex: none;
-  min-width: 2.75rem;
-  min-height: 2rem;
-}
-
-.announcement .icon {
-  width: 0.85rem;
-  height: 0.85rem;
-}
-
-.announcement__icon-play,
-.announcement:has(.announcement__pause-input:checked) .announcement__icon-pause,
-.announcement__pause[aria-pressed='true'] .announcement__icon-pause {
-  display: none;
-}
-
-.announcement:has(.announcement__pause-input:checked) .announcement__icon-play,
-.announcement__pause[aria-pressed='true'] .announcement__icon-play {
-  display: block;
-}
-
-.announcement__pause-input:focus-visible + .announcement__pause {
-  outline: 1px solid currentColor;
-  outline-offset: -4px;
-}
-
-/* ----- Marquee: two identical tracks slide one width; the second is aria-hidden ----- */
-.announcement__viewport {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.announcement__marquee {
-  display: flex;
-  width: max-content;
-}
-
-.announcement__track {
-  display: flex;
-  flex-shrink: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  animation: announcement-marquee var(--marquee-speed, 40s) linear infinite;
-  will-change: transform;
-}
-
-.announcement:has(.announcement__pause-input:checked) .announcement__track,
-.announcement--marquee:hover .announcement__track,
-.announcement--marquee:focus-within .announcement__track {
-  animation-play-state: paused;
-}
-
-/* Moves toward the reading start: left, or right in right-to-left languages. */
-@keyframes announcement-marquee {
-  to {
-    transform: translateX(calc(-100% * var(--marquee-direction, 1)));
-  }
-}
-
-[dir='rtl'] .announcement__track {
-  --marquee-direction: -1;
-}
-
-/* ----- Rotating: slides share one grid cell, so the tallest message sets the height ----- */
-.announcement__rotator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: min(100% - var(--page-margin) * 2, 44rem);
-}
-
+/* ----- Rotating: messages share one grid cell, so the tallest one sets the height ----- */
 .announcement__slides {
   display: grid;
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  max-width: 44rem;
+  margin-inline: auto;
   text-align: center;
 }
 
-.announcement__slide {
+.announcement__slide,
+.announcement__action {
   grid-area: 1 / 1;
-  padding-block: 0.5rem;
   transition:
     opacity calc(var(--motion-duration) * 1.2) var(--motion-ease),
     visibility 0s linear calc(var(--motion-duration) * 1.2);
 }
 
-.announcement__slide:not(.is-active) {
+.announcement__slide {
+  padding-block: 0.5rem;
+}
+
+:is(.announcement__slide, .announcement__action):not(.is-active) {
   visibility: hidden;
   opacity: 0;
 }
 
-.announcement__slide.is-active {
+:is(.announcement__slide, .announcement__action).is-active {
   transition-delay: 0s;
 }
 
@@ -153,9 +86,7 @@ a.announcement__message:hover,
   display: flex;
   flex-wrap: nowrap;
   justify-content: center;
-  margin-block: 0;
   padding-block: 0.5rem;
-  list-style: none;
 }
 
 .announcement__static .announcement__item {
@@ -181,32 +112,109 @@ a.announcement__message:hover,
   }
 }
 
-/* ----- Reduced motion: nothing moves; the marquee messages sit still and wrap ----- */
-@media (prefers-reduced-motion: reduce) {
-  .announcement__track {
-    flex-shrink: 1;
+/* ----- Timer and button -----
+   Timer on the left, messages in the center, button on the right. The side columns grow
+   equally and never below their content, so the messages stay centered on the bar even when
+   only one side is filled. */
+.announcement--sides .announcement__inner {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 2fr) minmax(max-content, 1fr);
+  grid-template-areas: 'timer messages action';
+  align-items: center;
+  column-gap: 1rem;
+  padding-block: 0.375rem;
+}
+
+.announcement--sides .announcement__messages {
+  grid-area: messages;
+}
+
+.announcement--sides .announcement__slide,
+.announcement--sides .announcement__static {
+  padding-block: 0.25rem;
+}
+
+.announcement__timer {
+  grid-area: timer;
+  justify-self: start;
+}
+
+.announcement__timer[hidden] {
+  display: none;
+}
+
+.announcement__time {
+  display: inline-flex;
+  gap: 0.5em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fonts without tabular figures still keep a steady width: every number gets a fixed box. */
+.announcement__time [data-part] {
+  display: inline-block;
+  min-inline-size: 2.6ch;
+  text-align: center;
+}
+
+.announcement__actions {
+  display: grid;
+  grid-area: action;
+  justify-self: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.announcement__action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* A compact button in the bar's color scheme; the corner radius follows theme settings.
+   It is 2rem tall; the area above and below makes the tap target 44px. */
+.announcement__button {
+  min-height: 2rem;
+  padding: 0.35rem 1rem;
+  white-space: nowrap;
+}
+
+.announcement__button::before {
+  content: '';
+  position: absolute;
+  inset: -0.375rem 0;
+}
+
+/* Phones: the message on top, the timer and the button side by side below it. */
+@media (max-width: 749px) {
+  .announcement--sides .announcement__inner {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 0.25rem 2rem;
-    width: 100%;
+    gap: 0.25rem 1rem;
     padding-block: 0.5rem;
-    animation: none;
-    will-change: auto;
   }
 
-  .announcement__marquee {
-    width: 100%;
+  .announcement--sides .announcement__messages {
+    flex: 1 0 100%;
+    order: -1;
   }
 
-  .announcement__track[aria-hidden='true'],
-  .announcement__item--copy,
-  .announcement__track .announcement__separator,
-  .announcement__pause-input,
-  .announcement__pause-input + .announcement__pause {
-    display: none;
+  .announcement--sides .announcement__slide,
+  .announcement--sides .announcement__static {
+    padding-block: 0;
   }
 
-  .announcement__slide {
+  .announcement__action {
+    justify-content: center;
+  }
+}
+
+/* ----- Reduced motion: no fade (the script also keeps the first message) ----- */
+@media (prefers-reduced-motion: reduce) {
+  .announcement__slide,
+  .announcement__action {
     transition: none;
   }
 }

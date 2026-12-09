@@ -206,7 +206,6 @@
     "variant_updated": "Product details updated",
     "pause": "Pause",
     "play": "Play",
-    "pause_announcements": "Pause announcements",
     "new_window": "(opens in a new window)",
     "unit_price_separator": "per",
     "quick_view": "Quick view",
@@ -220,9 +219,15 @@
   "sections": {
     "announcement": {
       "label": "Announcements",
-      "previous": "Previous announcement",
-      "next": "Next announcement",
-      "free_shipping": "Free shipping on orders over {{ amount }}"
+      "free_shipping": "Free shipping on orders over {{ amount }}",
+      "shop_now": "Shop now",
+      "time_left": "Time left: {{ time }}",
+      "timer": {
+        "days": "d",
+        "hours": "h",
+        "minutes": "m",
+        "seconds": "s"
+      }
     },
     "header": {
       "menu": "Menu",

@@ -32,10 +32,8 @@
         "announcement-3"
       ],
       "settings": {
-        "mode": "marquee",
+        "mode": "rotate",
         "color_scheme": "scheme-2",
-        "speed": 40,
-        "autoplay": true,
         "interval": 5,
         "separator": "block_print"
       }
