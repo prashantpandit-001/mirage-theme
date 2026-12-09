@@ -65,7 +65,7 @@ These rules apply to every change in this repository. Read them before editing.
 ## Test theme
 - Push code files only to the unpublished test theme #190496374877 with `--nodelete --only <file>`.
   Never push `config/settings_data.json` or `templates/*.json` there: the owner edits them in the editor.
-- See HANDOFF.md for the current phase, next tasks and daily commands.
+- See HANDOFF.md for the current phase, next tasks and daily commands. Old copies of renamed files can stay on the test theme because of `--nodelete`; they are not rendered.
 
 ## Git
 - Work directly on `main` (owner decision). Push with `git push origin main` at the end of each phase.

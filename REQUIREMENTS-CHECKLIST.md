@@ -1,9 +1,21 @@
 # Theme Store requirements checklist — Jaipur
 
 Source: https://shopify.dev/docs/storefronts/themes/store/requirements and linked pages
-(review process, listings, accessibility and performance best practices), read 2026-12-07.
+(review process, listings, accessibility and performance best practices), read 2026-12-07, re-read 2026-12-09.
 An item is ticked only after it has been verified in code. Items marked **(manual)** cannot be
 completed in the codebase and are the merchant/partner's responsibility.
+
+## Status 2026-12-09
+- Theme check: 0 errors, 0 warnings (154 files).
+- `shopify theme package` builds `Jaipur-1.0.0.zip` with `listings/jaipur/templates/index.json` and
+  `listings/udaipur/{templates,sections}`; ./reference/ is not in the package; no `config/markets.json`,
+  no `robots.txt.liquid`.
+- Requirements re-read 2026-12-09. New points: release notes file (`release-notes.md`) is needed only
+  after first publish; touch targets at least 24px; theme name 1 or 2 words, a single space allowed;
+  pricing $100 to $500 in $10 steps; demo stores must be client transfer stores.
+- Lighthouse has not been measured on any page yet (6.1, 6.2).
+- Code checks today ticked the items marked "(code check 2026-12-09)": verified by reading the code,
+  not yet in a browser on the test theme.
 
 ## 1. Exclusivity
 - [x] 1.1 No designer credits, developer links or affiliate links in theme files (audit 2026-12-08)
@@ -25,37 +37,37 @@ completed in the codebase and are the merchant/partner's responsibility.
 - [ ] 3.8 Demo stores use real copy, no placeholder text **(manual)**
 
 ## 4. Features
-- [ ] 4.1 Sections everywhere (JSON templates)
-- [ ] 4.2 Item- and order-level discounts shown in cart (page and drawer)
-- [ ] 4.3 Accelerated checkout buttons on product and cart, enabled by default, unmodified colors — *product page done; cart in Phase 5*
-- [ ] 4.4 Faceted filtering on collection and search (availability, price, type, vendor, variant options) — *collection done; search in Phase 5*
+- [x] 4.1 Sections everywhere (JSON templates) (code check 2026-12-09)
+- [x] 4.2 Item- and order-level discounts shown in cart (page and drawer) (code check 2026-12-09)
+- [x] 4.3 Accelerated checkout buttons on product and cart, enabled by default, unmodified colors (code check 2026-12-09)
+- [x] 4.4 Faceted filtering on collection and search (availability, price, type, vendor, variant options) (code check 2026-12-09)
 - [x] 4.5 Gift card template (gift_card.liquid)
 - [ ] 4.6 Image focal points supported (`image.presentation.focal_point` / image_tag)
-- [ ] 4.7 Social sharing image uses `page_image`
-- [ ] 4.8 Country/region (currency) selector following country-language UX guidelines
-- [ ] 4.9 Language selector following the same guidelines
-- [ ] 4.10 Multi-level (nested) menus
-- [ ] 4.11 Newsletter signup form
+- [x] 4.7 Social sharing image uses `page_image` (code check 2026-12-09)
+- [x] 4.8 Country/region (currency) selector following country-language UX guidelines (code check 2026-12-09)
+- [x] 4.9 Language selector following the same guidelines (code check 2026-12-09)
+- [x] 4.10 Multi-level (nested) menus (code check 2026-12-09)
+- [x] 4.11 Newsletter signup form (code check 2026-12-09)
 - [x] 4.12 Pickup availability on the product page
 - [x] 4.13 Related product recommendations section
 - [x] 4.14 Complementary product recommendations
 - [ ] 4.15 Rich media (3D models, video, YouTube/Vimeo) in product template, featured product and quick view — *product template and quick view done; featured product section still open*
-- [ ] 4.16 Search template plus predictive search
-- [ ] 4.17 Selling plans on product form and shown in cart — *product form and quick view done; cart display in Phase 5*
+- [x] 4.16 Search template plus predictive search (code check 2026-12-09)
+- [x] 4.17 Selling plans on product form and shown in cart (code check 2026-12-09)
 - [x] 4.18 Shop Pay Installments banner (`payment_terms`) on product page
-- [ ] 4.19 Unit pricing on collection, product and cart — *cards and product page done; cart in Phase 5*
+- [x] 4.19 Unit pricing on collection, product and cart (code check 2026-12-09)
 - [x] 4.20 Variant images shown when a variant is selected
-- [ ] 4.21 Follow on Shop button (`login_button`), unmodified colors
-- [ ] 4.22 `<shopify-account>` component in desktop and mobile header
+- [x] 4.21 Follow on Shop button (`login_button`), unmodified colors (code check 2026-12-09)
+- [x] 4.22 `<shopify-account>` component in desktop and mobile header (code check 2026-12-09)
 
 ## 5. Templates, sections and blocks
 - [x] 5.1 Required templates: 404, article, blog, cart, collection, index, list-collections, page, page.contact, password, product, search (JSON) + gift_card.liquid + customers/*
-- [ ] 5.2 Custom Liquid section (liquid setting) available on all templates
-- [ ] 5.3 Header and footer rendered in section groups
+- [x] 5.2 Custom Liquid section (liquid setting) available on all templates (code check 2026-12-09)
+- [x] 5.3 Header and footer rendered in section groups (code check 2026-12-09)
 - [x] 5.4 Main product elements are individual blocks
-- [ ] 5.5 App blocks (`@app`) in main product and featured product sections — *main product done; featured product section still open*
-- [ ] 5.6 Custom Liquid blocks wherever an app block makes sense
-- [ ] 5.7 No config/markets.json
+- [x] 5.5 App blocks (`@app`) in main product and featured product sections (code check 2026-12-09)
+- [x] 5.6 Custom Liquid blocks wherever an app block makes sense (code check 2026-12-09)
+- [x] 5.7 No config/markets.json (code check 2026-12-09)
 - [ ] 5.8 Every section has presets and sensible defaults; no broken empty state
 
 ## 6. Lighthouse
@@ -142,31 +154,31 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 12.11 Dialogs: focus moved in, trapped, Esc closes, focus restored
 - [ ] 12.12 `aria-live` for cart and variant changes — *variant changes and filters announce; cart in Phase 5*
 - [ ] 12.13 No autoplay with sound; moving content can be paused; reduced motion honored
-- [ ] 12.14 Pinch zoom not disabled
+- [x] 12.14 Pinch zoom not disabled (code check 2026-12-09)
 
 ## 13. Social media
 - [ ] 13.1 Social media icon set
-- [ ] 13.2 Open Graph and Twitter card tags
+- [x] 13.2 Open Graph and Twitter card tags (code check 2026-12-09)
 - [ ] 13.3 Social URL setting placeholders left empty
 
 ## 14. Settings
 - [ ] 14.1 Clearly named, not deeply nested
 - [ ] 14.2 Sentence case, American English, no ampersands, Theme Store terminology
 - [ ] 14.3 Defaults demonstrate usage; no Lorem Ipsum
-- [ ] 14.4 Favicon setting
+- [x] 14.4 Favicon setting (code check 2026-12-09)
 - [ ] 14.5 Logo works with landscape and portrait ratios
 - [ ] 14.6 Every setting has a label
-- [ ] 14.7 Header menu default `main-menu`; footer menu default `footer`
+- [x] 14.7 Header menu default `main-menu`; footer menu default `footer` (code check 2026-12-09)
 - [ ] 14.8 Resource defaults reference resources that always exist
 - [ ] 14.9 Only standard metaobject definitions
-- [ ] 14.10 `theme_info` present — *present; author is Agentix Marketing*
+- [x] 14.10 `theme_info` present (code check 2026-12-09)
 - [ ] 14.10a **Before submission:** replace the placeholder `theme_documentation_url` and `theme_support_url` (help.shopify.com) with the real documentation and support pages
 - [ ] 14.11 Editor changes visible in preview (`shopify:section:load` handling)
 
 ## 15. Font picker
-- [ ] 15.1 All fonts via `font_picker`
+- [x] 15.1 All fonts via `font_picker` (code check 2026-12-09)
 - [ ] 15.2 Default fonts available in the library
-- [ ] 15.3 Bold, italic and bold-italic loaded with `font_modify`
+- [x] 15.3 Bold, italic and bold-italic loaded with `font_modify` (code check 2026-12-09)
 
 ## 16. Color system
 - [ ] 16.1 At least 4 color settings
@@ -185,7 +197,7 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 18.5 Name not already on the Theme Store (search found no match; confirm in Partner Dashboard) **(manual)**
 
 ## 19–22. Submission, demo stores, documentation, support
-- [ ] 19.1 Version number and release notes (CHANGELOG.md)
+- [ ] 19.1 Version number (1.0.0 in `theme_info`) and release notes (`release-notes.md` in the ZIP root, required for updates after first publish)
 - [ ] 20.1 One demo store per preset, client transfer stores, test payments **(manual)**
 - [ ] 20.2 Licensed, original demo photos; no text baked into images **(manual)**
 - [ ] 21.1 Documentation with FAQ (README.md seeds it; publish publicly) **(manual hosting)**
@@ -209,6 +221,10 @@ Each preset gets its own listing form. Complete for **Jaipur** and for **Udaipur
 - [ ] B.10 Udaipur: one mobile home page screenshot, 750x1334, with alt text
 - [ ] B.11 Both: three key highlights (1600x1200 image or YouTube embed first; title 30 characters, description 140 characters), no Shopify name or logo
 - [ ] B.12 Both: real documentation and support URLs in `theme_info` (see 14.10a)
+- [ ] B.13 Pricing entry: $200 (allowed range $100 to $500 in $10 steps)
+- [ ] B.14 Partner account with the Partner Agreement accepted; `theme_author` name confirmed (now "Agentix Marketing")
+- [ ] B.15 Final name check for "Jaipur" and "Udaipur" on themes.shopify.com (names can't change after upload)
+- [ ] B.16 Demo stores are client transfer stores with test payments only, no apps, no Lorem Ipsum
 
 ## Project-specific (brief)
 - [x] P.1 `shopify theme check`: 0 errors, 0 warnings (137 files, 2026-12-08)
