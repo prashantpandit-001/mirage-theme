@@ -283,9 +283,6 @@
         "variant_picker": {
           "type": "_product-variant-picker"
         },
-        "quantity": {
-          "type": "_product-quantity"
-        },
         "buy_buttons": {
           "type": "_product-buy-buttons"
         }
@@ -294,7 +291,6 @@
         "title",
         "price",
         "variant_picker",
-        "quantity",
         "buy_buttons"
       ],
       "settings": {

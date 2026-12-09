@@ -26,12 +26,6 @@ class BuyForm extends HTMLElement {
     this.lastState = this.state;
     this.closest('[data-product-root]')?.addEventListener('theme:variant-change', () => this.onVariant(), { signal });
 
-    // A separate quantity block (templates saved before quantity sat beside Add to cart) wins:
-    // drop the row's own selector so the form sends one quantity.
-    if (this.closest('[data-product-root]')?.querySelector('.product-quantity')) {
-      this.querySelectorAll('.buy-buttons__quantity, .buy-buttons__notes').forEach((element) => element.remove());
-    }
-
     const offset = this.form.querySelector('[data-timezone-offset]');
     if (offset instanceof HTMLInputElement) offset.value = String(new Date().getTimezoneOffset());
   }

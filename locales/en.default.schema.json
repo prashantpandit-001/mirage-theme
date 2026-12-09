@@ -2009,19 +2009,16 @@
         }
       }
     },
-    "product_quantity": {
-      "name": "Quantity selector"
-    },
     "product_buy_buttons": {
       "name": "Buy buttons",
       "settings": {
         "show_quantity": {
           "label": "Show quantity selector",
-          "info": "Shown beside the add to cart button. If the section also has a quantity selector block, that block is used instead."
+          "info": "Shown beside the add to cart button, in one row."
         },
         "show_dynamic_checkout": {
           "label": "Show dynamic checkout button",
-          "info": "Lets customers check out directly with a familiar payment method."
+          "info": "Lets customers check out directly with a familiar payment method. Its colors come from the store's payment and checkout settings, not from the theme."
         },
         "show_gift_card_recipient": {
           "label": "Show gift card recipient form",

@@ -257,10 +257,6 @@
 }
 
 /* Quantity */
-.product-quantity {
-  gap: 0.75rem;
-}
-
 .quantity {
   display: inline-flex;
   align-items: center;
@@ -340,11 +336,6 @@
   display: contents;
 }
 
-/* A separate quantity block wins; product-form.js removes these, CSS hides them until then. */
-[data-product-root]:has(.product-quantity) :is(.buy-buttons__quantity, .buy-buttons__notes) {
-  display: none;
-}
-
 .buy-buttons__notes .quantity__limit,
 .buy-buttons__notes .quantity__rules,
 .product-price__total {
@@ -373,8 +364,15 @@
   display: none;
 }
 
+/* Dynamic checkout belongs to Shopify: only its height and corners follow Add to cart,
+   through Shopify's accelerated checkout variables. Colors come from the store's settings. */
+.buy-buttons shopify-accelerated-checkout {
+  --shopify-accelerated-checkout-button-block-size: 48px;
+  --shopify-accelerated-checkout-button-border-radius: var(--radius-button);
+}
+
 .shopify-payment-button__button {
-  min-height: 3.25rem;
+  min-height: 3rem;
   border-radius: var(--radius-button);
   font-family: var(--font-body-family);
 }

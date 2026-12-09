@@ -425,21 +425,24 @@ a {
     border-color var(--hover-duration) var(--motion-ease);
 }
 
-.button:hover {
-  --button-bg: var(--color-foreground);
-  --button-border: var(--color-foreground);
-  --button-fg: var(--color-background);
-}
-
 .button--secondary {
   --button-bg: transparent;
   --button-fg: var(--color-secondary-button-text);
   --button-border: var(--color-secondary-button-text);
 }
 
-.button--secondary:hover {
-  --button-bg: var(--color-secondary-button-text);
-  --button-fg: var(--color-background);
+/* Hover colors only where a pointer can hover: on touch screens a tap would leave them stuck. */
+@media (hover: hover) {
+  .button:hover {
+    --button-bg: var(--color-foreground);
+    --button-border: var(--color-foreground);
+    --button-fg: var(--color-background);
+  }
+
+  .button--secondary:hover {
+    --button-bg: var(--color-secondary-button-text);
+    --button-fg: var(--color-background);
+  }
 }
 
 .button--full {
