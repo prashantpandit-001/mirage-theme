@@ -222,7 +222,7 @@ Each preset gets its own listing form. Complete for **Jaipur** and for **Udaipur
 - [ ] B.11 Both: three key highlights (1600x1200 image or YouTube embed first; title 30 characters, description 140 characters), no Shopify name or logo
 - [ ] B.12 Both: real documentation and support URLs in `theme_info` (see 14.10a)
 - [ ] B.13 Pricing entry: $200 (allowed range $100 to $500 in $10 steps)
-- [ ] B.14 Partner account with the Partner Agreement accepted; `theme_author` name confirmed (now "Agentix Marketing")
+- [ ] B.14 Partner account with the Partner Agreement accepted; `theme_author` "Agentix Marketing" (confirmed by the owner 2026-12-09)
 - [ ] B.15 Final name check for "Jaipur" and "Udaipur" on themes.shopify.com (names can't change after upload)
 - [ ] B.16 Demo stores are client transfer stores with test payments only, no apps, no Lorem Ipsum
 
