@@ -1146,6 +1146,14 @@
     "multicolumn": {
       "name": "Multicolumn",
       "settings": {
+        "full_width": {
+          "label": "Full width",
+          "info": "Columns run from screen edge to screen edge. Top and bottom spacing stay the same."
+        },
+        "keep_intro_padding": {
+          "label": "Keep intro padding",
+          "info": "Keeps the heading, text and link inside the page margins."
+        },
         "title_size": {
           "label": "Column heading size"
         },

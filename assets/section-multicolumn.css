@@ -300,3 +300,22 @@ collection-video[data-controls].is-playing .multicolumn__video-toggle {
     animation: none;
   }
 }
+
+/* ---------- Full width: the columns run edge to edge, outside .site-width ----------
+   Text never touches the screen edge: info under the image, the intro without page margins
+   and the marquee button keep a small safe inset. Info on the image has its own padding. */
+.multicolumn--full {
+  --edge-safe: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.multicolumn__intro-edge {
+  padding-inline: var(--edge-safe);
+}
+
+.multicolumn--full .multicolumn__item:not(.multicolumn__item--on-image) .multicolumn__info {
+  padding-inline: var(--edge-safe);
+}
+
+.multicolumn--full .multicolumn__marquee-toggle {
+  margin-inline-end: var(--edge-safe);
+}

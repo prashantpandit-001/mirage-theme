@@ -100,6 +100,17 @@
     endif
   endfor
 
+  # Full width: the columns run edge to edge, like the hero's media; the intro keeps the page
+  # margins unless "Keep intro padding" is off.
+  assign full_width = false
+  if s.full_width
+    assign full_width = true
+  endif
+  assign intro_class = 'site-width'
+  if full_width and s.keep_intro_padding == false
+    assign intro_class = 'multicolumn__intro-edge'
+  endif
+
   assign root_tag = 'div'
   if has_carousel
     assign root_tag = 'slide-rail'
@@ -125,7 +136,7 @@
 {%- endcapture -%}
 
 <{{ root_tag }}
-  class="section multicolumn carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} color-{{ s.color_scheme }}"
+  class="section multicolumn{% if full_width %} multicolumn--full{% endif %} carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} color-{{ s.color_scheme }}"
   {% if has_carousel %}
     data-desktop="{{ layout_desktop }}"
     data-mobile="{{ layout_mobile }}"
@@ -133,7 +144,7 @@
   {% endif %}
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }};{% render 'arrow-button-style', settings: s %}"
 >
-  <div class="site-width">
+  {%- capture intro -%}
     {%- if show_arrows and arrow_position == 'top_right' -%}
       <div class="carousel-top">
         {% render 'section-intro', section: section %}
@@ -142,6 +153,15 @@
     {%- else -%}
       {% render 'section-intro', section: section %}
     {%- endif -%}
+  {%- endcapture -%}
+  {%- if full_width -%}
+    {%- if intro != blank -%}
+      <div class="{{ intro_class }}">{{ intro }}</div>
+    {%- endif -%}
+  {%- else -%}
+  <div class="site-width">
+    {{ intro }}
+  {%- endif -%}
 
     <div class="carousel-body">
       {%- capture column_list -%}
@@ -333,7 +353,9 @@
         {% render 'carousel-dots', track_id: track_id, count: section.blocks.size %}
       {%- endif -%}
     </div>
+  {%- unless full_width -%}
   </div>
+  {%- endunless -%}
 </{{ root_tag }}>
 
 {% schema %}
@@ -342,6 +364,21 @@
   "class": "section-multicolumn",
   "max_blocks": 8,
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sections.multicolumn.settings.full_width.label",
+      "info": "t:sections.multicolumn.settings.full_width.info",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "keep_intro_padding",
+      "label": "t:sections.multicolumn.settings.keep_intro_padding.label",
+      "info": "t:sections.multicolumn.settings.keep_intro_padding.info",
+      "default": true,
+      "visible_if": "{{ section.settings.full_width }}"
+    },
     {
       "type": "select",
       "id": "layout",
