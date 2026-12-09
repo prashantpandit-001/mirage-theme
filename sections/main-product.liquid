@@ -336,6 +336,29 @@
       "info": "t:labels.arrow_border_color_info",
       "visible_if": "{{ section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
     },
+    { "type": "header", "content": "t:sections.main_product.settings.header_rows" },
+    {
+      "type": "checkbox",
+      "id": "accordion_single",
+      "label": "t:sections.main_product.settings.accordion_single.label",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "accordion_icon",
+      "label": "t:sections.main_product.settings.accordion_icon.label",
+      "options": [
+        { "value": "plus", "label": "t:sections.main_product.settings.accordion_icon.options__plus" },
+        { "value": "chevron", "label": "t:sections.main_product.settings.accordion_icon.options__chevron" }
+      ],
+      "default": "plus"
+    },
+    {
+      "type": "checkbox",
+      "id": "accordion_dividers",
+      "label": "t:sections.main_product.settings.accordion_dividers.label",
+      "default": true
+    },
     { "type": "header", "content": "t:sections.main_product.settings.header_page" },
     { "type": "checkbox", "id": "sticky_info", "label": "t:sections.main_product.settings.sticky_info.label", "default": true },
     {

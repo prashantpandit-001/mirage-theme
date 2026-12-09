@@ -1,5 +1,7 @@
 {%- doc -%}
   Quantity and Add to cart in one row, dynamic checkout, selling plans and gift card recipient form.
+  When the variant is sold out: Sold out, a back in stock request (Notify me) or Pre-book now.
+  Accepts app blocks, so a back in stock app can place its own form here.
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product != blank -%}
@@ -10,15 +12,22 @@
       section_id: section.id,
       form_id: form_id,
       show_quantity: block.settings.show_quantity,
+      sold_out_action: block.settings.sold_out_action,
+      prebook_label: block.settings.prebook_label,
+      prebook_message: block.settings.prebook_message,
+      show_consent: block.settings.show_consent,
       show_dynamic_checkout: block.settings.show_dynamic_checkout,
       show_gift_card_recipient: block.settings.show_gift_card_recipient
     %}
+    {%- comment -%} App blocks (such as a back in stock app) placed inside the buy box. {%- endcomment -%}
+    {% content_for 'blocks' %}
   </div>
 {%- endif -%}
 
 {% schema %}
 {
   "name": "t:blocks.product_buy_buttons.name",
+  "blocks": [{ "type": "@app" }],
   "settings": [
     {
       "type": "checkbox",
@@ -26,6 +35,61 @@
       "label": "t:blocks.product_buy_buttons.settings.show_quantity.label",
       "info": "t:blocks.product_buy_buttons.settings.show_quantity.info",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:blocks.product_buy_buttons.settings.header_sold_out.content"
+    },
+    {
+      "type": "select",
+      "id": "sold_out_action",
+      "label": "t:blocks.product_buy_buttons.settings.sold_out_action.label",
+      "info": "t:blocks.product_buy_buttons.settings.sold_out_action.info",
+      "options": [
+        {
+          "value": "sold_out",
+          "label": "t:blocks.product_buy_buttons.settings.sold_out_action.options__sold_out"
+        },
+        {
+          "value": "notify",
+          "label": "t:blocks.product_buy_buttons.settings.sold_out_action.options__notify"
+        },
+        {
+          "value": "prebook",
+          "label": "t:blocks.product_buy_buttons.settings.sold_out_action.options__prebook"
+        }
+      ],
+      "default": "sold_out"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:blocks.product_buy_buttons.settings.back_in_stock_app.content",
+      "visible_if": "{{ block.settings.sold_out_action == 'notify' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_consent",
+      "label": "t:blocks.product_buy_buttons.settings.show_consent.label",
+      "default": true,
+      "visible_if": "{{ block.settings.sold_out_action == 'notify' }}"
+    },
+    {
+      "type": "text",
+      "id": "prebook_label",
+      "label": "t:blocks.product_buy_buttons.settings.prebook_label.label",
+      "info": "t:blocks.product_buy_buttons.settings.prebook_label.info",
+      "visible_if": "{{ block.settings.sold_out_action == 'prebook' }}"
+    },
+    {
+      "type": "text",
+      "id": "prebook_message",
+      "label": "t:blocks.product_buy_buttons.settings.prebook_message.label",
+      "info": "t:blocks.product_buy_buttons.settings.prebook_message.info",
+      "visible_if": "{{ block.settings.sold_out_action == 'prebook' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blocks.product_buy_buttons.settings.header_checkout.content"
     },
     {
       "type": "checkbox",

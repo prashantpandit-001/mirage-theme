@@ -1,6 +1,12 @@
 {%- doc -%}
-  Size guide link that opens an accessible dialog. Content comes from a page (connect a
-  page reference metafield with dynamic sources) or from the text setting.
+  Size chart link that opens a pop-up: a modal on desktop, a bottom sheet on mobile (native
+  <dialog>: focus trap, Escape and scroll lock come from theme.js and the browser).
+  Content, first one found:
+  - Product metafield (default): the product's metafield, then the same metafield on the
+    collection, then the page, then the custom content.
+  - Page: the page, then the custom content.
+  - Custom content: the text setting.
+  The link is hidden when nothing is found. See snippets/metafield-content.liquid for formats.
 {%- enddoc -%}
 {%- liquid
   assign product = closest.product
@@ -15,27 +21,54 @@
   if block.settings.only_with_size == false
     assign has_size = true
   endif
-  capture content
-    if block.settings.page != blank
-      echo block.settings.page.content
-    else
-      echo block.settings.content
+
+  # Unknown values fall back to the metafield source, which ends with the page and custom content.
+  assign source = block.settings.source | default: 'metafield'
+  assign title = 'products.product.size_guide' | t
+
+  if source != 'page' and source != 'custom'
+    assign key_parts = block.settings.metafield | default: 'custom.size_chart' | strip | split: '.'
+    if key_parts.size == 2
+      assign namespace = key_parts.first
+      assign key = key_parts.last
+      capture content
+        render 'metafield-content', metafield: product.metafields[namespace][key]
+      endcapture
+      if content == blank
+        assign chart_collection = collection | default: product.collections.first
+        capture content
+          render 'metafield-content', metafield: chart_collection.metafields[namespace][key]
+        endcapture
+      endif
     endif
-  endcapture
+  endif
+  if content == blank and source != 'custom' and block.settings.page != blank
+    assign content = block.settings.page.content
+    assign title = block.settings.page.title | escape
+  endif
+  if content == blank
+    assign content = block.settings.content
+  endif
+  assign content = content | strip
+
+  assign label = block.settings.label | strip
+  if label == blank
+    assign label = 'products.product.size_guide' | t
+  endif
   assign dialog_id = 'size-guide-' | append: block.id
 -%}
 {%- if has_size and content != blank or request.design_mode -%}
   <div class="product-size-guide text-s" {{ block.shopify_attributes }}>
     <button type="button" class="product-size-guide__open" data-dialog-open="{{ dialog_id }}" aria-haspopup="dialog">
-      {% render 'icon', icon: 'ruler' %}
-      <span class="underline-grow">{{ block.settings.label | default: 'products.product.size_guide' | t | escape }}</span>
+      {%- if block.settings.show_icon != false -%}
+        {% render 'icon', icon: 'ruler' %}
+      {%- endif -%}
+      <span class="underline-grow">{{ label | escape }}</span>
     </button>
     <dialog id="{{ dialog_id }}" class="modal size-guide" aria-labelledby="{{ dialog_id }}-title">
       <div class="dialog__header">
-        <h2 class="dialog__title" id="{{ dialog_id }}-title">
-          {%- if block.settings.page != blank -%}{{ block.settings.page.title | escape }}{%- else -%}{{ 'products.product.size_guide' | t }}{%- endif -%}
-        </h2>
-        <button type="button" class="icon-button" data-dialog-close>
+        <h2 class="dialog__title" id="{{ dialog_id }}-title">{{ title }}</h2>
+        <button type="button" class="icon-button" data-dialog-close autofocus>
           {% render 'icon', icon: 'close' %}
           <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
         </button>
@@ -58,7 +91,42 @@
     {
       "type": "text",
       "id": "label",
-      "label": "t:labels.button_label"
+      "label": "t:labels.button_label",
+      "info": "t:blocks.product_size_guide.settings.label.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "t:blocks.product_size_guide.settings.show_icon.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "t:blocks.product_size_guide.settings.source.label",
+      "options": [
+        {
+          "value": "metafield",
+          "label": "t:blocks.product_size_guide.settings.source.options__metafield"
+        },
+        {
+          "value": "page",
+          "label": "t:blocks.product_size_guide.settings.source.options__page"
+        },
+        {
+          "value": "custom",
+          "label": "t:blocks.product_size_guide.settings.source.options__custom"
+        }
+      ],
+      "default": "metafield"
+    },
+    {
+      "type": "text",
+      "id": "metafield",
+      "label": "t:blocks.product_size_guide.settings.metafield.label",
+      "info": "t:blocks.product_size_guide.settings.metafield.info",
+      "default": "custom.size_chart",
+      "visible_if": "{{ block.settings.source == 'metafield' }}"
     },
     {
       "type": "page",
@@ -69,7 +137,8 @@
     {
       "type": "richtext",
       "id": "content",
-      "label": "t:blocks.product_size_guide.settings.content.label"
+      "label": "t:blocks.product_size_guide.settings.content.label",
+      "info": "t:blocks.product_size_guide.settings.content.info"
     },
     {
       "type": "checkbox",

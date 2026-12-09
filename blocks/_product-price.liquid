@@ -12,7 +12,45 @@
     {{ block.shopify_attributes }}
   >
     <div data-update-key="price-{{ block.id }}">
-      {% render 'price', product: product, variant: variant %}
+      {%- liquid
+        # Same pre-order rules as the buy buttons: out of stock with "Continue selling" (exact), or a
+        # selected selling plan without recurring deliveries (a best guess: Liquid can't tell
+        # pre-order plans apart). price-tally.js follows the plan radios for data-plan-badge.
+        assign badge = ''
+        if block.settings.show_preorder_badge and variant.available
+          if variant.inventory_management == 'shopify' and variant.inventory_quantity <= 0 and variant.inventory_policy == 'continue'
+            assign badge = 'stock'
+          else
+            for group in product.selling_plan_groups
+              for plan in group.selling_plans
+                if plan.recurring_deliveries == false
+                  assign badge = 'plan'
+                endif
+              endfor
+            endfor
+          endif
+        endif
+        assign selected_plan = variant.selected_selling_plan_allocation.selling_plan
+        if selected_plan == blank and product.requires_selling_plan
+          assign selected_plan = product.selling_plan_groups.first.selling_plans.first
+        endif
+      -%}
+      {%- if badge != blank -%}
+        <div class="product-price__row">
+          {% render 'price', product: product, variant: variant %}
+          <span
+            class="badge"
+            {% if badge == 'plan' %}
+              data-plan-badge
+              {% unless selected_plan and selected_plan.recurring_deliveries == false %}hidden{% endunless %}
+            {% endif %}
+          >
+            {{- 'products.badges.preorder' | t -}}
+          </span>
+        </div>
+      {%- else -%}
+        {% render 'price', product: product, variant: variant %}
+      {%- endif -%}
       <p class="product-price__total caption" data-price-total hidden></p>
       <script type="application/json" data-price-data>
         {
@@ -84,6 +122,13 @@
       "id": "show_total",
       "label": "t:blocks.product_price.settings.show_total.label",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_preorder_badge",
+      "label": "t:blocks.product_price.settings.show_preorder_badge.label",
+      "info": "t:blocks.product_price.settings.show_preorder_badge.info",
+      "default": false
     },
     {
       "type": "checkbox",

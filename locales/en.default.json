@@ -375,6 +375,27 @@
         "title": "Volume pricing available",
         "quantity": "Quantity",
         "price": "Price per item"
+      },
+      "prebook": "Pre-book now",
+      "open_file": "Open file",
+      "notify": {
+        "button": "Notify me",
+        "intro": "Leave your email and we'll let you know when it's back in stock.",
+        "email": "Email",
+        "name": "Name (optional)",
+        "trap": "Leave this field empty",
+        "consent": "I agree to receive an email about this product.",
+        "consent_label": "Consent",
+        "consent_value": "Yes",
+        "subject_label": "Subject",
+        "subject": "Back in stock request",
+        "product": "Product: {{ title }}",
+        "variant": "Variant: {{ title }}",
+        "sku": "SKU: {{ sku }}",
+        "url": "Link: {{ url }}",
+        "submit": "Send request",
+        "success": "Thanks. We'll email you when it's back in stock.",
+        "error": "Your request couldn't be sent. Check your email address and try again."
       }
     },
     "badges": {

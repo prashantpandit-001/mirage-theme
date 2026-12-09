@@ -1342,6 +1342,18 @@
         "enable_sticky_bar": {
           "label": "Show sticky add to cart bar on mobile",
           "info": "Appears after the add to cart button scrolls out of view."
+        },
+        "header_rows": "Collapsible rows",
+        "accordion_single": {
+          "label": "Only one row open at a time"
+        },
+        "accordion_icon": {
+          "label": "Row icon",
+          "options__plus": "Plus and minus",
+          "options__chevron": "Chevron"
+        },
+        "accordion_dividers": {
+          "label": "Show dividers"
         }
       }
     },
@@ -1935,6 +1947,10 @@
         },
         "show_total": {
           "label": "Show total price when quantity is more than 1"
+        },
+        "show_preorder_badge": {
+          "label": "Show pre-order badge",
+          "info": "For variants that sell when out of stock, or that have a pre-order selling plan."
         }
       }
     },
@@ -2000,6 +2016,33 @@
         "show_gift_card_recipient": {
           "label": "Show gift card recipient form",
           "info": "Lets customers send gift cards to a recipient on a scheduled date."
+        },
+        "header_sold_out": {
+          "content": "Sold out variants"
+        },
+        "sold_out_action": {
+          "label": "When a variant is sold out",
+          "info": "Pre-book now needs \"Continue selling when out of stock\" on the variant, or a pre-order selling plan.",
+          "options__sold_out": "Show sold out",
+          "options__notify": "Notify me",
+          "options__prebook": "Pre-book now (when selling is allowed)"
+        },
+        "back_in_stock_app": {
+          "content": "Back in stock app: this theme sends each request to the store email. It doesn't email customers automatically when stock returns. For automatic emails, install a back in stock app and add its app block to this block, or turn on its app embed."
+        },
+        "show_consent": {
+          "label": "Ask for consent to email"
+        },
+        "prebook_label": {
+          "label": "Pre-book button label",
+          "info": "Leave empty to use \"Pre-book now\"."
+        },
+        "prebook_message": {
+          "label": "Pre-book message",
+          "info": "Shown under the button, such as the expected ship date. The product metafield custom.preorder_message replaces it."
+        },
+        "header_checkout": {
+          "content": "Checkout"
         }
       }
     },
@@ -2040,6 +2083,9 @@
           },
           "options__3": {
             "label": "Page"
+          },
+          "options__4": {
+            "label": "Product metafield"
           }
         },
         "content": {
@@ -2052,6 +2098,10 @@
         },
         "open": {
           "label": "Open by default"
+        },
+        "metafield": {
+          "label": "Metafield",
+          "info": "Namespace and key, such as custom.care_instructions. Supported types: rich text, single or multi line text and page reference. When it is empty, the text below is shown; with no text either, the row hides."
         }
       }
     },
@@ -2059,17 +2109,34 @@
       "name": "Description"
     },
     "product_size_guide": {
-      "name": "Size guide",
+      "name": "Size chart",
       "settings": {
         "page": {
           "label": "Page",
-          "info": "Connect a page reference metafield to show a size guide per product."
+          "info": "Used for products without their own size chart."
         },
         "content": {
-          "label": "Text"
+          "label": "Text",
+          "info": "Used when nothing else is found. The link hides when there is no content at all."
         },
         "only_with_size": {
           "label": "Only show for products with a size option"
+        },
+        "label": {
+          "info": "Leave empty to use \"Size guide\"."
+        },
+        "show_icon": {
+          "label": "Show icon"
+        },
+        "source": {
+          "label": "Content",
+          "options__metafield": "Product metafield",
+          "options__page": "Page",
+          "options__custom": "Custom content"
+        },
+        "metafield": {
+          "label": "Metafield",
+          "info": "Namespace and key, such as custom.size_chart. Supported types: rich text, single or multi line text, page reference, file (an image, or a PDF shown as a link) and JSON in the form {\"headers\": [...], \"rows\": [[...]]}. When the product has none, the same metafield on the collection is used, then the page, then the custom content."
         }
       }
     },

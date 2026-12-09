@@ -77,6 +77,9 @@ class PriceTally extends HTMLElement {
     const plan = this.root.querySelector('input[name="selling_plan"]:checked');
     const planPrices = plan instanceof HTMLInputElement && plan.value ? data.plans?.[plan.value] : undefined;
 
+    const badge = this.querySelector('[data-plan-badge]');
+    if (badge instanceof HTMLElement) badge.hidden = !plan?.hasAttribute('data-preorder');
+
     let unit = data.price;
     let compareUnit = data.compare;
     if (planPrices) {

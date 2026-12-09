@@ -377,6 +377,61 @@
   font-family: var(--font-body-family);
 }
 
+/* "Notify me" replaces the row; the hidden submit button still marks the variant as not buyable. */
+.buy-buttons__row:has(.buy-buttons__add > .button[hidden]) {
+  display: none;
+}
+
+.buy-buttons__message {
+  display: contents;
+}
+
+.buy-buttons__message p {
+  margin: 0;
+}
+
+.buy-buttons__notify:not(:empty) {
+  margin-block-start: 1rem;
+}
+
+.notify__open {
+  list-style: none;
+}
+
+.notify__open::-webkit-details-marker {
+  display: none;
+}
+
+.notify__body {
+  display: grid;
+  gap: 1rem;
+  padding-block-start: 1rem;
+}
+
+.notify__body > p {
+  margin: 0;
+}
+
+.notify__consent {
+  font-size: var(--text-s);
+}
+
+/* Spam trap: off screen, out of the tab order and hidden from assistive technology. */
+.notify__trap {
+  position: absolute;
+  inset-inline-start: -100vw;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.product-price__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
 .form-message[hidden] {
   display: none;
 }
@@ -550,8 +605,98 @@
   text-align: start;
 }
 
-.size-guide__body {
+/* Tables scroll sideways inside the pop-up, without a visible scrollbar. */
+.size-guide__body,
+.metafield-content__table {
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.size-guide__body::-webkit-scrollbar,
+.metafield-content__table::-webkit-scrollbar {
+  display: none;
+}
+
+.size-guide__body :is(th, td) {
+  white-space: nowrap;
+}
+
+.metafield-content__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Bottom sheet on mobile. */
+@media (max-width: 749px) {
+  .size-guide {
+    width: 100%;
+    max-height: 85svh;
+    margin: auto 0 0;
+    border-start-start-radius: var(--radius-input);
+    border-start-end-radius: var(--radius-input);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .size-guide[open] {
+      animation: sheet-in var(--motion-duration) var(--motion-ease);
+    }
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Collapsible rows: icon style, dividers and a CSS-only height animation where supported. */
+.product-accordion .accordion__summary {
+  text-decoration: none;
+}
+
+.accordion--plain,
+.main-product__blocks > :not(.accordion) + .accordion--plain {
+  border-block: 0;
+}
+
+.accordion--chevron .accordion__toggle::before {
+  inset: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: auto;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  background: none;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.accordion--chevron .accordion__toggle::after {
+  display: none;
+}
+
+.accordion--chevron[open] .accordion__toggle::before {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .product-accordion {
+      interpolate-size: allow-keywords;
+    }
+
+    .product-accordion::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size var(--motion-duration) var(--motion-ease),
+        content-visibility var(--motion-duration) var(--motion-ease) allow-discrete;
+    }
+
+    .product-accordion[open]::details-content {
+      block-size: auto;
+    }
+  }
 }
 
 /* Description */

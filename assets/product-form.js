@@ -10,7 +10,7 @@
  * `window.Theme.cartSections` (a Set). They are bundled through the Section Rendering API.
 
  */
-import { announce, config, postJSON, t } from '@theme/utils';
+import { announce, config, parseHTML, postJSON, t } from '@theme/utils';
 import '@theme/quantity-input';
 import '@theme/price-tally';
 
@@ -22,6 +22,9 @@ class BuyForm extends HTMLElement {
     const { signal } = this.abort;
     this.form.addEventListener('submit', (event) => this.onSubmit(event), { signal });
     this.form.addEventListener('change', (event) => this.onChange(event), { signal });
+    this.addEventListener('submit', (event) => this.onNotify(event), { signal });
+    this.lastState = this.state;
+    this.closest('[data-product-root]')?.addEventListener('theme:variant-change', () => this.onVariant(), { signal });
 
     // A separate quantity block (templates saved before quantity sat beside Add to cart) wins:
     // drop the row's own selector so the form sends one quantity.
@@ -40,6 +43,7 @@ class BuyForm extends HTMLElement {
   /** @param {Event} event */
   onChange(event) {
     const target = event.target;
+    if (target instanceof HTMLInputElement && target.name === 'selling_plan') this.onPlan(target);
     if (target instanceof HTMLInputElement && target.matches('[data-gift-recipient-toggle]')) {
       const fields = this.form.querySelector('[data-gift-recipient-fields]');
       if (fields instanceof HTMLFieldSetElement) fields.disabled = !target.checked;
@@ -104,6 +108,86 @@ class BuyForm extends HTMLElement {
         element.removeAttribute('aria-disabled');
         if (added) this.flashAdded(element);
       });
+    }
+  }
+
+  /**
+   * Pre-book: with a pre-order selling plan (no recurring deliveries, a best guess) the button
+   * reads the pre-book label; other plans read Add to cart.
+   * @param {HTMLInputElement} radio
+   */
+  onPlan(radio) {
+    const button = this.form.querySelector('[data-label-prebook]');
+    const label = button?.querySelector('[data-add-label]');
+    if (!(button instanceof HTMLElement) || !label) return;
+    const preorder = radio.hasAttribute('data-preorder');
+    label.textContent = (preorder ? button.dataset.labelPrebook : button.dataset.labelAdd) || '';
+    button.dataset.state = preorder ? 'prebook' : 'add';
+    const message = this.querySelector('[data-prebook-message]');
+    if (message instanceof HTMLElement) message.hidden = !preorder;
+    this.onVariant();
+  }
+
+  /** Label of what the visitor can do now: Add to cart, Pre-book now, Notify me or Sold out. */
+  get state() {
+    const notify = this.querySelector('.notify__open');
+    if (notify) return notify.textContent?.trim() || '';
+    return this.querySelector('[data-add-label]')?.textContent?.trim() || '';
+  }
+
+  /** Says the new button state when a variant change alters it (the button region was replaced). */
+  onVariant() {
+    const state = this.state;
+    if (state === this.lastState) return;
+    this.lastState = state;
+    const live = this.querySelector('[data-buy-live]');
+    if (live) live.textContent = state;
+  }
+
+  /**
+   * Back in stock request: posts Shopify's contact form without leaving the page. Filled spam traps
+   * get a quiet "sent". When Shopify asks for its spam check, the form posts normally instead.
+   * @param {SubmitEvent} event
+   */
+  async onNotify(event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.classList.contains('notify')) return;
+    event.preventDefault();
+    const status = form.querySelector('[data-notify-status]');
+    const error = form.querySelector('[data-notify-error]');
+    const button = form.querySelector('[type="submit"]');
+    if (!(status instanceof HTMLElement) || !(error instanceof HTMLElement) || button?.getAttribute('aria-disabled') === 'true') return;
+    status.hidden = true;
+    error.hidden = true;
+
+    const trap = form.elements.namedItem('notify_website');
+    if (trap instanceof HTMLInputElement && trap.value) {
+      status.hidden = false;
+      return;
+    }
+
+    button?.setAttribute('aria-disabled', 'true');
+    try {
+      const body = new FormData(form);
+      body.delete('notify_website');
+      const response = await fetch(form.action, { method: 'POST', body });
+      const url = new URL(response.url);
+      if (url.pathname.includes('/challenge')) {
+        form.submit();
+        return;
+      }
+      if (url.searchParams.get('contact_posted') === 'true') {
+        status.hidden = false;
+        return;
+      }
+      const doc = parseHTML(await response.text());
+      const message = doc.querySelector(`#${CSS.escape(form.id)} [data-notify-error]`)?.textContent?.trim();
+      throw new Error(message || t('notify_error'));
+    } catch (failure) {
+      error.textContent = /** @type {Error} */ (failure).message || t('notify_error');
+      error.hidden = false;
+    } finally {
+      button?.removeAttribute('aria-disabled');
     }
   }
 

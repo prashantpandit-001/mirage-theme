@@ -73,7 +73,13 @@ export function announce(message) {
  * @param {Record<string, string|number>} [values]
  */
 export function t(key, values = {}) {
-  const template = config.strings?.[key] ?? '';
+  // Shopify's `t` filter escapes HTML (`'` becomes `&#39;`); strings here are plain text.
+  let template = config.strings?.[key] ?? '';
+  if (template.includes('&')) {
+    const decoder = document.createElement('textarea');
+    decoder.innerHTML = template;
+    template = decoder.value;
+  }
   return template.replace(/{{\s*(\w+)\s*}}/g, (_, name) => String(values[name] ?? ''));
 }
 

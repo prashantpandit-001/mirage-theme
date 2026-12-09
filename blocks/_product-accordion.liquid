@@ -1,22 +1,47 @@
 {%- doc -%}
-  Collapsible row for size and fit, care, shipping or the description. Content can come from
-  text (connect a metafield with dynamic sources), the product description or a page.
+  Collapsible row for the description, materials, shipping, care or size and fit.
+  Content: custom text, the product description, a page, or a product metafield (falls back to
+  the custom text, and the row hides when both are empty). See snippets/metafield-content.liquid.
+  The section sets the icon style, dividers and "only one open at a time" (native exclusive
+  <details> through a shared name). The height animation is CSS only.
 {%- enddoc -%}
 {%- liquid
   assign product = closest.product
-  capture content
-    case block.settings.source
-      when 'description'
-        echo product.description
-      when 'page'
-        echo block.settings.page.content
-      else
-        echo block.settings.content
-    endcase
-  endcapture
+  case block.settings.source
+    when 'description'
+      assign content = product.description
+    when 'page'
+      assign content = block.settings.page.content
+    when 'metafield'
+      assign key_parts = block.settings.metafield | strip | split: '.'
+      if key_parts.size == 2
+        assign namespace = key_parts.first
+        assign key = key_parts.last
+        capture content
+          render 'metafield-content', metafield: product.metafields[namespace][key]
+        endcapture
+      endif
+      if content == blank
+        assign content = block.settings.content
+      endif
+    else
+      assign content = block.settings.content
+  endcase
+  assign content = content | strip
+
+  # Section-level look; sections without these settings keep the plus icon and dividers.
+  assign toggle_style = 'plus'
+  if section.settings.accordion_icon == 'chevron'
+    assign toggle_style = 'chevron'
+  endif
 -%}
 {%- if content != blank or request.design_mode -%}
-  <details class="accordion" {% if block.settings.open %}open{% endif %} {{ block.shopify_attributes }}>
+  <details
+    class="accordion product-accordion accordion--{{ toggle_style }}{% if section.settings.accordion_dividers == false %} accordion--plain{% endif %}"
+    {% if section.settings.accordion_single %}name="accordion-{{ section.id }}"{% endif %}
+    {% if block.settings.open %}open{% endif %}
+    {{ block.shopify_attributes }}
+  >
     <summary class="accordion__summary">
       {%- if block.settings.icon != 'none' -%}
         {% render 'icon', icon: block.settings.icon %}
@@ -92,16 +117,28 @@
         {
           "value": "page",
           "label": "t:blocks.product_accordion.settings.source.options__3.label"
+        },
+        {
+          "value": "metafield",
+          "label": "t:blocks.product_accordion.settings.source.options__4.label"
         }
       ],
       "default": "text"
+    },
+    {
+      "type": "text",
+      "id": "metafield",
+      "label": "t:blocks.product_accordion.settings.metafield.label",
+      "info": "t:blocks.product_accordion.settings.metafield.info",
+      "placeholder": "custom.care_instructions",
+      "visible_if": "{{ block.settings.source == 'metafield' }}"
     },
     {
       "type": "richtext",
       "id": "content",
       "label": "t:blocks.product_accordion.settings.content.label",
       "info": "t:blocks.product_accordion.settings.content.info",
-      "visible_if": "{{ block.settings.source == 'text' }}"
+      "visible_if": "{{ block.settings.source == 'text' or block.settings.source == 'metafield' }}"
     },
     {
       "type": "page",

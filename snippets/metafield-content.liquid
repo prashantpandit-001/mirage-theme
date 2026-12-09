@@ -1,0 +1,71 @@
+{%- doc -%}
+  Renders a metafield by its type, for the size chart pop-up and collapsible rows. Outputs nothing
+  when the metafield is empty, so callers can capture the result and test it with `strip`.
+  - rich_text_field: Shopify's own markup (metafield_tag)
+  - single_line_text_field, multi_line_text_field: escaped text, line breaks kept
+  - page_reference: the page content
+  - file_reference: an image (lazy-loaded), or a link for any other file such as a PDF
+  - json: a table from {"headers": ["Size", "Chest"], "rows": [["S", "86"], ["M", "91"]]}
+  - other types: nothing, so the caller falls back to its next source
+
+  @param {metafield} metafield - The metafield to render
+{%- enddoc -%}
+{%- if metafield != blank and metafield.value != blank -%}
+  {%- assign value = metafield.value -%}
+  {%- case metafield.type -%}
+    {%- when 'rich_text_field' -%}
+      {{- metafield | metafield_tag -}}
+    {%- when 'single_line_text_field', 'multi_line_text_field' -%}
+      <p>{{ value | escape | newline_to_br }}</p>
+    {%- when 'page_reference' -%}
+      {{- value.content -}}
+    {%- when 'file_reference' -%}
+      {%- if value.media_type == 'image' -%}
+        {{
+          value
+          | image_url: width: 1600
+          | image_tag:
+            loading: 'lazy',
+            widths: '400, 800, 1200, 1600',
+            sizes: '(min-width: 750px) 48rem, 100vw',
+            alt: value.alt,
+            class: 'metafield-content__image'
+        }}
+      {%- elsif value.url != blank -%}
+        <p>
+          <a href="{{ value.url }}" class="underline-grow" target="_blank" rel="noopener">
+            {{- 'products.product.open_file' | t -}}
+          </a>
+        </p>
+      {%- endif -%}
+    {%- when 'json' -%}
+      {%- if value.rows.size > 0 -%}
+        <div class="metafield-content__table">
+          <table>
+            {%- if value.headers.size > 0 -%}
+              <thead>
+                <tr>
+                  {%- for header in value.headers -%}
+                    <th scope="col">{{ header | escape }}</th>
+                  {%- endfor -%}
+                </tr>
+              </thead>
+            {%- endif -%}
+            <tbody>
+              {%- for row in value.rows -%}
+                <tr>
+                  {%- for cell in row -%}
+                    {%- if forloop.first -%}
+                      <th scope="row">{{ cell | escape }}</th>
+                    {%- else -%}
+                      <td>{{ cell | escape }}</td>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+        </div>
+      {%- endif -%}
+  {%- endcase -%}
+{%- endif -%}

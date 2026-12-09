@@ -9,6 +9,11 @@
   @param {boolean} [show_dynamic_checkout] - Show the dynamic checkout button. Default true.
   @param {boolean} [show_gift_card_recipient] - Show the gift card recipient form for gift card products. Default true.
   @param {boolean} [show_quantity] - Show quantity beside Add to cart. Default false.
+  @param {string} [sold_out_action] - sold_out (default), notify (back in stock request) or prebook
+  @param {string} [prebook_label] - Button text for pre-book; default "Pre-book now"
+  @param {string} [prebook_message] - Line under the button for pre-book, when the product has no
+    custom.preorder_message metafield
+  @param {boolean} [show_consent] - Ask for consent in the back in stock form. Default true.
 {%- enddoc -%}
 {%- liquid
   assign variant = product.selected_or_first_available_variant
@@ -30,6 +35,51 @@
   assign is_preorder = false
   if can_buy and variant.inventory_management == 'shopify' and variant.inventory_quantity <= 0 and variant.inventory_policy == 'continue'
     assign is_preorder = true
+  endif
+
+  # Pre-book. Out of stock with "Continue selling" is exact. A selling plan counts as a pre-order
+  # when it has no recurring deliveries: BEST GUESS, Liquid cannot tell a pre-order plan from other
+  # one-time plans (such as try before you buy). The selected plan decides; product-form.js
+  # switches the label when the visitor picks another plan (radios marked data-preorder).
+  assign has_preorder_plan = false
+  for group in product.selling_plan_groups
+    for plan in group.selling_plans
+      if plan.recurring_deliveries == false
+        assign has_preorder_plan = true
+      endif
+    endfor
+  endfor
+  assign selected_plan = variant.selected_selling_plan_allocation.selling_plan
+  if selected_plan == blank and product.requires_selling_plan
+    assign selected_plan = product.selling_plan_groups.first.selling_plans.first
+  endif
+  assign plan_preorder = false
+  if selected_plan and selected_plan.recurring_deliveries == false
+    assign plan_preorder = true
+  endif
+  # The label follows the plan radios only while stock decides nothing.
+  assign plan_driven = false
+  if sold_out_action == 'prebook' and has_preorder_plan and can_buy and is_preorder == false
+    assign plan_driven = true
+  endif
+
+  # Button state: unavailable, sold_out, notify, prebook, preorder or add. Unknown actions act as sold_out.
+  assign state = 'add'
+  if combination_exists == false
+    assign state = 'unavailable'
+  elsif variant.available == false
+    assign state = 'sold_out'
+    if sold_out_action == 'notify'
+      assign state = 'notify'
+    endif
+  elsif sold_out_action == 'prebook' and is_preorder or sold_out_action == 'prebook' and plan_preorder
+    assign state = 'prebook'
+  elsif is_preorder
+    assign state = 'preorder'
+  endif
+
+  if prebook_label == blank
+    assign prebook_label = 'products.product.prebook' | t
   endif
 
   if show_dynamic_checkout == false
@@ -60,6 +110,7 @@
                 type="radio"
                 name="selling_plan"
                 value="{{ plan.id }}"
+                {% if plan.recurring_deliveries == false %}data-preorder{% endif %}
                 data-preserve
                 {% if variant.selected_selling_plan_allocation.selling_plan.id == plan.id %}
                   checked
@@ -138,25 +189,43 @@
           </div>
         {%- endif -%}
         <div class="buy-buttons__add" data-update-key="add-button-{{ section_id }}">
+          {%- comment -%} For "Notify me" the button stays (hidden) so the form and dynamic checkout know the variant can't be bought. {%- endcomment -%}
           <button
             type="submit"
             name="add"
             class="button button--full"
+            data-state="{{ state }}"
             {% unless can_buy %}aria-disabled="true"{% endunless %}
+            {% if state == 'notify' %}hidden{% endif %}
+            {% if plan_driven %}
+              data-label-add="{{ 'products.product.add_to_cart' | t | escape }}"
+              data-label-prebook="{{ prebook_label | escape }}"
+            {% endif %}
           >
             <span data-add-label>
-              {%- if combination_exists == false -%}
-                {{- 'products.product.unavailable' | t -}}
-              {%- elsif variant.available == false -%}
-                {{- 'products.product.sold_out' | t -}}
-              {%- elsif is_preorder -%}
-                {{- 'products.product.preorder' | t -}}
-              {%- else -%}
-                {{- 'products.product.add_to_cart' | t -}}
-              {%- endif -%}
+              {%- case state -%}
+                {%- when 'unavailable' -%}
+                  {{- 'products.product.unavailable' | t -}}
+                {%- when 'sold_out', 'notify' -%}
+                  {{- 'products.product.sold_out' | t -}}
+                {%- when 'prebook' -%}
+                  {{- prebook_label | escape -}}
+                {%- when 'preorder' -%}
+                  {{- 'products.product.preorder' | t -}}
+                {%- else -%}
+                  {{- 'products.product.add_to_cart' | t -}}
+              {%- endcase -%}
             </span>
           </button>
         </div>
+      </div>
+      <div class="buy-buttons__message" data-update-key="buy-message-{{ section_id }}">
+        {%- if state == 'prebook' or plan_driven -%}
+          {%- assign message = product.metafields.custom.preorder_message.value | default: prebook_message -%}
+          {%- if message != blank -%}
+            <p class="caption" data-prebook-message {% unless state == 'prebook' %}hidden{% endunless %}>{{ message | escape }}</p>
+          {%- endif -%}
+        {%- endif -%}
       </div>
       <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
       {%- if show_quantity -%}
@@ -169,4 +238,61 @@
       {%- endif -%}
     </div>
   {%- endform -%}
+
+  <p class="visually-hidden" role="status" data-buy-live></p>
+  <div class="buy-buttons__notify" data-update-key="notify-{{ section_id }}">
+    {%- if state == 'notify' -%}
+      {%- liquid
+        assign notify_id = 'Notify-' | append: section_id
+        assign notify_url = request.origin | append: variant.url
+      -%}
+      {%- capture notify_body -%}
+{{ 'products.product.notify.subject' | t }}
+{{ 'products.product.notify.product' | t: title: product.title }}
+{% unless product.has_only_default_variant %}{{ 'products.product.notify.variant' | t: title: variant.title }}
+{% endunless %}{% if variant.sku != blank %}{{ 'products.product.notify.sku' | t: sku: variant.sku }}
+{% endif %}{{ 'products.product.notify.url' | t: url: notify_url }}
+      {%- endcapture -%}
+      {%- comment -%}
+        Back in stock request through Shopify's contact form: it reaches the store email and does
+        not email the customer when stock returns. product-form.js sends it without a page load.
+      {%- endcomment -%}
+      {%- form 'contact', id: notify_id, class: 'notify' -%}
+        <details class="notify__details" {% if form.posted_successfully? or form.errors %}open{% endif %}>
+          <summary class="button button--full notify__open">{{ 'products.product.notify.button' | t }}</summary>
+          <div class="notify__body">
+            <p class="caption">{{ 'products.product.notify.intro' | t }}</p>
+            <input type="hidden" name="contact[{{ 'products.product.notify.subject_label' | t }}]" value="{{ 'products.product.notify.subject' | t }}">
+            <input type="hidden" name="contact[body]" value="{{ notify_body | strip_html | escape }}">
+            <div class="field">
+              <label class="field__label" for="{{ notify_id }}-email">{{ 'products.product.notify.email' | t }}</label>
+              <input class="input" type="email" id="{{ notify_id }}-email" name="contact[email]" autocomplete="email" required data-preserve>
+            </div>
+            <div class="field">
+              <label class="field__label" for="{{ notify_id }}-name">{{ 'products.product.notify.name' | t }}</label>
+              <input class="input" type="text" id="{{ notify_id }}-name" name="contact[name]" autocomplete="name" data-preserve>
+            </div>
+            {%- comment -%} Spam trap: people never see or fill this; product-form.js drops filled requests. {%- endcomment -%}
+            <div class="notify__trap" aria-hidden="true">
+              <label for="{{ notify_id }}-website">{{ 'products.product.notify.trap' | t }}</label>
+              <input type="text" id="{{ notify_id }}-website" name="notify_website" tabindex="-1" autocomplete="off">
+            </div>
+            {%- if show_consent != false -%}
+              <label class="checkbox notify__consent" for="{{ notify_id }}-consent">
+                <input type="checkbox" id="{{ notify_id }}-consent" name="contact[{{ 'products.product.notify.consent_label' | t }}]" value="{{ 'products.product.notify.consent_value' | t }}" required data-preserve>
+                <span>{{ 'products.product.notify.consent' | t }}</span>
+              </label>
+            {%- endif -%}
+            <button type="submit" class="button button--secondary button--full">{{ 'products.product.notify.submit' | t }}</button>
+            <p class="form-message" role="status" data-notify-status {% unless form.posted_successfully? %}hidden{% endunless %}>
+              {{- 'products.product.notify.success' | t -}}
+            </p>
+            <p class="form-message form-message--error" role="alert" data-notify-error {% unless form.errors %}hidden{% endunless %}>
+              {%- if form.errors -%}{{ form.errors | default_errors }}{%- endif -%}
+            </p>
+          </div>
+        </details>
+      {%- endform -%}
+    {%- endif -%}
+  </div>
 </buy-form>
