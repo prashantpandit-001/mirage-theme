@@ -228,7 +228,7 @@ search-suggestions[aria-busy] .search-results {
   inset-inline: 0;
   z-index: 25;
   max-height: 80vh;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   border-block-start: 1px solid var(--color-border);
   background: var(--color-background);
@@ -276,16 +276,27 @@ search-suggestions[aria-busy] .search-results {
   padding-inline: clamp(1.25rem, 3vw, 2rem);
 }
 
+/* The results area is its own container: columns follow the width the results actually get
+   (drawer, narrow or full panel, editor preview), not the viewport. */
+[data-predictive-results] {
+  container: search-results / inline-size;
+}
+
 .search-results__grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
 
-/* Full width on desktop: suggestions at a quarter, products at three quarters. */
-@media (min-width: 990px) {
-  .search-panel--full .search-results__grid:has(.search-results__suggestions) {
-    grid-template-columns: 1fr 3fr;
-    gap: clamp(2rem, 4vw, 4rem);
+.search-results__grid > * {
+  min-width: 0;
+}
+
+/* Wide enough: suggestions at a quarter beside the products. */
+@container search-results (min-width: 56rem) {
+  .search-results__grid:has(.search-results__suggestions) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    column-gap: clamp(2rem, 4cqi, 4rem);
   }
 }
 
@@ -328,31 +339,54 @@ search-suggestions[aria-busy] .search-results {
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.search-results__products-header .search-results__heading {
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .search-results__products-header .search-results__heading {
+    white-space: normal;
+  }
 }
 
 .search-results__all {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   min-height: 2.75rem;
   font-size: var(--text-s);
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 
+/* Two columns in small spaces; with room, cards of at least 160px, at most four per row.
+   Empty tracks are kept, so three results keep the same card size as four. */
 .search-results__product-grid {
+  --search-gap: var(--grid-gap);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 1rem;
+  gap: calc(var(--search-gap) * 1.5) var(--search-gap);
 }
 
-@media (min-width: 990px) {
-  .search-panel--full .search-results__product-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@container search-results (min-width: 36rem) {
+  .search-results__product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(max(160px, (100% - 3 * var(--search-gap)) / 4), 1fr));
   }
 }
 
+.search-results__product-grid > li {
+  min-width: 0;
+}
+
 .search-results__product {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.4rem;
   padding: 0.25rem;
   font-size: var(--text-s);
@@ -361,7 +395,15 @@ search-suggestions[aria-busy] .search-results {
 
 .search-results__image {
   margin-block-end: 0.35rem;
-  background: var(--color-surface);
+}
+
+/* Two lines at most; words wrap whole. */
+.search-results__product-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .search-results--no-price .search-results__product .price {
@@ -373,7 +415,15 @@ search-suggestions[aria-busy] .search-results {
   outline-offset: 2px;
 }
 
+.search-results__empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding-block: 1rem;
+  text-align: center;
+}
+
 .search-results__empty p {
-  margin: 0 0 0.5rem;
+  margin: 0;
   color: var(--color-muted);
 }

@@ -796,6 +796,12 @@ a:focus-visible > .media--zoom img {
   letter-spacing: 0.02em;
 }
 
+/* Each amount stays on one line ("Rs. 62.00"); the parts wrap as a whole when space runs out. */
+.price__current,
+.price__compare {
+  white-space: nowrap;
+}
+
 .price__compare {
   color: var(--color-muted);
 }
