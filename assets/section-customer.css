@@ -94,7 +94,7 @@
 @media (min-width: 990px) {
   .customer__layout {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
+    gap: var(--grid-column-gap);
   }
 
   .customer__layout > :first-child {
@@ -242,7 +242,7 @@
 /* Addresses */
 .customer-addresses__list {
   display: grid;
-  gap: var(--grid-gap);
+  gap: var(--grid-column-gap);
   margin: 0;
   padding: 0;
   list-style: none;

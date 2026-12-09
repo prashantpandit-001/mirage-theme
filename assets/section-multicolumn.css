@@ -1,12 +1,11 @@
 /* Multicolumn: columns in a grid or a carousel (component-carousel.css), set separately for
    desktop (750px and up) and mobile. Info sits below the image or on it. */
 .multicolumn {
-  --carousel-gap: var(--grid-gap);
+  --carousel-gap: var(--grid-column-gap);
 }
 
 .multicolumn__list {
   --columns-mobile: 1;
-  row-gap: clamp(2.5rem, 5vw, 4rem);
   margin: 0;
   padding: 0;
   list-style: none;

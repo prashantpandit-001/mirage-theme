@@ -12,7 +12,7 @@
 @media (min-width: 990px) {
   .image-with-text__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
+    gap: var(--grid-column-gap);
   }
 
   .image-with-text__media,

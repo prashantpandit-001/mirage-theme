@@ -25,7 +25,6 @@
   # Columns were 2 to 6 before; keep old saved values inside the new 2 to 5 range.
   assign columns = s.columns | default: 4 | at_least: 2 | at_most: 5
   assign columns_tablet = columns | at_most: 3
-  assign gap = s.gap | default: 24
 
   assign info_position = 'below'
   if s.info_position == 'overlay'
@@ -110,7 +109,7 @@
     data-mobile="{{ layout_mobile }}"
     data-step="{{ arrow_step }}"
   {% endif %}
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --gap: {{ gap }}px; --tile-ratio: {{ tile_ratio }}; --overlay: {{ s.overlay_opacity | divided_by: 100.0 }};{% render 'arrow-button-style', settings: s %}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }}; --overlay: {{ s.overlay_opacity | divided_by: 100.0 }};{% render 'arrow-button-style', settings: s %}"
 >
   <div class="site-width">
     {%- if show_arrows and arrow_position == 'top_right' -%}
@@ -255,16 +254,6 @@
       "label": "t:labels.columns_desktop",
       "info": "t:sections.collection_list.settings.columns.info",
       "default": 4
-    },
-    {
-      "type": "range",
-      "id": "gap",
-      "min": 0,
-      "max": 48,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.collection_list.settings.gap.label",
-      "default": 24
     },
     {
       "type": "select",

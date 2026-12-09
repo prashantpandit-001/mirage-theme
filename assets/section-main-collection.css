@@ -37,7 +37,7 @@ read-more.is-clamped .read-more__content {
   .collection-intro--banner.collection-intro--has-image {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     align-items: end;
-    gap: var(--grid-gap);
+    gap: var(--grid-column-gap);
   }
 
   .collection-intro--banner.collection-intro--has-image .collection-intro__text {
@@ -61,14 +61,14 @@ read-more.is-clamped .read-more__content {
 @media (min-width: 990px) {
   .collection-intro--editorial {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
+    gap: var(--grid-column-gap);
   }
 
   .collection-intro--editorial .collection-intro__text {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
+    gap: var(--grid-column-gap);
     align-items: end;
   }
 
@@ -932,8 +932,8 @@ collection-facets[aria-busy='true'] .collection-results__progress::before {
   content: '';
   display: block;
   padding-block-start: calc(
-    (100% - (var(--tile-cols) - 1) * var(--grid-gap)) / var(--tile-cols) * var(--tile-ratio, 1.25) * var(--tile-rows) +
-      (var(--tile-rows) - 1) * var(--grid-gap) * 2
+    (100% - (var(--tile-cols) - 1) * var(--grid-column-gap)) / var(--tile-cols) * var(--tile-ratio, 1.25) * var(--tile-rows) +
+      (var(--tile-rows) - 1) * var(--grid-row-gap)
   );
 }
 

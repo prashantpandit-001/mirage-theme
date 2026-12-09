@@ -545,7 +545,7 @@ body:has(.header--transparent) #main-content > .shopify-section:first-child .her
 
   .mega__tiles {
     grid-auto-columns: minmax(0, 15rem);
-    gap: var(--grid-gap);
+    gap: var(--grid-column-gap);
   }
 
   .mega__tile-heading {

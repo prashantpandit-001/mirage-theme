@@ -25,9 +25,9 @@
     assign has_marquee = true
   endif
   assign marquee_speed = s.marquee_speed | default: 40 | at_least: 10 | at_most: 120
-  assign marquee_direction = 'left-to-right'
-  if s.marquee_direction == 'right_to_left'
-    assign marquee_direction = 'right-to-left'
+  assign marquee_direction = 'right-to-left'
+  if s.marquee_direction == 'left_to_right'
+    assign marquee_direction = 'left-to-right'
   endif
 
   assign columns = s.columns | default: 3 | at_least: 2 | at_most: 4
@@ -456,15 +456,15 @@
       "info": "t:sections.multicolumn.settings.marquee_direction.info",
       "options": [
         {
-          "value": "left_to_right",
-          "label": "t:sections.multicolumn.settings.marquee_direction.options__left_to_right"
-        },
-        {
           "value": "right_to_left",
           "label": "t:sections.multicolumn.settings.marquee_direction.options__right_to_left"
+        },
+        {
+          "value": "left_to_right",
+          "label": "t:sections.multicolumn.settings.marquee_direction.options__left_to_right"
         }
       ],
-      "default": "left_to_right",
+      "default": "right_to_left",
       "visible_if": "{{ section.settings.layout == 'marquee' or section.settings.layout_mobile == 'marquee' }}"
     },
     {

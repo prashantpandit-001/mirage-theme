@@ -46,7 +46,7 @@
 @media (min-width: 990px) {
   .main-product__grid {
     grid-template-columns: minmax(0, var(--gallery-width, 60%)) minmax(0, 1fr);
-    column-gap: calc(var(--grid-gap) * 3);
+    column-gap: calc(var(--grid-column-gap) * 3);
     align-items: start;
   }
 

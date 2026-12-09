@@ -414,13 +414,24 @@
       },
       {
         "type": "range",
-        "id": "grid_gap",
+        "id": "grid_row_gap",
+        "min": 1,
+        "max": 96,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings_schema.layout.settings.grid_row_gap.label",
+        "info": "t:settings_schema.layout.settings.grid_row_gap.info",
+        "default": 48
+      },
+      {
+        "type": "range",
+        "id": "grid_column_gap",
         "min": 1,
         "max": 48,
         "step": 1,
         "unit": "px",
-        "label": "t:settings_schema.layout.settings.grid_gap.label",
-        "info": "t:settings_schema.layout.settings.grid_gap.info",
+        "label": "t:settings_schema.layout.settings.grid_column_gap.label",
+        "info": "t:settings_schema.layout.settings.grid_column_gap.info",
         "default": 24
       },
       {

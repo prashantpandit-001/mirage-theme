@@ -364,9 +364,13 @@
           "label": "Space between sections on desktop",
           "info": "Mobile spacing scales down automatically."
         },
-        "grid_gap": {
-          "label": "Grid spacing",
-          "info": "Space between products, columns and carousel slides. Narrow screens use less, down to the value set here."
+        "grid_row_gap": {
+          "label": "Row spacing",
+          "info": "Applies to product and collection grids across the theme."
+        },
+        "grid_column_gap": {
+          "label": "Column spacing",
+          "info": "Applies to product and collection grids across the theme."
         },
         "show_breadcrumbs": {
           "label": "Show breadcrumbs",
@@ -927,9 +931,6 @@
         },
         "columns": {
           "info": "Tablets show up to 3."
-        },
-        "gap": {
-          "label": "Gap"
         },
         "header_info": {
           "content": "Collection info"

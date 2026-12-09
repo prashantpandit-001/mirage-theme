@@ -290,7 +290,7 @@
   .gallery--stacked .gallery__track {
     grid-auto-flow: row;
     grid-auto-columns: auto;
-    gap: var(--grid-gap);
+    gap: var(--grid-column-gap);
     overflow: visible;
     scroll-snap-type: none;
   }

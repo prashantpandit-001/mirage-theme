@@ -19,7 +19,7 @@
 @media (min-width: 990px) {
   .collapsible-content--split .collapsible-content__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
+    gap: var(--grid-column-gap);
     align-items: start;
   }
 

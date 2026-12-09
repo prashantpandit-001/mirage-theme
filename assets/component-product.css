@@ -319,7 +319,7 @@
   --buy-quantity: 30%;
   --buy-add: 70%;
   display: flex;
-  gap: var(--grid-gap);
+  gap: var(--grid-column-gap);
 }
 
 .buy-buttons__quantity {

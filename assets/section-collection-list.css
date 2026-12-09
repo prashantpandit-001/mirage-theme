@@ -2,29 +2,18 @@
    (750px and up) and mobile, with the name and product count under the image or on it.
    Also used by the collections list page, which always renders the grid. */
 .collection-list {
-  --gap: var(--grid-gap);
-  --gap-x: min(var(--gap), 1rem);
-  --carousel-gap: var(--gap-x);
-}
-
-@media (min-width: 750px) {
-  .collection-list {
-    --gap-x: var(--gap);
-  }
+  --carousel-gap: var(--grid-column-gap);
 }
 
 /* ---------- Grid (default) ---------- */
 .collection-list__items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--gap-x) * 1.5) var(--gap-x);
+  row-gap: var(--grid-row-gap);
+  column-gap: var(--grid-column-gap);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.collection-list--info-overlay .collection-list__items {
-  row-gap: var(--gap-x);
 }
 
 @media (min-width: 750px) {

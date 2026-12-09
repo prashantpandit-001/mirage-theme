@@ -17,7 +17,7 @@
 .testimonials__track {
   display: grid;
   grid-auto-flow: column;
-  gap: var(--grid-gap);
+  gap: var(--grid-column-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -45,7 +45,7 @@
 
 @media (min-width: 750px) {
   .testimonials--columns .testimonials__track {
-    grid-auto-columns: calc((100% - var(--grid-gap) * 2) / 3);
+    grid-auto-columns: calc((100% - var(--grid-column-gap) * 2) / 3);
   }
 }
 

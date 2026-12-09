@@ -368,10 +368,11 @@ search-suggestions[aria-busy] .search-results {
 /* Two columns in small spaces; with room, cards of at least 160px, at most four per row.
    Empty tracks are kept, so three results keep the same card size as four. */
 .search-results__product-grid {
-  --search-gap: var(--grid-gap);
+  --search-gap: var(--grid-column-gap);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--search-gap) * 1.5) var(--search-gap);
+  row-gap: var(--grid-row-gap);
+  column-gap: var(--search-gap);
 }
 
 @container search-results (min-width: 36rem) {
