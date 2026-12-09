@@ -56,9 +56,19 @@
     assign effect = 'slide'
   endunless
   assign zoom_time = ss.interval | default: 6 | plus: 2 | append: 's'
-  if settings.motion_style == 'none'
-    assign zoom_time = '0s'
-  endif
+  # One change, and the plain fade used under reduced motion, from the theme's motion setting.
+  case settings.motion_style
+    when 'none'
+      assign zoom_time = '0s'
+      assign slide_duration = '0ms'
+      assign slide_fade = '0ms'
+    when 'slow'
+      assign slide_duration = '1200ms'
+      assign slide_fade = '500ms'
+    else
+      assign slide_duration = '1000ms'
+      assign slide_fade = '400ms'
+  endcase
 
   assign root_class = 'slideshow hero--' | append: ss.height | append: ' color-' | append: ss.color_scheme
   assign root_class = root_class | append: ' slideshow--effect-' | append: effect
@@ -91,7 +101,7 @@
 
 <slide-show
   class="{{ root_class }}"
-  style="--arrow-inset: {{ ss.arrow_inset }}px; --arrow-box: {{ arrow_box }}; --zoom-time: {{ zoom_time }};{% render 'arrow-button-style', settings: ss %}"
+  style="--arrow-inset: {{ ss.arrow_inset }}px; --arrow-box: {{ arrow_box }}; --zoom-time: {{ zoom_time }}; --slide-duration: {{ slide_duration }}; --slide-fade: {{ slide_fade }};{% render 'arrow-button-style', settings: ss %}"
   role="region"
   aria-roledescription="{{ 'sections.slideshow.label' | t }}"
   aria-label="{{ 'sections.slideshow.label' | t }}"

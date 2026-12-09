@@ -6,15 +6,30 @@
    - slideshow--effect-{slide|fade|fade_zoom|reveal|parallax}; slideshow--stacked for the
      effects that layer the slides instead of scrolling them (fade, fade_zoom, reveal)
    Variables: --arrow-inset (distance from the edges), --arrow-box (button size),
-   --zoom-time (length of the slow zoom), --wipe-from (1 or -1, set by slideshow.js). */
+   --zoom-time (length of the slow zoom), --wipe-from (1 or -1, set by slideshow.js),
+   --slide-duration and --slide-fade (one change, and the plain fade used under reduced motion;
+   from the theme's motion setting). Every change uses one calm ease-out curve. */
 .slideshow {
   --edge: max(var(--page-margin), (100% - var(--site-width)) / 2);
   --controls-inset: 1.25rem;
   --controls-size: 2.75rem;
   --arrow-room: calc(var(--arrow-inset) + var(--arrow-box) + 0.75rem);
-  --slide-duration: calc(var(--motion-duration) * 2);
+  --slide-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --slide-time: var(--slide-duration, 1000ms);
   position: relative;
   display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideshow {
+    --slide-time: var(--slide-fade, 400ms);
+  }
+}
+
+/* While slideshow.js glides the track, snapping and CSS smoothing step aside. */
+.slideshow__track.is-animating {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
 }
 
 .slideshow.hero--medium {
@@ -45,21 +60,27 @@
 /* ---------- Layered effects: fade, fade with slow zoom, reveal ----------
    The slides share one grid cell. The active slide sits on top; the one it replaces stays
    visible underneath until the change ends. Before the script runs (and with one slide) the
-   first slide shows. Swipes are handled by slideshow.js, so vertical scrolling stays free. */
+   first slide shows. Swipes are handled by slideshow.js, so vertical scrolling stays free.
+   Each slide is a theme block, so the track's children are Shopify's block wrappers: those are
+   the grid items that share the cell. */
 .slideshow--stacked .slideshow__track {
   overflow: hidden;
   scroll-snap-type: none;
   touch-action: pan-y;
 }
 
-.slideshow--stacked .slideshow__slide {
+.slideshow--stacked .slideshow__track > * {
   grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.slideshow--stacked .slideshow__slide {
   visibility: hidden;
 }
 
 .slideshow--stacked .slideshow__slide.is-active,
 .slideshow--stacked .slideshow__slide.is-leaving,
-.slideshow--stacked .slideshow__track:not(:has(.is-active)) > .slideshow__slide:first-child {
+.slideshow--stacked .slideshow__track:not(:has(.is-active)) > :first-child .slideshow__slide {
   visibility: visible;
 }
 
@@ -72,29 +93,59 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Fade: the new slide fades in over the one it replaces, which stays fully visible beneath,
+     so the change never flashes through the background. */
   .slideshow--effect-fade .slideshow__slide.is-active:not([data-still]),
   .slideshow--effect-fade_zoom .slideshow__slide.is-active:not([data-still]) {
-    animation: slide-fade var(--slide-duration) var(--motion-ease) both;
+    animation: slide-fade var(--slide-time) var(--slide-ease) both;
   }
 
-  .slideshow--effect-fade_zoom .slideshow__slide.is-active .hero__media img {
-    animation: slide-zoom var(--zoom-time) linear both;
+  /* Fade with slow zoom: the image settles from 1.04 to 1 over the whole slide. The leaving
+     slide keeps the same animation running, so it never snaps back. */
+  .slideshow--effect-fade_zoom .slideshow__slide:is(.is-active, .is-leaving) .hero__media img {
+    animation: slide-zoom var(--zoom-time) var(--slide-ease) both;
   }
 
   /* Reveal: the slide moves in while its image moves back the same distance, so the image
      stays still and only its edge sweeps across. */
   .slideshow--effect-reveal .slideshow__slide.is-active:not([data-still]) {
-    animation: slide-wipe var(--slide-duration) var(--motion-ease) both;
+    animation: slide-wipe var(--slide-time) var(--slide-ease) both;
   }
 
   .slideshow--effect-reveal .slideshow__slide.is-active:not([data-still]) > .hero__media {
-    animation: slide-wipe-media var(--slide-duration) var(--motion-ease) both;
+    animation: slide-wipe-media var(--slide-time) var(--slide-ease) both;
   }
 
-  /* Parallax: slides scroll as usual; each image trails at half speed (--parallax from -1
-     to 1 is set by slideshow.js). The slide clips the image, so no edge ever shows. */
+  /* Parallax: slides scroll as usual; each image trails behind (--parallax from -1 to 1 is set
+     by slideshow.js). The slide clips the image, so no edge ever shows. */
   .slideshow--effect-parallax .slideshow__slide > .hero__media {
-    transform: translateX(calc(var(--parallax, 0) * -50%));
+    transform: translateX(calc(var(--parallax, 0) * -35%));
+  }
+
+  /* The copy of the incoming slide follows a moment later: each line fades in with a small
+     rise, one after the other. */
+  .slideshow__slide.is-active:not([data-still]) .hero__content > * {
+    animation: slide-copy calc(var(--slide-time) * 0.8) var(--slide-ease) both;
+    animation-delay: calc(var(--slide-time) * 0.35 + var(--copy-step, 0ms));
+  }
+
+  .slideshow__slide .hero__content > :nth-child(2) {
+    --copy-step: 90ms;
+  }
+
+  .slideshow__slide .hero__content > :nth-child(3) {
+    --copy-step: 180ms;
+  }
+
+  .slideshow__slide .hero__content > :nth-child(n + 4) {
+    --copy-step: 270ms;
+  }
+}
+
+/* Reduced motion: every effect is a short plain fade (slideshow.js layers the slides). */
+@media (prefers-reduced-motion: reduce) {
+  .slideshow--stacked .slideshow__slide.is-active:not([data-still]) {
+    animation: slide-fade var(--slide-time) linear both;
   }
 }
 
@@ -106,10 +157,11 @@
 
 @keyframes slide-zoom {
   from {
-    transform: scale(1);
+    transform: scale(1.04);
   }
+
   to {
-    transform: scale(1.03);
+    transform: scale(1);
   }
 }
 
@@ -122,6 +174,13 @@
 @keyframes slide-wipe-media {
   from {
     transform: translateX(calc(var(--wipe-from, 1) * -100%));
+  }
+}
+
+@keyframes slide-copy {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
   }
 }
 
@@ -383,11 +442,6 @@
 
 .slideshow__pause.is-paused .slideshow__icon-play {
   display: contents;
-}
-
-/* A slide's background video toggle moves to the top corner, clear of the controls. */
-.slideshow .hero__video-toggle {
-  inset-block: var(--controls-inset) auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {
