@@ -821,6 +821,24 @@ a:focus-visible > .media--zoom img {
   box-shadow: inset 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.2);
 }
 
+.swatch--square {
+  border-radius: 0;
+}
+
+/* A variant image swatch: the photo fills the shape, a hairline keeps light photos visible. */
+.swatch--image {
+  overflow: hidden;
+  outline: 1px solid rgb(var(--color-foreground-rgb) / 0.2);
+  outline-offset: -1px;
+}
+
+.swatch--image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* ---------- Dialogs and drawers ---------- */
 .drawer,
 .modal {

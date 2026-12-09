@@ -6,7 +6,8 @@
 
   @param {product} product - The product
   @param {string} section_id - The section id used for the Section Rendering API request
-  @param {string} [color_style] - swatch (circles), swatch_square, button or dropdown. Default swatch.
+  @param {string} [color_style] - swatch (circles), swatch_square, variant_image, button or dropdown. Default swatch.
+  @param {string} [image_shape] - circle or square, for variant_image swatches. Default circle.
   @param {string} [size_style] - button or dropdown. Default button.
   @param {string} [other_style] - button or dropdown. Default button.
   @param {boolean} [update_url] - Update the page URL with the selected variant. Default true.
@@ -19,9 +20,16 @@
   assign size_style = size_style | default: 'button'
   assign other_style = other_style | default: 'button'
   assign swatch_shape = 'circle'
+  assign swatch_kind = 'color'
   if color_style == 'swatch_square'
     assign color_style = 'swatch'
     assign swatch_shape = 'square'
+  elsif color_style == 'variant_image'
+    assign color_style = 'swatch'
+    assign swatch_kind = 'image'
+    if image_shape == 'square'
+      assign swatch_shape = 'square'
+    endif
   endif
   # Unknown or missing values fall back to the defaults.
   assign picker_class = ''
@@ -139,7 +147,7 @@
                 {% if style == 'swatch' %}title="{{ value | escape }}"{% endif %}
               >
                 {%- if style == 'swatch' -%}
-                  <span class="swatch" {% render 'swatch-style', value: value %}></span>
+                  {%- render 'swatch', product: product, value: value, position: option.position, style: swatch_kind, shape: swatch_shape, width: 96 -%}
                   <span class="visually-hidden">{{ value | escape }}</span>
                 {%- else -%}
                   {{- value | escape -}}

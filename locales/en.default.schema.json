@@ -127,7 +127,12 @@
       "swatch": "Swatch circles",
       "button": "Buttons",
       "dropdown": "Dropdown",
-      "swatch_square": "Swatch squares"
+      "swatch_square": "Swatch squares",
+      "variant_image": "Variant image"
+    },
+    "swatch_shape": {
+      "circle": "Circle",
+      "square": "Square"
     },
     "arrow_scroll": {
       "card": "One card",
@@ -401,6 +406,18 @@
           "options__2": {
             "label": "Underlined field and text button"
           }
+        }
+      }
+    },
+    "swatches": {
+      "name": "Swatches",
+      "settings": {
+        "swatch_style": {
+          "label": "Color swatch style",
+          "info": "Applies to product cards everywhere. Variant image shows each color's variant image and falls back to a color circle if a color has no image.",
+          "options__circle": "Circles",
+          "options__square": "Squares",
+          "options__variant_image": "Variant image"
         }
       }
     },
@@ -1980,6 +1997,10 @@
         },
         "color_style": {
           "label": "Color style"
+        },
+        "image_shape": {
+          "label": "Image swatch shape",
+          "info": "Each color shows the image of its first available variant. A color without one shows its swatch color, or its name."
         },
         "size_style": {
           "label": "Size style"

@@ -718,6 +718,32 @@
     ]
   },
   {
+    "name": "t:settings_schema.swatches.name",
+    "settings": [
+      {
+        "type": "select",
+        "id": "swatch_style",
+        "label": "t:settings_schema.swatches.settings.swatch_style.label",
+        "info": "t:settings_schema.swatches.settings.swatch_style.info",
+        "options": [
+          {
+            "value": "circle",
+            "label": "t:settings_schema.swatches.settings.swatch_style.options__circle"
+          },
+          {
+            "value": "square",
+            "label": "t:settings_schema.swatches.settings.swatch_style.options__square"
+          },
+          {
+            "value": "variant_image",
+            "label": "t:settings_schema.swatches.settings.swatch_style.options__variant_image"
+          }
+        ],
+        "default": "circle"
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.badges.name",
     "settings": [
       {

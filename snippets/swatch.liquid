@@ -1,0 +1,58 @@
+{%- doc -%}
+  The visual part of one color swatch, shared by the option picker and product cards.
+  - color: the value's swatch color or image (snippets/swatch-style.liquid).
+  - image: the featured image of the first available variant with this color, then the first
+    variant with this color that has one. Without an image it falls back to the value's swatch
+    color or image, and without those to the value name as text, so a swatch is never empty.
+  The image has an empty alt: the control around it carries the color name.
+
+  @param {product} product - The product
+  @param {product_option_value} value - The color option value
+  @param {number} position - The option's position (1, 2 or 3)
+  @param {string} [style] - color or image. Default color.
+  @param {string} [shape] - circle or square. Unknown values fall back to circle.
+  @param {number} [width] - Image width in pixels for the image style. Default 96.
+  @param {boolean} [text_fallback] - Show the name when a color has no image and no swatch. Default true; false keeps a color circle.
+{%- enddoc -%}
+{%- liquid
+  assign shape_class = ''
+  if shape == 'square'
+    assign shape_class = ' swatch--square'
+  endif
+  assign swatch_media = nil
+  if style == 'image'
+    assign image_width = width | default: 96
+    assign option_key = 'option' | append: position
+    assign color_variants = product.variants | where: option_key, value.name
+    for color_variant in color_variants
+      if color_variant.available and color_variant.featured_media
+        assign swatch_media = color_variant.featured_media
+        break
+      endif
+    endfor
+    if swatch_media == nil
+      for color_variant in color_variants
+        if color_variant.featured_media
+          assign swatch_media = color_variant.featured_media
+          break
+        endif
+      endfor
+    endif
+  endif
+-%}
+{%- if swatch_media -%}
+  {%- assign image_height = image_width | divided_by: swatch_media.preview_image.aspect_ratio | round -%}
+  <span class="swatch swatch--image{{ shape_class }}">
+    <img
+      src="{{ swatch_media.preview_image | image_url: width: image_width }}"
+      width="{{ image_width }}"
+      height="{{ image_height }}"
+      alt=""
+      loading="lazy"
+    >
+  </span>
+{%- elsif style == 'image' and value.swatch == blank and text_fallback != false -%}
+  <span class="swatch-text" aria-hidden="true">{{ value.name | escape }}</span>
+{%- else -%}
+  <span class="swatch{{ shape_class }}" {% render 'swatch-style', value: value %}></span>
+{%- endif -%}

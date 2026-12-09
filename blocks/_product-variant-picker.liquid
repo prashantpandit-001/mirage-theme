@@ -20,6 +20,7 @@
       other_style: block.settings.other_style,
       border_style: block.settings.border_style,
       shape: block.settings.shape,
+      image_shape: block.settings.image_shape,
       unavailable: block.settings.unavailable
     %}
   </div>
@@ -47,6 +48,10 @@
           "label": "t:options.picker.swatch_square"
         },
         {
+          "value": "variant_image",
+          "label": "t:options.picker.variant_image"
+        },
+        {
           "value": "button",
           "label": "t:options.picker.button"
         },
@@ -56,6 +61,24 @@
         }
       ],
       "default": "swatch"
+    },
+    {
+      "type": "select",
+      "id": "image_shape",
+      "label": "t:blocks.product_variant_picker.settings.image_shape.label",
+      "info": "t:blocks.product_variant_picker.settings.image_shape.info",
+      "options": [
+        {
+          "value": "circle",
+          "label": "t:options.swatch_shape.circle"
+        },
+        {
+          "value": "square",
+          "label": "t:options.swatch_shape.square"
+        }
+      ],
+      "default": "circle",
+      "visible_if": "{{ block.settings.color_style == 'variant_image' }}"
     },
     {
       "type": "select",

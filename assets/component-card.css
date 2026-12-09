@@ -285,6 +285,17 @@ shop-card {
   margin-inline: -0.375rem;
 }
 
+/* Variant images need a little more room than flat colors to be readable. */
+.card__swatches--image {
+  --swatch-size: 1.25rem;
+  --swatch-target: 1.75rem;
+}
+
+.card__swatches--image.card__swatches--medium {
+  --swatch-size: 1.75rem;
+  --swatch-target: 2.25rem;
+}
+
 .card__swatch {
   display: inline-grid;
   place-items: center;
@@ -564,4 +575,8 @@ shop-card {
 /* Product grids. */
 .product-grid {
   --columns-mobile: 2;
+}
+
+.card__swatch:has(.swatch--square) {
+  border-radius: 0;
 }

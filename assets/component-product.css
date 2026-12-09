@@ -250,6 +250,23 @@
   border-radius: 0;
 }
 
+/* Variant image style: a color with no image and no swatch shows its name as a button. */
+.option-picker__option--swatch .option-picker__value:has(.swatch-text) {
+  width: auto;
+  padding-inline: 1rem;
+  border-color: var(--color-input-border);
+  border-radius: var(--radius-button);
+}
+
+.option-picker__option--swatch .option-picker__input:checked + .option-picker__value:has(.swatch-text) {
+  border-color: var(--color-button);
+  background: var(--color-button);
+}
+
+.option-picker__option--swatch .option-picker__value:has(.swatch-text)::after {
+  content: none;
+}
+
 [data-product-root][aria-busy='true'] .price,
 [data-product-root][aria-busy='true'] .buy-buttons__add {
   opacity: 0.6;

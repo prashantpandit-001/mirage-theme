@@ -44,6 +44,14 @@
   if settings.card_swatches != 'hide' and color_option and color_option.values.size > 1
     assign show_swatches = true
   endif
+  # Theme settings > Swatches. Unknown values fall back to circles.
+  assign swatch_kind = 'color'
+  assign swatch_shape = 'circle'
+  if settings.swatch_style == 'square'
+    assign swatch_shape = 'square'
+  elsif settings.swatch_style == 'variant_image'
+    assign swatch_kind = 'image'
+  endif
 
   comment
     The first image loads with the page. The others wait in a template until the
@@ -244,7 +252,7 @@
 
       {%- if show_swatches -%}
         <div
-          class="card__swatches card__swatches--{{ settings.card_swatch_size }}"
+          class="card__swatches card__swatches--{{ settings.card_swatch_size }} card__swatches--{{ swatch_kind }}"
           role="group"
           aria-label="{{ 'products.card.colors' | t: count: color_option.values.size }}"
           data-card-swatches
@@ -257,7 +265,7 @@
               aria-label="{{ value.name | escape }}"
               data-color="{{ value.name | escape }}"
             >
-              <span class="swatch" {% render 'swatch-style', value: value %}></span>
+              {%- render 'swatch', product: product, value: value, position: color_option.position, style: swatch_kind, shape: swatch_shape, width: 64, text_fallback: false -%}
             </button>
           {%- endfor -%}
           {%- if color_option.values.size > 6 -%}
