@@ -1,13 +1,13 @@
 {%- doc -%}
-  Filled header icons for search, account and cart, used by the header's icon style.
+  Header icons (thin line, drawn for this theme) for search, account and cart, used by the header's icon style.
 
   @param {string} icon - search, account or cart
 {%- enddoc -%}
 {%- case icon -%}
   {%- when 'search' -%}
-    <svg class="icon icon--header" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true" focusable="false"><path d="M15 14.3895L10.7267 10.1163C11.686 9.06977 12.2093 7.67442 12.2093 6.10465C12.2093 2.70349 9.4186 0 6.10465 0C2.7907 0 0 2.7907 0 6.10465C0 9.4186 2.7907 12.2093 6.10465 12.2093C7.67442 12.2093 9.06977 11.5988 10.1163 10.7267L14.3895 15L15 14.3895ZM0.872093 6.10465C0.872093 3.22674 3.22674 0.872093 6.10465 0.872093C8.98256 0.872093 11.3372 3.22674 11.3372 6.10465C11.3372 8.98256 8.98256 11.3372 6.10465 11.3372C3.22674 11.4244 0.872093 9.06977 0.872093 6.10465Z" fill="currentColor"/></svg>
+    <svg class="icon icon--header" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="0.9" aria-hidden="true" focusable="false"><circle cx="6.2" cy="6.2" r="5.6"/><path d="m10.3 10.3 4.3 4.3"/></svg>
   {%- when 'account' -%}
-    <svg class="icon icon--header" xmlns="http://www.w3.org/2000/svg" width="13" height="16" viewBox="0 0 13 16" fill="none" aria-hidden="true" focusable="false"><path d="M12.4541 15.9751C12.1812 15.9751 11.958 15.751 11.958 15.477C11.958 12.4514 9.51425 9.99844 6.49994 9.99844C3.48563 9.99844 1.04193 12.4514 1.04193 15.477C1.04193 15.751 0.818644 15.9751 0.545744 15.9751C0.272843 15.9751 0.0495605 15.751 0.0495605 15.477C0.0495605 11.9035 2.93983 9.00233 6.49994 9.00233C10.0601 9.00233 12.9503 11.9035 12.9503 15.477C12.9503 15.751 12.727 15.9751 12.4541 15.9751ZM6.49994 7.7572C4.37876 7.7572 2.65452 6.02646 2.65452 3.89728C2.65452 1.76809 4.37876 0.0373535 6.49994 0.0373535C8.62113 0.0373535 10.3454 1.76809 10.3454 3.89728C10.3454 6.02646 8.62113 7.7572 6.49994 7.7572ZM6.49994 1.03346C4.92456 1.03346 3.64689 2.31595 3.64689 3.89728C3.64689 5.4786 4.92456 6.76109 6.49994 6.76109C8.07532 6.76109 9.35299 5.4786 9.35299 3.89728C9.35299 2.31595 8.07532 1.03346 6.49994 1.03346Z" fill="currentColor"/></svg>
+    <svg class="icon icon--header" xmlns="http://www.w3.org/2000/svg" width="13" height="16" viewBox="0 0 13 16" fill="none" stroke="currentColor" stroke-width="0.9" aria-hidden="true" focusable="false"><circle cx="6.5" cy="3.9" r="3.4"/><path d="M.5 15.6c0-3.5 2.7-6.1 6-6.1s6 2.6 6 6.1"/></svg>
   {%- when 'cart' -%}
-    <svg class="icon icon--header" xmlns="http://www.w3.org/2000/svg" width="12" height="16" viewBox="0 0 12 16" fill="none" aria-hidden="true" focusable="false"><path d="M9.17594 4.41804V3.48346C9.17594 1.52932 7.56165 0 5.60752 0C3.73835 0 2.12406 1.52932 2.12406 3.48346V4.41804H0V15.718H11.3V4.41804H9.17594ZM2.97368 3.48346C2.97368 2.0391 4.16316 0.849624 5.60752 0.849624C7.05188 0.849624 8.24135 2.0391 8.24135 3.48346V4.41804H2.97368V3.48346ZM10.4504 14.8684H0.849624V5.26767H10.3654V14.8684H10.4504Z" fill="currentColor"/></svg>
+    <svg class="icon icon--header" xmlns="http://www.w3.org/2000/svg" width="12" height="16" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="0.9" aria-hidden="true" focusable="false"><path d="M.5 4.9h11v10.6H.5z"/><path d="M3.3 4.9V3.6a2.7 2.7 0 0 1 5.4 0v1.3"/></svg>
 {%- endcase -%}

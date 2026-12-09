@@ -1,6 +1,6 @@
 {%- doc -%}
   Product card used in grids, sliders, recommendations and search results.
-  Every option comes from theme settings > Product card. The <product-card> element
+  Every option comes from theme settings > Product card. The <shop-card> element
   (assets/product-card.js) adds the image gallery, color swatches and size quick add;
   sections that render cards load that module.
 
@@ -87,7 +87,7 @@
     assign class = class | append: ' card--swatches-' | append: settings.card_swatches
   endif
 -%}
-<product-card class="product-card">
+<shop-card class="product-card">
   <article class="{{ class }}">
     <div class="card__media media ratio-{{ settings.card_image_ratio }}">
       {%- if slides.size > 0 -%}
@@ -297,4 +297,4 @@
       </script>
     {%- endif -%}
   </article>
-</product-card>
+</shop-card>

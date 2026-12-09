@@ -185,7 +185,7 @@
         {%- if show_quantity -%}
           <div class="buy-buttons__quantity" data-update-key="buy-quantity-{{ section_id }}">
             <label class="visually-hidden" for="{{ input_id }}">{{ 'products.product.quantity.label' | t }}</label>
-            {% render 'quantity-selector', product: product, form_id: form_id, input_id: input_id, part: 'stepper' %}
+            {% render 'quantity-field', product: product, form_id: form_id, input_id: input_id, part: 'stepper' %}
           </div>
         {%- endif -%}
         <div class="buy-buttons__add" data-update-key="add-button-{{ section_id }}">
@@ -230,7 +230,7 @@
       <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
       {%- if show_quantity -%}
         <div class="buy-buttons__notes" data-update-key="buy-quantity-notes-{{ section_id }}">
-          {% render 'quantity-selector', product: product, form_id: form_id, input_id: input_id, part: 'notes' %}
+          {% render 'quantity-field', product: product, form_id: form_id, input_id: input_id, part: 'notes' %}
         </div>
       {%- endif -%}
       {%- if dynamic_checkout -%}

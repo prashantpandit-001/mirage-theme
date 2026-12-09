@@ -8,7 +8,7 @@ import { prefersReducedMotion } from '@theme/utils';
 
 class AmbientVideo extends HTMLElement {
   connectedCallback() {
-    this.video = /** @type {HTMLVideoElement | null} */ (this.querySelector('[data-hero-video]'));
+    this.video = /** @type {HTMLVideoElement | null} */ (this.querySelector('[data-ambient-video]'));
     this.toggle = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-video-toggle]'));
     if (!this.video || !this.video.querySelector('source') || !this.toggle) return;
 

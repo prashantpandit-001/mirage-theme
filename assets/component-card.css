@@ -1,5 +1,5 @@
 /* Product card — image first, quiet name and price. Two art directions: editorial and minimal. */
-product-card {
+shop-card {
   display: block;
   height: 100%;
 }

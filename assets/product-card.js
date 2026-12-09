@@ -1,5 +1,5 @@
 /**
- * <product-card>: the shared product card's interactive parts.
+ * <shop-card>: the shared product card's interactive parts.
  * - Image gallery: arrows on devices with a mouse, swipe and dots on touch screens.
  *   Images after the first wait in a <template> and are inserted when the card is
  *   hovered, focused or touched, and on touch screens when it nears the viewport.
@@ -20,7 +20,7 @@ let uid = 0;
 
 /** @typedef {[number, boolean, string[], number]} VariantRow  id, available, options, featured media position */
 
-class ProductCard extends HTMLElement {
+class ShopCard extends HTMLElement {
   connectedCallback() {
     this.abort = new AbortController();
     const { signal } = this.abort;
@@ -339,4 +339,4 @@ class ProductCard extends HTMLElement {
   }
 }
 
-if (!customElements.get('product-card')) customElements.define('product-card', ProductCard);
+if (!customElements.get('shop-card')) customElements.define('shop-card', ShopCard);
