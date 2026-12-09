@@ -1,28 +1,49 @@
 {%- doc -%}
-  Wrapper for the mini cards of a hero or a slideshow slide (blocks/_mini-cards.liquid).
-  Turns the block's look settings into CSS variables and loads component-mini-cards.css.
+  Wrapper for mini cards (snippets/mini-card.liquid): in a hero or a slideshow slide
+  (blocks/_mini-cards.liquid) and under the columns of the multicolumn section.
+  Turns the look settings into CSS variables and loads component-mini-cards.css.
   The cards follow the content alignment and wrap when there is not enough room. Corners follow
-  the theme's button corner radius unless the block sets a custom radius.
+  the theme's button corner radius unless the settings set a custom radius. Empty colors are
+  left out, so the cards fall back to the surrounding text color and no background.
 
-  @param {object} settings - The Mini cards block settings
-  @param {string} cards - The rendered card blocks
+  @param {object} settings - Settings holding the look (the Mini cards block, or a section)
+  @param {string} cards - The rendered cards
+  @param {string} [prefix] - Prefix of the setting ids, such as 'mini_' for section settings
   @param {string} [attributes] - The block's editor attributes
 {%- enddoc -%}
 {%- liquid
+  assign p = prefix | default: ''
+  assign key = p | append: 'thumbnail_size'
   assign thumb = 48
-  if settings.thumbnail_size == 'medium'
+  if settings[key] == 'medium'
     assign thumb = 64
   endif
-  assign opacity = settings.background_opacity | default: 0
+  assign key = p | append: 'background_opacity'
+  assign opacity = settings[key] | default: 0
+  assign key = p | append: 'show_mobile'
   assign mobile_class = ''
-  unless settings.show_mobile
+  unless settings[key]
     assign mobile_class = ' mini-cards--desktop-only'
   endunless
+  assign key = p | append: 'mobile_columns'
+  assign mobile_columns = settings[key] | default: '1'
+  assign key = p | append: 'gap'
+  assign gap = settings[key] | default: 12
+  assign key = p | append: 'radius_style'
+  assign radius_style = settings[key]
+  assign key = p | append: 'radius'
+  assign radius = settings[key] | default: 0
+  assign key = p | append: 'background'
+  assign background = settings[key]
+  assign key = p | append: 'text_color'
+  assign text_color = settings[key]
+  assign key = p | append: 'blur'
+  assign blur = settings[key] | default: 0
 -%}
 {{ 'component-mini-cards.css' | asset_url | stylesheet_tag }}
 <div
-  class="mini-cards mini-cards--mobile-{{ settings.mobile_columns | default: '1' }}{{ mobile_class }}"
-  style="--mini-gap: {{ settings.gap }}px;{% if settings.radius_style == 'custom' %} --mini-radius: {{ settings.radius }}px;{% endif %} --mini-thumb: {{ thumb }}px; --mini-bg: {{ settings.background }}; --mini-bg-opacity: {{ opacity }}%; --mini-text: {{ settings.text_color }};{% if settings.blur > 0 %} --mini-blur: blur({{ settings.blur }}px);{% endif %}"
+  class="mini-cards mini-cards--mobile-{{ mobile_columns }}{{ mobile_class }}"
+  style="--mini-gap: {{ gap }}px;{% if radius_style == 'custom' %} --mini-radius: {{ radius }}px;{% endif %} --mini-thumb: {{ thumb }}px;{% if background != blank %} --mini-bg: {{ background }}; --mini-bg-opacity: {{ opacity }}%;{% endif %}{% if text_color != blank %} --mini-text: {{ text_color }};{% endif %}{% if blur > 0 %} --mini-blur: blur({{ blur }}px);{% endif %}"
   {{ attributes }}
 >
   {{ cards }}

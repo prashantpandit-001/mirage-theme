@@ -1,0 +1,75 @@
+{%- doc -%}
+  One mini card: a thumbnail, a title and a label, linked to a product, a collection or a
+  custom link. The image and title come from the product or collection unless overridden.
+  Used by the Mini card block (hero and slideshow) and the multicolumn section.
+
+  @param {string} [source] - product (default), collection or custom
+  @param {product} [product] - The product, for the product source
+  @param {collection} [collection] - The collection, for the collection source
+  @param {image} [image] - The image, for the custom source
+  @param {string} [title] - The title, for the custom source
+  @param {string} [link] - The link, for the custom source
+  @param {string} [title_override] - Replaces the product or collection title
+  @param {string} [label] - The small label; empty shows "Shop now"
+  @param {string} [attributes] - Editor attributes for the card
+{%- enddoc -%}
+{%- liquid
+  assign card_image = blank
+  assign card_title = blank
+  assign card_url = blank
+  case source
+    when 'collection'
+      if collection != blank
+        assign card_image = collection.featured_image
+        assign card_title = collection.title
+        assign card_url = collection.url
+      endif
+      assign placeholder = 'collection-apparel-1'
+    when 'custom'
+      assign card_image = image
+      assign card_title = title
+      assign card_url = link
+      assign placeholder = 'lifestyle-1'
+    else
+      if product != blank
+        assign card_image = product.featured_media.preview_image
+        assign card_title = product.title
+        assign card_url = product.url
+      endif
+      assign placeholder = 'product-apparel-1'
+  endcase
+  if title_override != blank
+    assign card_title = title_override
+  endif
+  if card_title == blank
+    assign card_title = 'blocks.mini_cards.placeholder_title' | t
+  endif
+  assign card_label = label
+  if card_label == blank
+    assign card_label = 'blocks.mini_cards.shop_now' | t
+  endif
+  if card_url != blank
+    assign tag = 'a'
+  else
+    assign tag = 'div'
+  endif
+-%}
+<{{ tag }}
+  class="mini-card"
+  {% if card_url != blank %}
+    href="{{ card_url }}"
+  {% endif %}
+  {{ attributes }}
+>
+  <span class="mini-card__media">
+    {%- if card_image != blank -%}
+      {{ card_image | image_url: width: 240 | image_tag: widths: '64, 128, 192', sizes: '64px', loading: 'lazy', alt: '', class: 'mini-card__image' }}
+    {%- else -%}
+      {{ placeholder | placeholder_svg_tag: 'placeholder-svg mini-card__image' }}
+    {%- endif -%}
+  </span>
+  <span class="mini-card__text">
+    <span class="mini-card__title">{{ card_title | escape }}</span>
+    <span class="mini-card__label"><span class="mini-card__dot" aria-hidden="true"></span>{{ card_label | escape }}</span>
+  </span>
+</{{ tag }}>

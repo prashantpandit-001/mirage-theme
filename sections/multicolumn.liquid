@@ -1,35 +1,258 @@
 {{ 'section-multicolumn.css' | asset_url | stylesheet_tag }}
 
-<div
-  class="section multicolumn multicolumn--{{ section.settings.style }} color-{{ section.settings.color_scheme }}"
-  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
+{%- liquid
+  assign s = section.settings
+
+  # Layout: grid (the default, how sections saved before this setting looked), carousel or marquee.
+  case s.layout
+    when 'carousel', 'marquee'
+      assign layout_desktop = s.layout
+    else
+      assign layout_desktop = 'grid'
+  endcase
+  case s.layout_mobile
+    when 'grid', 'carousel', 'marquee'
+      assign layout_mobile = s.layout_mobile
+    else
+      assign layout_mobile = layout_desktop
+  endcase
+  assign has_carousel = false
+  if layout_desktop == 'carousel' or layout_mobile == 'carousel'
+    assign has_carousel = true
+  endif
+  assign has_marquee = false
+  if layout_desktop == 'marquee' or layout_mobile == 'marquee'
+    assign has_marquee = true
+  endif
+  assign marquee_speed = s.marquee_speed | default: 40 | at_least: 10 | at_most: 120
+  assign marquee_direction = 'left-to-right'
+  if s.marquee_direction == 'right_to_left'
+    assign marquee_direction = 'right-to-left'
+  endif
+
+  assign columns = s.columns | default: 3 | at_least: 2 | at_most: 4
+  assign columns_tablet = columns | at_most: 2
+
+  case s.image_ratio
+    when 'square'
+      assign tile_ratio = 1
+    when 'landscape'
+      assign tile_ratio = 0.6667
+    else
+      assign tile_ratio = 1.25
+  endcase
+
+  # Arrows only exist for the desktop carousel.
+  assign show_arrows = false
+  if layout_desktop == 'carousel' and s.show_arrows
+    assign show_arrows = true
+  endif
+  assign arrow_position = 'sides'
+  if s.arrow_position == 'top_right'
+    assign arrow_position = 'top_right'
+  endif
+  assign arrow_step = 'card'
+  if s.arrow_scroll == 'page'
+    assign arrow_step = 'page'
+  endif
+
+  # Info on the image: content position, overlay (0 leaves it out) and text color.
+  assign on_image = false
+  if s.info_position == 'on_image'
+    assign on_image = true
+  endif
+  case s.content_position
+    when 'top', 'middle'
+      assign content_position = s.content_position
+    else
+      assign content_position = 'bottom'
+  endcase
+  case s.info_text_color
+    when 'dark', 'scheme'
+      assign info_text = s.info_text_color
+    else
+      assign info_text = 'light'
+  endcase
+  assign overlay = s.overlay_opacity | default: 0 | at_least: 0 | at_most: 80
+
+  assign track_id = 'multicolumn-track-' | append: section.id
+  assign track_label = s.heading | strip_html | strip
+  if track_label == blank
+    assign track_label = 'sections.multicolumn.carousel_label' | t
+  endif
+
+  capture sizes
+    echo '(min-width: 990px) calc((100vw - 5rem) / ' | append: columns | append: '), (min-width: 750px) '
+    echo 100 | divided_by: columns_tablet | append: 'vw, '
+    if layout_mobile == 'carousel' or layout_mobile == 'marquee'
+      echo '66vw'
+    else
+      echo '100vw'
+    endif
+  endcapture
+
+  assign root_tag = 'div'
+  if has_carousel
+    assign root_tag = 'slide-rail'
+  endif
+-%}
+
+{%- if has_carousel -%}
+  {{ 'component-carousel.css' | asset_url | stylesheet_tag }}
+  {{ 'component-arrow-button.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'carousel.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+{%- if has_marquee -%}
+  <script src="{{ 'column-marquee.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{%- capture arrows -%}
+  {%- if show_arrows -%}
+    {% render 'carousel-arrows', track_id: track_id, position: arrow_position, settings: s %}
+  {%- endif -%}
+{%- endcapture -%}
+
+<{{ root_tag }}
+  class="section multicolumn carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} color-{{ s.color_scheme }}"
+  {% if has_carousel %}
+    data-desktop="{{ layout_desktop }}"
+    data-mobile="{{ layout_mobile }}"
+    data-step="{{ arrow_step }}"
+  {% endif %}
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }};{% render 'arrow-button-style', settings: s %}"
 >
   <div class="site-width">
-    {% render 'section-intro', section: section %}
-    <ul class="multicolumn__list grid" role="list" style="--columns: {{ section.settings.columns }};">
-      {%- for block in section.blocks -%}
-        <li class="multicolumn__item content-stack content-align-{{ section.settings.column_alignment }}" {{ block.shopify_attributes }}>
-          {%- if block.settings.image != blank -%}
-            <div class="multicolumn__media media ratio-{{ section.settings.image_ratio }}">
-              {% render 'responsive-image', image: block.settings.image, sizes: '(min-width: 990px) 30vw, 90vw' %}
+    {%- if show_arrows and arrow_position == 'top_right' -%}
+      <div class="carousel-top">
+        {% render 'section-intro', section: section %}
+        {{ arrows }}
+      </div>
+    {%- else -%}
+      {% render 'section-intro', section: section %}
+    {%- endif -%}
+
+    <div class="carousel-body">
+      {%- capture column_list -%}
+      <ul
+        id="{{ track_id }}"
+        class="multicolumn__list grid carousel-track"
+        role="list"
+        {% if has_marquee %}data-marquee-strip{% endif %}
+        {% if has_carousel %}
+          data-carousel-track
+          tabindex="0"
+          aria-label="{{ track_label | escape }}"
+        {% endif %}
+      >
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign b = block.settings
+            assign item_on_image = false
+            if on_image and b.image != blank
+              assign item_on_image = true
+            endif
+          -%}
+          <li
+            class="multicolumn__item{% if item_on_image %} multicolumn__item--on-image multicolumn__item--{{ content_position }} multicolumn__item--text-{{ info_text }}{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {%- if b.image != blank -%}
+              <div class="multicolumn__media media ratio-{{ s.image_ratio }}">
+                {% render 'responsive-image', image: b.image, sizes: sizes %}
+                {%- if item_on_image and overlay > 0 -%}
+                  <span class="multicolumn__overlay" style="--overlay: {{ overlay | divided_by: 100.0 }};" aria-hidden="true"></span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+            <div class="multicolumn__info content-stack content-align-{{ s.column_alignment }}">
+              {%- if b.title != blank -%}
+                <h3 class="multicolumn__title {{ s.title_size }}">{{ b.title | escape }}</h3>
+              {%- endif -%}
+              {%- if b.text != blank -%}
+                <div class="rte text-{{ s.text_size }}{% unless item_on_image %} text-muted{% endunless %}">{{ b.text }}</div>
+              {%- endif -%}
+              {%- if b.link_label != blank and b.link != blank -%}
+                <a href="{{ b.link }}" class="button-link"><span>{{ b.link_label | escape }}</span></a>
+              {%- endif -%}
+              {%- if b.mini_cards -%}
+                {%- capture cards -%}
+                  {%- for i in (1..3) -%}
+                    {%- liquid
+                      assign k_product = 'card_' | append: i | append: '_product'
+                      assign k_collection = 'card_' | append: i | append: '_collection'
+                      assign k_image = 'card_' | append: i | append: '_image'
+                      assign k_title = 'card_' | append: i | append: '_title'
+                      assign k_link = 'card_' | append: i | append: '_link'
+                      assign k_label = 'card_' | append: i | append: '_label'
+                      # The first filled source wins: product, then collection, then a custom link.
+                      assign card_source = blank
+                      if b[k_product] != blank
+                        assign card_source = 'product'
+                      elsif b[k_collection] != blank
+                        assign card_source = 'collection'
+                      elsif b[k_image] != blank or b[k_title] != blank or b[k_link] != blank
+                        assign card_source = 'custom'
+                      endif
+                    -%}
+                    {%- if card_source != blank -%}
+                      {% render 'mini-card',
+                        source: card_source,
+                        product: b[k_product],
+                        collection: b[k_collection],
+                        image: b[k_image],
+                        title: b[k_title],
+                        link: b[k_link],
+                        title_override: b[k_title],
+                        label: b[k_label]
+                      %}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endcapture -%}
+                {%- if cards != blank -%}
+                  {% render 'mini-cards', settings: s, prefix: 'mini_', cards: cards %}
+                {%- endif -%}
+              {%- endif -%}
             </div>
-          {%- elsif section.settings.style == 'numbered' -%}
-            <span class="multicolumn__number" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+      {%- endcapture -%}
+      {%- if has_marquee -%}
+        <column-marquee
+          class="multicolumn__marquee multicolumn__marquee--{{ marquee_direction }}{% if s.marquee_pause_hover %} multicolumn__marquee--hover-pause{% endif %}{% if s.marquee_fade %} multicolumn__marquee--fade{% endif %}"
+          data-desktop="{{ layout_desktop }}"
+          data-mobile="{{ layout_mobile }}"
+          style="--marquee-duration: {{ marquee_speed }}s;"
+        >
+          <div class="multicolumn__viewport" data-marquee-viewport>
+            {{ column_list }}
+          </div>
+          {%- if s.marquee_show_button -%}
+            <button
+              type="button"
+              class="icon-button multicolumn__marquee-toggle"
+              aria-label="{{ 'sections.multicolumn.pause_marquee' | t }}"
+              aria-pressed="false"
+              data-marquee-toggle
+              hidden
+            >
+              <span class="multicolumn__icon-pause">{% render 'icon', icon: 'pause' %}</span>
+              <span class="multicolumn__icon-play">{% render 'icon', icon: 'play' %}</span>
+            </button>
           {%- endif -%}
-          {%- if block.settings.title != blank -%}
-            <h3 class="multicolumn__title {{ section.settings.title_size }}">{{ block.settings.title | escape }}</h3>
-          {%- endif -%}
-          {%- if block.settings.text != blank -%}
-            <div class="rte text-{{ section.settings.text_size }} text-muted">{{ block.settings.text }}</div>
-          {%- endif -%}
-          {%- if block.settings.link_label != blank and block.settings.link != blank -%}
-            <a href="{{ block.settings.link }}" class="button-link"><span>{{ block.settings.link_label | escape }}</span></a>
-          {%- endif -%}
-        </li>
-      {%- endfor -%}
-    </ul>
+        </column-marquee>
+      {%- else -%}
+        {{ column_list }}
+      {%- endif -%}
+      {%- if arrow_position == 'sides' -%}
+        {{ arrows }}
+      {%- endif -%}
+      {%- if layout_mobile == 'carousel' and section.blocks.size > 1 -%}
+        {% render 'carousel-dots', track_id: track_id, count: section.blocks.size %}
+      {%- endif -%}
+    </div>
   </div>
-</div>
+</{{ root_tag }}>
 
 {% schema %}
 {
@@ -39,23 +262,49 @@
   "settings": [
     {
       "type": "select",
-      "id": "style",
-      "label": "t:sections.multicolumn.settings.style.label",
+      "id": "layout",
+      "label": "t:labels.layout_desktop",
       "options": [
         {
-          "value": "plain",
-          "label": "t:sections.multicolumn.settings.style.options__1.label"
+          "value": "grid",
+          "label": "t:options.layout.grid"
         },
         {
-          "value": "numbered",
-          "label": "t:sections.multicolumn.settings.style.options__2.label"
+          "value": "carousel",
+          "label": "t:options.layout.carousel"
         },
         {
-          "value": "divided",
-          "label": "t:sections.multicolumn.settings.style.options__3.label"
+          "value": "marquee",
+          "label": "t:sections.multicolumn.settings.layout.options__marquee"
         }
       ],
-      "default": "numbered"
+      "default": "grid",
+      "info": "t:sections.multicolumn.settings.layout.info"
+    },
+    {
+      "type": "select",
+      "id": "layout_mobile",
+      "label": "t:labels.layout_mobile",
+      "info": "t:sections.multicolumn.settings.layout_mobile.info",
+      "options": [
+        {
+          "value": "same",
+          "label": "t:options.layout.same"
+        },
+        {
+          "value": "grid",
+          "label": "t:options.layout.grid"
+        },
+        {
+          "value": "carousel",
+          "label": "t:options.layout.carousel"
+        },
+        {
+          "value": "marquee",
+          "label": "t:sections.multicolumn.settings.layout.options__marquee"
+        }
+      ],
+      "default": "same"
     },
     {
       "type": "range",
@@ -64,7 +313,8 @@
       "max": 4,
       "step": 1,
       "label": "t:labels.columns_desktop",
-      "default": 3
+      "default": 3,
+      "info": "t:sections.multicolumn.settings.columns.info"
     },
     {
       "type": "select",
@@ -121,6 +371,417 @@
         }
       ],
       "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "info_position",
+      "label": "t:sections.multicolumn.settings.info_position.label",
+      "info": "t:sections.multicolumn.settings.info_position.info",
+      "options": [
+        {
+          "value": "below",
+          "label": "t:sections.multicolumn.settings.info_position.options__below"
+        },
+        {
+          "value": "on_image",
+          "label": "t:sections.multicolumn.settings.info_position.options__on_image"
+        }
+      ],
+      "default": "below"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.multicolumn.settings.content_position.label",
+      "options": [
+        {
+          "value": "top",
+          "label": "t:sections.multicolumn.settings.content_position.options__top"
+        },
+        {
+          "value": "middle",
+          "label": "t:sections.multicolumn.settings.content_position.options__middle"
+        },
+        {
+          "value": "bottom",
+          "label": "t:sections.multicolumn.settings.content_position.options__bottom"
+        }
+      ],
+      "default": "bottom",
+      "visible_if": "{{ section.settings.info_position == 'on_image' }}"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.multicolumn.settings.overlay_opacity.label",
+      "info": "t:sections.multicolumn.settings.overlay_opacity.info",
+      "default": 30,
+      "visible_if": "{{ section.settings.info_position == 'on_image' }}"
+    },
+    {
+      "type": "select",
+      "id": "info_text_color",
+      "label": "t:sections.multicolumn.settings.info_text_color.label",
+      "info": "t:sections.multicolumn.settings.info_text_color.info",
+      "options": [
+        {
+          "value": "light",
+          "label": "t:sections.multicolumn.settings.info_text_color.options__light"
+        },
+        {
+          "value": "dark",
+          "label": "t:sections.multicolumn.settings.info_text_color.options__dark"
+        },
+        {
+          "value": "scheme",
+          "label": "t:sections.multicolumn.settings.info_text_color.options__scheme"
+        }
+      ],
+      "default": "light",
+      "visible_if": "{{ section.settings.info_position == 'on_image' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.multicolumn.settings.header_marquee",
+      "visible_if": "{{ section.settings.layout == 'marquee' or section.settings.layout_mobile == 'marquee' }}"
+    },
+    {
+      "type": "select",
+      "id": "marquee_direction",
+      "label": "t:sections.multicolumn.settings.marquee_direction.label",
+      "info": "t:sections.multicolumn.settings.marquee_direction.info",
+      "options": [
+        {
+          "value": "left_to_right",
+          "label": "t:sections.multicolumn.settings.marquee_direction.options__left_to_right"
+        },
+        {
+          "value": "right_to_left",
+          "label": "t:sections.multicolumn.settings.marquee_direction.options__right_to_left"
+        }
+      ],
+      "default": "left_to_right",
+      "visible_if": "{{ section.settings.layout == 'marquee' or section.settings.layout_mobile == 'marquee' }}"
+    },
+    {
+      "type": "range",
+      "id": "marquee_speed",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "unit": "s",
+      "label": "t:sections.multicolumn.settings.marquee_speed.label",
+      "info": "t:sections.multicolumn.settings.marquee_speed.info",
+      "default": 40,
+      "visible_if": "{{ section.settings.layout == 'marquee' or section.settings.layout_mobile == 'marquee' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "marquee_pause_hover",
+      "label": "t:sections.multicolumn.settings.marquee_pause_hover.label",
+      "info": "t:sections.multicolumn.settings.marquee_pause_hover.info",
+      "default": true,
+      "visible_if": "{{ section.settings.layout == 'marquee' or section.settings.layout_mobile == 'marquee' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "marquee_show_button",
+      "label": "t:sections.multicolumn.settings.marquee_show_button.label",
+      "info": "t:sections.multicolumn.settings.marquee_show_button.info",
+      "default": false,
+      "visible_if": "{{ section.settings.layout == 'marquee' or section.settings.layout_mobile == 'marquee' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "marquee_fade",
+      "label": "t:sections.multicolumn.settings.marquee_fade.label",
+      "info": "t:sections.multicolumn.settings.marquee_fade.info",
+      "default": false,
+      "visible_if": "{{ section.settings.layout == 'marquee' or section.settings.layout_mobile == 'marquee' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_carousel",
+      "visible_if": "{{ section.settings.layout == 'carousel' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:labels.show_arrows",
+      "info": "t:labels.show_arrows_info",
+      "default": true,
+      "visible_if": "{{ section.settings.layout == 'carousel' }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_scroll",
+      "label": "t:labels.arrow_scroll",
+      "options": [
+        {
+          "value": "card",
+          "label": "t:options.arrow_scroll.card"
+        },
+        {
+          "value": "page",
+          "label": "t:options.arrow_scroll.page"
+        }
+      ],
+      "default": "card",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_position",
+      "label": "t:labels.arrow_position",
+      "info": "t:labels.arrow_position_info",
+      "options": [
+        {
+          "value": "sides",
+          "label": "t:options.arrow_position.sides"
+        },
+        {
+          "value": "top_right",
+          "label": "t:options.arrow_position.top_right"
+        }
+      ],
+      "default": "sides",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_style",
+      "label": "t:labels.arrow_style",
+      "options": [
+        {
+          "value": "long",
+          "label": "t:options.arrow_style.long"
+        },
+        {
+          "value": "chevron",
+          "label": "t:options.arrow_style.chevron"
+        }
+      ],
+      "default": "long",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_button_style",
+      "label": "t:labels.arrow_button_style",
+      "info": "t:labels.arrow_button_style_info",
+      "options": [
+        {
+          "value": "background",
+          "label": "t:options.arrow_button_style.background"
+        },
+        {
+          "value": "border",
+          "label": "t:options.arrow_button_style.border"
+        },
+        {
+          "value": "background_border",
+          "label": "t:options.arrow_button_style.background_border"
+        },
+        {
+          "value": "icon",
+          "label": "t:options.arrow_button_style.icon"
+        }
+      ],
+      "default": "icon",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_shape",
+      "label": "t:labels.arrow_shape",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:options.arrow_shape.square"
+        },
+        {
+          "value": "round",
+          "label": "t:options.arrow_shape.round"
+        }
+      ],
+      "default": "round",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style != 'icon' }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_size",
+      "label": "t:labels.arrow_size",
+      "info": "t:labels.arrow_size_info",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "large",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "medium",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "t:labels.arrow_color",
+      "info": "t:labels.arrow_color_info",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_background_color",
+      "label": "t:labels.arrow_background_color",
+      "info": "t:labels.arrow_background_color_info",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'background' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "range",
+      "id": "arrow_border_width",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": "px",
+      "label": "t:labels.arrow_border_width",
+      "default": 1,
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "t:labels.arrow_border_color",
+      "info": "t:labels.arrow_border_color_info",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.multicolumn.settings.header_mini_cards"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.multicolumn.settings.mini_cards_paragraph.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "mini_show_mobile",
+      "label": "t:blocks.mini_cards.settings.show_mobile.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "mini_mobile_columns",
+      "label": "t:blocks.mini_cards.settings.mobile_columns.label",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:blocks.mini_cards.settings.mobile_columns.options__1"
+        },
+        {
+          "value": "2",
+          "label": "t:blocks.mini_cards.settings.mobile_columns.options__2"
+        }
+      ],
+      "default": "1",
+      "visible_if": "{{ section.settings.mini_show_mobile }}"
+    },
+    {
+      "type": "color",
+      "id": "mini_background",
+      "label": "t:blocks.mini_cards.settings.background.label",
+      "info": "t:sections.multicolumn.settings.mini_background.info"
+    },
+    {
+      "type": "range",
+      "id": "mini_background_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "t:blocks.mini_cards.settings.background_opacity.label",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "mini_blur",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "t:blocks.mini_cards.settings.blur.label",
+      "info": "t:blocks.mini_cards.settings.blur.info",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "mini_text_color",
+      "label": "t:blocks.mini_cards.settings.text_color.label",
+      "info": "t:sections.multicolumn.settings.mini_text_color.info"
+    },
+    {
+      "type": "select",
+      "id": "mini_radius_style",
+      "label": "t:blocks.mini_cards.settings.radius_style.label",
+      "info": "t:blocks.mini_cards.settings.radius_style.info",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:blocks.mini_cards.settings.radius_style.options__theme"
+        },
+        {
+          "value": "custom",
+          "label": "t:blocks.mini_cards.settings.radius_style.options__custom"
+        }
+      ],
+      "default": "theme"
+    },
+    {
+      "type": "range",
+      "id": "mini_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "t:blocks.mini_cards.settings.radius.label",
+      "default": 12,
+      "visible_if": "{{ section.settings.mini_radius_style == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "mini_thumbnail_size",
+      "label": "t:blocks.mini_cards.settings.thumbnail_size.label",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:options.size.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.size.m"
+        }
+      ],
+      "default": "small"
+    },
+    {
+      "type": "range",
+      "id": "mini_gap",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "t:blocks.mini_cards.settings.gap.label",
+      "default": 12
     },
     {
       "type": "header",
@@ -322,6 +983,152 @@
           "type": "url",
           "id": "link",
           "label": "t:labels.link"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.multicolumn.settings.header_mini_cards"
+        },
+        {
+          "type": "checkbox",
+          "id": "mini_cards",
+          "label": "t:sections.multicolumn.blocks.column.settings.mini_cards.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.mini_cards.info",
+          "default": false
+        },
+        {
+          "type": "paragraph",
+          "content": "t:sections.multicolumn.blocks.column.settings.card_1.content",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "product",
+          "id": "card_1_product",
+          "label": "t:blocks.mini_card.settings.product.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_product.info"
+        },
+        {
+          "type": "collection",
+          "id": "card_1_collection",
+          "label": "t:blocks.mini_card.settings.collection.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_collection.info"
+        },
+        {
+          "type": "image_picker",
+          "id": "card_1_image",
+          "label": "t:labels.image",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_image.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "text",
+          "id": "card_1_title",
+          "label": "t:blocks.mini_card.settings.title.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_title.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "url",
+          "id": "card_1_link",
+          "label": "t:labels.link",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_link.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "text",
+          "id": "card_1_label",
+          "label": "t:blocks.mini_card.settings.label.label",
+          "info": "t:blocks.mini_card.settings.label.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "paragraph",
+          "content": "t:sections.multicolumn.blocks.column.settings.card_2.content",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "product",
+          "id": "card_2_product",
+          "label": "t:blocks.mini_card.settings.product.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_product.info"
+        },
+        {
+          "type": "collection",
+          "id": "card_2_collection",
+          "label": "t:blocks.mini_card.settings.collection.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_collection.info"
+        },
+        {
+          "type": "image_picker",
+          "id": "card_2_image",
+          "label": "t:labels.image",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_image.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "text",
+          "id": "card_2_title",
+          "label": "t:blocks.mini_card.settings.title.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_title.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "url",
+          "id": "card_2_link",
+          "label": "t:labels.link",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_link.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "text",
+          "id": "card_2_label",
+          "label": "t:blocks.mini_card.settings.label.label",
+          "info": "t:blocks.mini_card.settings.label.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "paragraph",
+          "content": "t:sections.multicolumn.blocks.column.settings.card_3.content",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "product",
+          "id": "card_3_product",
+          "label": "t:blocks.mini_card.settings.product.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_product.info"
+        },
+        {
+          "type": "collection",
+          "id": "card_3_collection",
+          "label": "t:blocks.mini_card.settings.collection.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_collection.info"
+        },
+        {
+          "type": "image_picker",
+          "id": "card_3_image",
+          "label": "t:labels.image",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_image.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "text",
+          "id": "card_3_title",
+          "label": "t:blocks.mini_card.settings.title.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_title.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "url",
+          "id": "card_3_link",
+          "label": "t:labels.link",
+          "info": "t:sections.multicolumn.blocks.column.settings.card_link.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
+        },
+        {
+          "type": "text",
+          "id": "card_3_label",
+          "label": "t:blocks.mini_card.settings.label.label",
+          "info": "t:blocks.mini_card.settings.label.info",
+          "visible_if": "{{ block.settings.mini_cards }}"
         }
       ]
     }

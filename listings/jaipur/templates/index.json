@@ -211,7 +211,6 @@
     "promise": {
       "type": "multicolumn",
       "settings": {
-        "style": "numbered",
         "columns": 3,
         "heading": "Our promise"
       },

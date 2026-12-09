@@ -159,7 +159,6 @@
     "values": {
       "type": "multicolumn",
       "settings": {
-        "style": "divided",
         "columns": 3,
         "column_alignment": "center",
         "heading": "How we make",

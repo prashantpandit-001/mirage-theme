@@ -1,68 +1,20 @@
 {%- doc -%}
-  One mini card inside a Mini cards block. The source is a product, a collection or a custom
-  link; the image and title come from the product or collection unless overridden.
+  One mini card inside a Mini cards block. See snippets/mini-card.liquid.
 {%- enddoc -%}
 {%- liquid
   assign s = block.settings
-  assign image = blank
-  assign title = blank
-  assign url = blank
-  case s.source
-    when 'collection'
-      if s.collection != blank
-        assign image = s.collection.featured_image
-        assign title = s.collection.title
-        assign url = s.collection.url
-      endif
-      assign placeholder = 'collection-apparel-1'
-    when 'custom'
-      assign image = s.image
-      assign title = s.title
-      assign url = s.link
-      assign placeholder = 'lifestyle-1'
-    else
-      if s.product != blank
-        assign image = s.product.featured_media.preview_image
-        assign title = s.product.title
-        assign url = s.product.url
-      endif
-      assign placeholder = 'product-apparel-1'
-  endcase
-  if s.title_override != blank
-    assign title = s.title_override
-  endif
-  if title == blank
-    assign title = 'blocks.mini_cards.placeholder_title' | t
-  endif
-  assign label = s.label | default: ''
-  if label == blank
-    assign label = 'blocks.mini_cards.shop_now' | t
-  endif
-  if url != blank
-    assign tag = 'a'
-  else
-    assign tag = 'div'
-  endif
 -%}
-<{{ tag }}
-  class="mini-card"
-  {% if url != blank %}
-    href="{{ url }}"
-  {% endif %}
-  {{ block.shopify_attributes }}
->
-  <span class="mini-card__media">
-    {%- if image != blank -%}
-      {{ image | image_url: width: 240 | image_tag: widths: '64, 128, 192', sizes: '64px', loading: 'lazy', alt: '', class: 'mini-card__image' }}
-    {%- else -%}
-      {{ placeholder | placeholder_svg_tag: 'placeholder-svg mini-card__image' }}
-    {%- endif -%}
-  </span>
-  <span class="mini-card__text">
-    <span class="mini-card__title">{{ title | escape }}</span>
-    <span class="mini-card__label"><span class="mini-card__dot" aria-hidden="true"></span>{{ label | escape }}</span>
-  </span>
-</{{ tag }}>
+{% render 'mini-card',
+  source: s.source,
+  product: s.product,
+  collection: s.collection,
+  image: s.image,
+  title: s.title,
+  link: s.link,
+  title_override: s.title_override,
+  label: s.label,
+  attributes: block.shopify_attributes
+%}
 
 {% schema %}
 {

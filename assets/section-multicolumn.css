@@ -1,6 +1,11 @@
+/* Multicolumn: columns in a grid or a carousel (component-carousel.css), set separately for
+   desktop (750px and up) and mobile. Info sits below the image or on it. */
+.multicolumn {
+  --carousel-gap: var(--grid-gap);
+}
+
 .multicolumn__list {
   --columns-mobile: 1;
-  --columns-tablet: 2;
   row-gap: clamp(2.5rem, 5vw, 4rem);
   margin: 0;
   padding: 0;
@@ -8,7 +13,10 @@
 }
 
 .multicolumn__item {
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
+  min-width: 0;
 }
 
 .multicolumn__media {
@@ -16,36 +24,224 @@
   margin-block-end: 0.5rem;
 }
 
-.multicolumn__number {
-  font-family: var(--font-accent-family, var(--font-heading-family));
-  font-style: var(--font-accent-style, var(--font-heading-style));
-  font-size: var(--heading-s);
-  line-height: 1;
-  color: var(--color-muted);
-}
-
 .multicolumn__title {
   margin: 0;
 }
 
-.multicolumn--divided .multicolumn__item {
-  padding-block-start: 1.5rem;
-  border-block-start: 1px solid var(--color-border);
+/* ---------- Info on the image: image and info share one grid cell ---------- */
+.multicolumn__item--on-image {
+  display: grid;
+  grid-template-areas: 'stack';
+  gap: 0;
 }
 
-@media (min-width: 990px) {
-  .multicolumn--divided .multicolumn__list {
-    column-gap: 0;
+.multicolumn__item--on-image > * {
+  grid-area: stack;
+  min-width: 0;
+}
+
+.multicolumn__item--on-image .multicolumn__media {
+  margin: 0;
+}
+
+.multicolumn__item--on-image .multicolumn__info {
+  position: relative;
+  z-index: 1;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  color: var(--info-color);
+}
+
+.multicolumn__item--top .multicolumn__info {
+  align-self: start;
+}
+
+.multicolumn__item--middle .multicolumn__info {
+  align-self: center;
+}
+
+.multicolumn__item--bottom .multicolumn__info {
+  align-self: end;
+}
+
+/* Text color, and an overlay of the opposite tone behind it. */
+.multicolumn__item--text-light {
+  --info-color: #fff;
+  --overlay-rgb: 0 0 0;
+}
+
+.multicolumn__item--text-dark {
+  --info-color: #1c1718;
+  --overlay-rgb: 255 255 255;
+}
+
+.multicolumn__item--text-scheme {
+  --info-color: var(--color-foreground);
+  --overlay-rgb: var(--color-background-rgb);
+}
+
+.multicolumn__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--overlay-rgb) / var(--overlay));
+  pointer-events: none;
+}
+
+.multicolumn__item--on-image .button-link {
+  color: inherit;
+}
+
+/* ---------- Marquee (column-marquee.js) ----------
+   At the breakpoint where the layout is the marquee, the list becomes one row of columns.
+   Before the script runs, and with reduced motion, the row is a plain swipeable scroller.
+   With the script, copies of the list follow it and every list moves by its own width with a
+   transform animation, so the loop point is seamless. The trailing padding is the gap between
+   the last column of one list and the first of the next. */
+.multicolumn .carousel-body {
+  container-type: inline-size;
+}
+
+.multicolumn__marquee {
+  display: block;
+  position: relative;
+}
+
+@media (min-width: 750px) {
+  .carousel--desktop-marquee {
+    --marquee-item: calc((100cqi - var(--carousel-gap) * (var(--columns) - 1)) / var(--columns));
   }
 
-  .multicolumn--divided .multicolumn__item {
-    padding: 0 clamp(1.5rem, 3vw, 2.5rem);
-    border-block-start: 0;
-    border-inline-start: 1px solid var(--color-border);
+  .carousel--desktop-marquee .multicolumn__viewport {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .multicolumn--divided .multicolumn__item:first-child {
-    padding-inline-start: 0;
-    border-inline-start: 0;
+  .carousel--desktop-marquee .multicolumn__list {
+    display: flex;
+    flex: none;
+    gap: var(--carousel-gap);
+    padding-inline-end: var(--carousel-gap);
+  }
+
+  .carousel--desktop-marquee .multicolumn__item {
+    flex: none;
+    inline-size: var(--marquee-item);
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 749px) {
+  .carousel--mobile-marquee {
+    --marquee-item: calc((100cqi - var(--carousel-gap)) / 1.5);
+  }
+
+  .carousel--mobile-marquee .multicolumn__viewport {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .carousel--mobile-marquee .multicolumn__list {
+    display: flex;
+    flex: none;
+    gap: var(--carousel-gap);
+    padding-inline-end: var(--carousel-gap);
+  }
+
+  .carousel--mobile-marquee .multicolumn__item {
+    flex: none;
+    inline-size: var(--marquee-item);
+    scroll-snap-align: start;
+  }
+}
+
+.multicolumn__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* Copies only show while the marquee runs. */
+.multicolumn__marquee:not([data-active]) [data-marquee-copy] {
+  display: none;
+}
+
+.multicolumn__marquee[data-active] .multicolumn__viewport {
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+
+/* Left to right: the lists start one width to the left and move to their place. */
+.multicolumn__marquee--left-to-right {
+  --marquee-from: -100%;
+  --marquee-to: 0%;
+}
+
+.multicolumn__marquee--right-to-left {
+  --marquee-from: 0%;
+  --marquee-to: -100%;
+}
+
+/* Right-to-left pages lay the copies out to the left, so the movement mirrors. */
+[dir='rtl'] .multicolumn__marquee--left-to-right {
+  --marquee-from: 0%;
+  --marquee-to: 100%;
+}
+
+[dir='rtl'] .multicolumn__marquee--right-to-left {
+  --marquee-from: 100%;
+  --marquee-to: 0%;
+}
+
+.multicolumn__marquee[data-active] .multicolumn__list {
+  animation: multicolumn-marquee var(--marquee-duration, 40s) linear infinite;
+}
+
+.multicolumn__marquee[data-paused] .multicolumn__list,
+.multicolumn__marquee--hover-pause:hover .multicolumn__list,
+.multicolumn__marquee--hover-pause:focus-within .multicolumn__list {
+  animation-play-state: paused;
+}
+
+@keyframes multicolumn-marquee {
+  from {
+    transform: translateX(var(--marquee-from));
+  }
+
+  to {
+    transform: translateX(var(--marquee-to));
+  }
+}
+
+.multicolumn__marquee--fade[data-active] .multicolumn__viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.multicolumn__marquee-toggle {
+  display: flex;
+  margin-block-start: 1rem;
+  margin-inline: auto 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-background);
+}
+
+.multicolumn__marquee-toggle[hidden] {
+  display: none;
+}
+
+.multicolumn__icon-play,
+.multicolumn__marquee-toggle[aria-pressed='true'] .multicolumn__icon-pause {
+  display: none;
+}
+
+.multicolumn__marquee-toggle[aria-pressed='true'] .multicolumn__icon-play {
+  display: inline-flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .multicolumn__marquee .multicolumn__list {
+    animation: none;
   }
 }

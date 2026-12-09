@@ -281,6 +281,10 @@
       "empty_note": "Visitors do not see this tab: choose a collection with products. This note shows only in the theme editor.",
       "load_error": "These products could not load.",
       "try_again": "Try again"
+    },
+    "multicolumn": {
+      "carousel_label": "Columns",
+      "pause_marquee": "Pause moving columns"
     }
   },
   "localization": {

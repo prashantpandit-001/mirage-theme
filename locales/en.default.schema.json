@@ -365,7 +365,8 @@
           "info": "Mobile spacing scales down automatically."
         },
         "grid_gap": {
-          "label": "Grid spacing"
+          "label": "Grid spacing",
+          "info": "Space between products, columns and carousel slides. Narrow screens use less, down to the value set here."
         },
         "show_breadcrumbs": {
           "label": "Show breadcrumbs",
@@ -1144,28 +1145,112 @@
     "multicolumn": {
       "name": "Multicolumn",
       "settings": {
-        "style": {
-          "label": "Column style",
-          "options__1": {
-            "label": "Plain"
-          },
-          "options__2": {
-            "label": "Numbered"
-          },
-          "options__3": {
-            "label": "Divided"
-          }
-        },
         "title_size": {
           "label": "Column heading size"
         },
         "column_alignment": {
           "label": "Column alignment"
+        },
+        "columns": {
+          "info": "Tablets show two columns, phones one, or a carousel."
+        },
+        "layout_mobile": {
+          "info": "Same as desktop keeps one layout on every screen. The mobile carousel shows one and a half columns with dots."
+        },
+        "info_position": {
+          "label": "Info position",
+          "info": "On image needs an image in the column; columns without one show the info below.",
+          "options__below": "Below image",
+          "options__on_image": "On image"
+        },
+        "content_position": {
+          "label": "Content position",
+          "options__top": "Top",
+          "options__middle": "Middle",
+          "options__bottom": "Bottom"
+        },
+        "overlay_opacity": {
+          "label": "Overlay opacity",
+          "info": "0 shows no overlay. Light text gets a dark overlay, dark text a light one."
+        },
+        "info_text_color": {
+          "label": "Text color on image",
+          "info": "Check that the text stays readable on your images.",
+          "options__light": "Light",
+          "options__dark": "Dark",
+          "options__scheme": "Color scheme"
+        },
+        "header_mini_cards": "Mini cards",
+        "mini_cards_paragraph": {
+          "content": "Turn on mini cards and add up to three in each column's settings. They show directly below the column info."
+        },
+        "mini_background": {
+          "info": "Leave empty for no background."
+        },
+        "mini_text_color": {
+          "info": "Leave empty to use the column text color."
+        },
+        "layout": {
+          "info": "Marquee moves the columns continuously, like a ticker. Visitors who reduce motion get a swipeable row instead.",
+          "options__marquee": "Marquee"
+        },
+        "header_marquee": "Marquee",
+        "marquee_direction": {
+          "label": "Direction",
+          "info": "The direction the columns move in.",
+          "options__left_to_right": "Left to right",
+          "options__right_to_left": "Right to left"
+        },
+        "marquee_speed": {
+          "label": "Speed",
+          "info": "Seconds for one full loop. Higher is slower."
+        },
+        "marquee_pause_hover": {
+          "label": "Pause on hover",
+          "info": "Also pauses while a link in the columns has keyboard focus."
+        },
+        "marquee_show_button": {
+          "label": "Show pause and play button",
+          "info": "A small round button that stops and resumes the movement."
+        },
+        "marquee_fade": {
+          "label": "Fade edges",
+          "info": "Softens the start and end of the row."
         }
       },
       "blocks": {
         "column": {
-          "name": "Column"
+          "name": "Column",
+          "settings": {
+            "mini_cards": {
+              "label": "Show mini cards",
+              "info": "Up to three small linked cards below this column's info. Their look is set in the section settings."
+            },
+            "card_1": {
+              "content": "Card 1"
+            },
+            "card_2": {
+              "content": "Card 2"
+            },
+            "card_3": {
+              "content": "Card 3"
+            },
+            "card_product": {
+              "info": "A product sets the image, title and link."
+            },
+            "card_collection": {
+              "info": "Used when no product is selected."
+            },
+            "card_image": {
+              "info": "For a custom card, when no product or collection is selected."
+            },
+            "card_title": {
+              "info": "Replaces the product or collection title, or names a custom card."
+            },
+            "card_link": {
+              "info": "For a custom card."
+            }
+          }
         }
       },
       "presets": {
