@@ -161,12 +161,13 @@
     </div>
 
     {%- if s.show_view_all and collection != blank and collection.products_count > limit -%}
-      <div class="featured-collection__footer">
-        <a href="{{ collection.url }}" class="button button--secondary">
-          {{- 'sections.featured_collection.view_all' | t -}}
-          <span class="visually-hidden">: {{ collection.title | escape }}</span>
-        </a>
-      </div>
+      {% render 'view-all-button',
+        url: collection.url,
+        label: s.view_all_label,
+        style: s.view_all_style,
+        alignment: s.view_all_alignment,
+        title: collection.title
+      %}
     {%- endif -%}
   </div>
 </{{ root_tag }}>
@@ -223,7 +224,60 @@
       ],
       "default": "theme"
     },
-    { "type": "checkbox", "id": "show_view_all", "label": "t:sections.featured_collection.settings.show_view_all.label", "default": true },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:labels.show_view_all",
+      "info": "t:labels.show_view_all_info",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:labels.view_all_label",
+      "info": "t:labels.view_all_label_info",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "select",
+      "id": "view_all_style",
+      "label": "t:labels.button_style",
+      "info": "t:labels.button_style_info",
+      "options": [
+        {
+          "value": "primary",
+          "label": "t:options.button_style.primary"
+        },
+        {
+          "value": "secondary",
+          "label": "t:options.button_style.secondary"
+        },
+        {
+          "value": "outline",
+          "label": "t:options.button_style.outline"
+        }
+      ],
+      "default": "secondary",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "select",
+      "id": "view_all_alignment",
+      "label": "t:labels.button_alignment",
+      "info": "t:labels.button_alignment_info",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
     { "type": "header", "content": "t:labels.header_carousel", "visible_if": "{{ section.settings.layout == 'carousel' }}" },
     { "type": "checkbox", "id": "show_arrows", "label": "t:labels.show_arrows", "info": "t:labels.show_arrows_info", "default": true, "visible_if": "{{ section.settings.layout == 'carousel' }}" },
     {

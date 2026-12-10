@@ -446,6 +446,20 @@ a {
   }
 }
 
+.button--outline {
+  --button-bg: transparent;
+  --button-fg: var(--color-foreground);
+  --button-border: var(--color-border);
+}
+
+@media (hover: hover) {
+  .button--outline:hover {
+    --button-bg: transparent;
+    --button-fg: var(--color-foreground);
+    --button-border: var(--color-foreground);
+  }
+}
+
 .button--full {
   width: 100%;
 }
@@ -750,6 +764,17 @@ a:focus-visible > .media--zoom img {
 
 .ratio-wide {
   --ratio: 16 / 9;
+}
+
+/* "View all" below a list (snippets/view-all-button.liquid): the gap follows the section spacing. */
+.view-all {
+  display: flex;
+  justify-content: center;
+  margin-block-start: max(2.5rem, calc(var(--section-space) * 0.5));
+}
+
+.view-all--start {
+  justify-content: flex-start;
 }
 
 /* ---------- Dividers ---------- */

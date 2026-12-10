@@ -4,8 +4,3 @@
   --carousel-gap: var(--grid-column-gap);
 }
 
-.featured-collection__footer {
-  display: flex;
-  justify-content: center;
-  margin-block-start: clamp(2.5rem, 5vw, 4rem);
-}

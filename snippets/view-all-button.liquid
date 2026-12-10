@@ -1,0 +1,36 @@
+{%- doc -%}
+  "View all" link below a product or collection list (collection list, featured collection and
+  featured collection tabs). Styled with the shared button classes in assets/base.css.
+
+  @param {string} url - Where the button goes
+  @param {string} [label] - Merchant label; blank uses "View all" from the storefront locale
+  @param {string} [style] - 'primary', 'secondary' (default) or 'outline'
+  @param {string} [alignment] - 'left' or 'center' (default)
+  @param {string} [title] - Collection title, added for screen readers ("View all: Summer")
+{%- enddoc -%}
+{%- liquid
+  assign view_all_label = label | strip
+  if view_all_label == blank
+    assign view_all_label = 'general.view_all' | t
+  endif
+  case style
+    when 'primary'
+      assign button_class = 'button'
+    when 'outline'
+      assign button_class = 'button button--outline'
+    else
+      assign button_class = 'button button--secondary'
+  endcase
+  assign align = 'center'
+  if alignment == 'left'
+    assign align = 'start'
+  endif
+-%}
+<div class="view-all view-all--{{ align }}">
+  <a href="{{ url }}" class="{{ button_class }}">
+    {{- view_all_label | escape -}}
+    {%- if title != blank -%}
+      <span class="visually-hidden">: {{ title | escape }}</span>
+    {%- endif -%}
+  </a>
+</div>

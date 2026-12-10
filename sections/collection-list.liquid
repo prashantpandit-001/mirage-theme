@@ -214,6 +214,15 @@
         {% render 'carousel-dots', track_id: track_id, count: section.blocks.size %}
       {%- endif -%}
     </div>
+
+    {%- if s.show_view_all -%}
+      {% render 'view-all-button',
+        url: routes.collections_url,
+        label: s.view_all_label,
+        style: s.view_all_style,
+        alignment: s.view_all_alignment
+      %}
+    {%- endif -%}
   </div>
 </{{ root_tag }}>
 
@@ -265,6 +274,60 @@
         { "value": "landscape", "label": "t:options.ratio.landscape" }
       ],
       "default": "portrait"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:labels.show_view_all",
+      "info": "t:labels.show_view_all_info",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:labels.view_all_label",
+      "info": "t:labels.view_all_label_info",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "select",
+      "id": "view_all_style",
+      "label": "t:labels.button_style",
+      "info": "t:labels.button_style_info",
+      "options": [
+        {
+          "value": "primary",
+          "label": "t:options.button_style.primary"
+        },
+        {
+          "value": "secondary",
+          "label": "t:options.button_style.secondary"
+        },
+        {
+          "value": "outline",
+          "label": "t:options.button_style.outline"
+        }
+      ],
+      "default": "secondary",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "select",
+      "id": "view_all_alignment",
+      "label": "t:labels.button_alignment",
+      "info": "t:labels.button_alignment_info",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_view_all }}"
     },
     {
       "type": "header",

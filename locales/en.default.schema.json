@@ -58,7 +58,15 @@
     "arrow_border_color": "Border color",
     "arrow_border_color_info": "Leave empty to use the arrow icon color.",
     "info_alignment": "Info alignment",
-    "header_arrows": "Arrows"
+    "header_arrows": "Arrows",
+    "show_view_all": "Show view all button",
+    "show_view_all_info": "A button below the list. Featured collection links to its collection and shows the button when the collection has more products than the section shows. Tabs link to the open tab's collection. Collection list links to the all collections page.",
+    "view_all_label": "View all label",
+    "view_all_label_info": "Leave blank for \"View all\" in the store's language.",
+    "button_style": "Button style",
+    "button_style_info": "Uses the button colors and corner radius from theme settings.",
+    "button_alignment": "Button alignment",
+    "button_alignment_info": "Position of the button below the list."
   },
   "options": {
     "alignment": {
@@ -156,7 +164,12 @@
       "square": "Square",
       "round": "Round"
     },
-    "theme_setting": "Use theme setting"
+    "theme_setting": "Use theme setting",
+    "button_style": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "outline": "Outline"
+    }
   },
   "settings_schema": {
     "logo": {
@@ -1011,9 +1024,6 @@
         },
         "products_to_show": {
           "label": "Products to show"
-        },
-        "show_view_all": {
-          "label": "Show view all button"
         },
         "layout_mobile": {
           "info": "Applies under 750px. Same as desktop keeps the desktop layout. The mobile carousel shows one and a half cards with dots."

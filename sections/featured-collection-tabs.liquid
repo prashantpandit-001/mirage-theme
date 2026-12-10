@@ -266,8 +266,14 @@
                 assign panel_seen = true
               endunless
 
-              assign usable = true
+              # The tab shows this collection's products (recommendations fall back to it off product pages).
+              assign shows_collection = false
               if source == 'collection' or source == 'recommendations' and product == blank
+                assign shows_collection = true
+              endif
+
+              assign usable = true
+              if shows_collection
                 if collection == blank or collection.products_count == 0
                   assign usable = false
                 endif
@@ -276,10 +282,8 @@
               # The first tab renders here when its products are known on the server; every
               # other tab (and the browser-side sources) loads the first time it opens.
               assign server = false
-              if is_active and usable
-                if source == 'collection' or source == 'recommendations' and product == blank
-                  assign server = true
-                endif
+              if is_active and usable and shows_collection
+                assign server = true
               endif
 
               assign count = limit
@@ -358,13 +362,14 @@
                 {% render 'carousel-dots', track_id: track_id, count: count %}
               {%- endif -%}
 
-              {%- if s.show_view_all and collection != blank and collection.products_count > limit -%}
-                <div class="featured-collection__footer">
-                  <a href="{{ collection.url }}" class="button button--secondary">
-                    {{- 'sections.featured_collection.view_all' | t -}}
-                    <span class="visually-hidden">: {{ collection.title | escape }}</span>
-                  </a>
-                </div>
+              {%- if s.show_view_all and shows_collection and collection != blank and collection.products_count > limit -%}
+                {% render 'view-all-button',
+                  url: collection.url,
+                  label: s.view_all_label,
+                  style: s.view_all_style,
+                  alignment: s.view_all_alignment,
+                  title: collection.title
+                %}
               {%- endif -%}
             </div>
           {%- endfor -%}
@@ -471,8 +476,56 @@
     {
       "type": "checkbox",
       "id": "show_view_all",
-      "label": "t:sections.featured_collection.settings.show_view_all.label",
+      "label": "t:labels.show_view_all",
+      "info": "t:labels.show_view_all_info",
       "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:labels.view_all_label",
+      "info": "t:labels.view_all_label_info",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "select",
+      "id": "view_all_style",
+      "label": "t:labels.button_style",
+      "info": "t:labels.button_style_info",
+      "options": [
+        {
+          "value": "primary",
+          "label": "t:options.button_style.primary"
+        },
+        {
+          "value": "secondary",
+          "label": "t:options.button_style.secondary"
+        },
+        {
+          "value": "outline",
+          "label": "t:options.button_style.outline"
+        }
+      ],
+      "default": "secondary",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "select",
+      "id": "view_all_alignment",
+      "label": "t:labels.button_alignment",
+      "info": "t:labels.button_alignment_info",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.show_view_all }}"
     },
     {
       "type": "header",
