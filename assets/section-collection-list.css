@@ -78,6 +78,7 @@
   outline-offset: 4px;
 }
 
+/* Column alignment: applies below the image and on it, video cards included. */
 .collection-list--text-center .collection-tile__info {
   justify-items: center;
   text-align: center;
@@ -87,25 +88,35 @@
   justify-self: center;
 }
 
-/* ---------- Info on the image, vertically centered ---------- */
+/* ---------- Info on the image: top, middle or bottom ----------
+   The info covers the image exactly (absolute inset) and clips, so long names never
+   make a card taller than its image or spill past its edges. The inner padding follows
+   the page margin from theme settings and shrinks on small cards. */
 .collection-list--info-overlay .collection-tile {
+  position: relative;
   gap: 0;
 }
 
-.collection-list--info-overlay .collection-tile > :is(.collection-tile__media, .collection-tile__info) {
-  grid-area: 1 / 1;
-}
-
 .collection-list--info-overlay .collection-tile__info {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  align-self: center;
-  padding: clamp(0.75rem, 6%, 1.5rem);
+  align-content: center;
+  padding: clamp(0.75rem, 6%, var(--page-margin));
+  overflow: hidden;
   color: #fff;
   /* A tight, light shadow on the letters only: it helps white text on busy photos at low
      overlay values without shading the image around it. */
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   --color-muted: rgb(255 255 255 / 0.9);
+}
+
+.collection-list--content-top .collection-tile__info {
+  align-content: start;
+}
+
+.collection-list--content-bottom .collection-tile__info {
+  align-content: end;
 }
 
 .collection-list--info-overlay .collection-tile__title {

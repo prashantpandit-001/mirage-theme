@@ -974,9 +974,17 @@
           "content": "Collection info"
         },
         "info_position": {
-          "label": "Collection info position",
+          "label": "Info position",
+          "info": "Where the collection name and product count sit on each card.",
           "options__below": "Below image",
-          "options__overlay": "On image, middle"
+          "options__overlay": "On image"
+        },
+        "content_position": {
+          "label": "Content position",
+          "info": "Places the name and product count at the top, middle or bottom of the image.",
+          "options__top": "Top",
+          "options__middle": "Middle",
+          "options__bottom": "Bottom"
         },
         "show_name": {
           "label": "Show collection name"
@@ -989,7 +997,8 @@
           "info": "Applies under 750px. The mobile grid has 2 columns; the mobile carousel shows one and a half cards with dots."
         },
         "text_alignment": {
-          "label": "Text alignment"
+          "label": "Column alignment",
+          "info": "Aligns the name and product count on every card, below or on the image, including video cards."
         }
       },
       "blocks": {

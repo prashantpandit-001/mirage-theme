@@ -26,10 +26,17 @@
   assign columns = s.columns | default: 4 | at_least: 2 | at_most: 5
   assign columns_tablet = columns | at_most: 3
 
+  # Info position keeps its saved values: "overlay" was "On image, middle" before
+  # Content position existed, so a missing content position means middle.
   assign info_position = 'below'
   if s.info_position == 'overlay'
     assign info_position = 'overlay'
   endif
+  assign content_position = 'middle'
+  if s.content_position == 'top' or s.content_position == 'bottom'
+    assign content_position = s.content_position
+  endif
+  # Column alignment keeps the "text_alignment" id, so saved values carry over.
   assign text_alignment = 'start'
   if s.text_alignment == 'center'
     assign text_alignment = 'center'
@@ -103,7 +110,7 @@
 {%- endcapture -%}
 
 <{{ root_tag }}
-  class="section collection-list carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }} collection-list--text-{{ text_alignment }}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
+  class="section collection-list carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }}{% if info_position == 'overlay' %} collection-list--content-{{ content_position }}{% endif %} collection-list--text-{{ text_alignment }}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
   {% if has_carousel %}
     data-desktop="{{ layout_desktop }}"
     data-mobile="{{ layout_mobile }}"
@@ -337,6 +344,7 @@
       "type": "select",
       "id": "info_position",
       "label": "t:sections.collection_list.settings.info_position.label",
+      "info": "t:sections.collection_list.settings.info_position.info",
       "options": [
         { "value": "below", "label": "t:sections.collection_list.settings.info_position.options__below" },
         { "value": "overlay", "label": "t:sections.collection_list.settings.info_position.options__overlay" }
@@ -345,8 +353,22 @@
     },
     {
       "type": "select",
+      "id": "content_position",
+      "label": "t:sections.collection_list.settings.content_position.label",
+      "info": "t:sections.collection_list.settings.content_position.info",
+      "options": [
+        { "value": "top", "label": "t:sections.collection_list.settings.content_position.options__top" },
+        { "value": "middle", "label": "t:sections.collection_list.settings.content_position.options__middle" },
+        { "value": "bottom", "label": "t:sections.collection_list.settings.content_position.options__bottom" }
+      ],
+      "default": "middle",
+      "visible_if": "{{ section.settings.info_position == 'overlay' }}"
+    },
+    {
+      "type": "select",
       "id": "text_alignment",
       "label": "t:sections.collection_list.settings.text_alignment.label",
+      "info": "t:sections.collection_list.settings.text_alignment.info",
       "options": [
         { "value": "start", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" }
