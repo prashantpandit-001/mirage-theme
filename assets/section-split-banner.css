@@ -24,12 +24,13 @@
   gap: var(--split-gap, 0px);
 }
 
-.split-banner--70-30 .split-banner__grid {
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+/* fr shares are taken after the gap, so the two blocks always fill exactly 100%. */
+.split-banner--60-40 .split-banner__grid {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
-.split-banner--30-70 .split-banner__grid {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+.split-banner--40-60 .split-banner__grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 
 .split-banner .split-banner__grid--single {

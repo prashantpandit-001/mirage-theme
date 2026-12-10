@@ -2044,8 +2044,8 @@
           "label": "Width split",
           "info": "Width of the first and second block on screens 750px and wider.",
           "options__50_50": "50% / 50%",
-          "options__70_30": "70% / 30%",
-          "options__30_70": "30% / 70%"
+          "options__60_40": "60% / 40%",
+          "options__40_60": "40% / 60%"
         },
         "gap": {
           "label": "Gap between blocks",

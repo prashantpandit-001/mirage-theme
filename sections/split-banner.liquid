@@ -4,9 +4,12 @@
 {%- liquid
   assign s = section.settings
 
+  # Older saved values 70_30 and 30_70 map to the nearest current option.
   case s.width_split
-    when '70_30', '30_70'
-      assign split = s.width_split
+    when '60_40', '70_30'
+      assign split = '60_40'
+    when '40_60', '30_70'
+      assign split = '40_60'
     else
       assign split = '50_50'
   endcase
@@ -35,12 +38,12 @@
   endif
   assign share_first = 50
   assign share_second = 50
-  if split == '70_30'
-    assign share_first = 70
-    assign share_second = 30
-  elsif split == '30_70'
-    assign share_first = 30
-    assign share_second = 70
+  if split == '60_40'
+    assign share_first = 60
+    assign share_second = 40
+  elsif split == '40_60'
+    assign share_first = 40
+    assign share_second = 60
   endif
 
   assign has_video = false
@@ -254,12 +257,12 @@
           "label": "t:sections.split_banner.settings.width_split.options__50_50"
         },
         {
-          "value": "70_30",
-          "label": "t:sections.split_banner.settings.width_split.options__70_30"
+          "value": "60_40",
+          "label": "t:sections.split_banner.settings.width_split.options__60_40"
         },
         {
-          "value": "30_70",
-          "label": "t:sections.split_banner.settings.width_split.options__30_70"
+          "value": "40_60",
+          "label": "t:sections.split_banner.settings.width_split.options__40_60"
         }
       ],
       "default": "50_50"
