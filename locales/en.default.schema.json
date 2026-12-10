@@ -1418,6 +1418,14 @@
             "label": "Right"
           }
         },
+        "gallery_gap": {
+          "label": "Gap between gallery and info",
+          "info": "Side by side layout, on screens 990px and wider. Scales down a little below 1200px."
+        },
+        "gallery_gap_mobile": {
+          "label": "Gap on mobile",
+          "info": "Space between the gallery and the info when they stack, below 990px."
+        },
         "media_width": {
           "label": "Gallery width",
           "options__1": {

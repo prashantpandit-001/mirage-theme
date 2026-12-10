@@ -23,6 +23,10 @@
   if ss.gallery_layout == 'stacked'
     assign gallery_layout = 'stacked'
   endif
+  # Gap between gallery and info, in px. Blank (older saved sections) means the defaults,
+  # which reproduce the earlier fluid gaps.
+  assign gallery_gap = ss.gallery_gap | default: 72 | at_least: 0 | at_most: 120
+  assign gallery_gap_mobile = ss.gallery_gap_mobile | default: 32 | at_least: 0 | at_most: 48
   case ss.media_width
     when 'medium'
       assign media_width = 50
@@ -52,7 +56,7 @@
 
 <div
   class="section main-product main-product--{{ gallery_layout }}{% if ss.gallery_position == 'right' %} main-product--media-end{% endif %} color-{{ ss.color_scheme }}"
-  style="--space-top: {{ ss.spacing_top }}; --space-bottom: {{ ss.spacing_bottom }}; --gallery-width: {{ media_width }}%;{% if ss.show_arrows %}{% render 'arrow-button-style', settings: ss %}{% endif %}"
+  style="--space-top: {{ ss.spacing_top }}; --space-bottom: {{ ss.spacing_bottom }}; --gallery-width: {{ media_width }}%; --gallery-gap: {{ gallery_gap }}; --gallery-gap-mobile: {{ gallery_gap_mobile }};{% if ss.show_arrows %}{% render 'arrow-button-style', settings: ss %}{% endif %}"
   data-product-root
   data-viewed-url="{{ product.url }}"
 >
@@ -235,6 +239,28 @@
         { "value": "large", "label": "t:sections.main_product.settings.media_width.options__3.label" }
       ],
       "default": "large"
+    },
+    {
+      "type": "range",
+      "id": "gallery_gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.main_product.settings.gallery_gap.label",
+      "info": "t:sections.main_product.settings.gallery_gap.info",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "gallery_gap_mobile",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.main_product.settings.gallery_gap_mobile.label",
+      "info": "t:sections.main_product.settings.gallery_gap_mobile.info",
+      "default": 32
     },
     {
       "type": "select",

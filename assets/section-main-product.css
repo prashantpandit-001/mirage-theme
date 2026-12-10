@@ -1,8 +1,12 @@
 /* Product page layout. Two structures: rail (thumbnails + shaped image) and stacked (full-width images). */
+/* Gap between gallery and info, from the section's px settings. Stacked (below 990px): the
+   mobile value on phones, growing with the screen to 1.5 times it on tablets. Side by side:
+   the desktop value from 1200px, scaling down with the screen below that. The defaults (32
+   and 72) give the same gaps as before these settings existed. */
 .main-product__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 3rem);
+  gap: calc(var(--gallery-gap-mobile, 32) * clamp(1px, 0.15625vw, 1.5px));
 }
 
 .main-product__blocks {
@@ -40,13 +44,13 @@
   }
 }
 
-/* Desktop: the gallery takes --gallery-width (50, 55 or 60%) and the information the rest,
-   with a wide gutter built from the grid gap. main-product--media-end puts the gallery on
+/* Desktop: the gallery takes --gallery-width (50, 55 or 60%) and the information the rest
+   minus the gap, so the two and the gap always fill the row. main-product--media-end puts the gallery on
    the right; the source order (gallery first) stays the same for screen readers and mobile. */
 @media (min-width: 990px) {
   .main-product__grid {
     grid-template-columns: minmax(0, var(--gallery-width, 60%)) minmax(0, 1fr);
-    column-gap: calc(var(--grid-column-gap) * 3);
+    column-gap: calc(var(--gallery-gap, 72) * min(1px, 0.08333vw));
     align-items: start;
   }
 
