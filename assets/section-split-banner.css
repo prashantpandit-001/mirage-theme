@@ -1,0 +1,262 @@
+/* Split banner: two media blocks side by side, each with its own copy laid over it.
+   The media layer (image, mobile image, video, placeholder) comes from snippets/hero-media.liquid
+   and its rules in section-hero.css. Heights are fixed per setting, so nothing shifts on load;
+   long copy makes a block taller rather than spilling out. */
+.split-banner {
+  --split-height: clamp(26rem, 65svh, 44rem);
+}
+
+.split-banner--height-small {
+  --split-height: clamp(20rem, 45svh, 32rem);
+}
+
+.split-banner--height-large {
+  --split-height: clamp(32rem, 82svh, 56rem);
+}
+
+.split-banner--height-full {
+  --split-height: calc(100svh - var(--header-height, 0px));
+}
+
+.split-banner__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--split-gap, 0px);
+}
+
+.split-banner--70-30 .split-banner__grid {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+}
+
+.split-banner--30-70 .split-banner__grid {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+}
+
+.split-banner .split-banner__grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- One block: media, overlay, block link and copy share one grid cell ---------- */
+.split-banner__block {
+  position: relative;
+  display: grid;
+  container-type: inline-size;
+  min-block-size: var(--split-height);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--block-text);
+}
+
+.split-banner__block > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.split-banner__block .hero__media {
+  min-block-size: 0;
+}
+
+.split-banner__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(var(--overlay-rgb) / var(--overlay));
+  pointer-events: none;
+}
+
+/* One link over the whole block; the copy lets clicks through, its own links stay on top. */
+.split-banner__link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.split-banner__link:focus-visible {
+  outline-offset: -0.25rem;
+}
+
+.split-banner__content {
+  position: relative;
+  z-index: 3;
+  max-inline-size: 36rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  overflow-wrap: break-word;
+}
+
+.split-banner__block:has(.split-banner__link) .split-banner__content {
+  pointer-events: none;
+}
+
+.split-banner__block:has(.split-banner__link) .split-banner__content :is(a, button) {
+  pointer-events: auto;
+}
+
+.split-banner__heading {
+  margin: 0;
+}
+
+.split-banner .heading-2xl {
+  font-size: var(--heading-display);
+}
+
+.split-banner__content .rte a {
+  color: inherit;
+}
+
+.split-banner__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: var(--align, flex-start);
+  margin-block-start: 0.75rem;
+}
+
+.split-banner__buttons .button {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+/* The mini cards sit below the copy at the copy's alignment. */
+.split-banner__content .mini-cards {
+  justify-content: var(--align, flex-start);
+}
+
+/* ---------- Nine info positions: rows set the vertical place, columns the horizontal one ---------- */
+.split-banner__block--top-left .split-banner__content,
+.split-banner__block--top-center .split-banner__content,
+.split-banner__block--top-right .split-banner__content {
+  align-self: start;
+}
+
+.split-banner__block--middle-left .split-banner__content,
+.split-banner__block--middle-center .split-banner__content,
+.split-banner__block--middle-right .split-banner__content {
+  align-self: center;
+}
+
+.split-banner__block--bottom-left .split-banner__content,
+.split-banner__block--bottom-center .split-banner__content,
+.split-banner__block--bottom-right .split-banner__content {
+  align-self: end;
+}
+
+.split-banner__block--top-left .split-banner__content,
+.split-banner__block--middle-left .split-banner__content,
+.split-banner__block--bottom-left .split-banner__content {
+  justify-self: start;
+}
+
+.split-banner__block--top-center .split-banner__content,
+.split-banner__block--middle-center .split-banner__content,
+.split-banner__block--bottom-center .split-banner__content {
+  justify-self: center;
+}
+
+.split-banner__block--top-right .split-banner__content,
+.split-banner__block--middle-right .split-banner__content,
+.split-banner__block--bottom-right .split-banner__content {
+  justify-self: end;
+}
+
+/* ---------- Text color: light or dark sets the colors that text, links, buttons and the
+   focus ring are drawn from; the overlay takes the opposite tone. ---------- */
+.split-banner__block--text-light {
+  --block-text: #fff;
+  --overlay-rgb: 0 0 0;
+}
+
+.split-banner__block--text-light .split-banner__content,
+.split-banner__block--text-light .split-banner__link {
+  --color-foreground: #fff;
+  --color-background: #1c1718;
+  --color-background-rgb: 28 23 24;
+  --color-accent: #fff;
+  --color-muted: rgb(255 255 255 / 0.85);
+  --color-border: rgb(255 255 255 / 0.55);
+  --color-button: #fff;
+  --color-button-text: #1c1718;
+  --color-secondary-button-text: #fff;
+}
+
+.split-banner__block--text-dark {
+  --block-text: #1c1718;
+  --overlay-rgb: 255 255 255;
+}
+
+.split-banner__block--text-dark .split-banner__content,
+.split-banner__block--text-dark .split-banner__link {
+  --color-foreground: #1c1718;
+  --color-background: #fff;
+  --color-background-rgb: 255 255 255;
+  --color-accent: #1c1718;
+  --color-muted: rgb(28 23 24 / 0.8);
+  --color-border: rgb(28 23 24 / 0.45);
+  --color-button: #1c1718;
+  --color-button-text: #fff;
+  --color-secondary-button-text: #1c1718;
+}
+
+.split-banner__block--text-scheme {
+  --block-text: var(--color-foreground);
+  --overlay-rgb: var(--color-background-rgb);
+}
+
+/* ---------- Hover: a quiet zoom when the whole block is a link ---------- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .split-banner__block .hero__media img {
+    transition: transform calc(var(--hover-duration) * 2) var(--motion-ease);
+  }
+
+  .split-banner__block:has(.split-banner__link:hover) .hero__media img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 749px) {
+  .split-banner {
+    --split-height: 28rem;
+  }
+
+  .split-banner--mobile-height-small {
+    --split-height: 20rem;
+  }
+
+  .split-banner--mobile-height-large {
+    --split-height: 36rem;
+  }
+
+  .split-banner--mobile-height-full {
+    --split-height: calc(100svh - var(--header-height, 0px));
+  }
+
+  .split-banner--mobile-stacked .split-banner__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split-banner__content {
+    max-inline-size: 100%;
+    padding: 1.25rem;
+  }
+}
+
+/* ---------- Narrow blocks (a 30% block, or side by side on phones): tighter room, buttons
+   full width, and mini cards without thumbnails so their text keeps its words whole ---------- */
+@container (max-width: 15rem) {
+  .split-banner__content {
+    padding: 0.75rem;
+  }
+
+  .split-banner__buttons .button {
+    inline-size: 100%;
+    padding-inline: 0.5rem;
+  }
+
+  .split-banner__content .mini-card {
+    padding-inline-end: var(--mini-pad);
+  }
+
+  .split-banner__content .mini-card__media {
+    display: none;
+  }
+}

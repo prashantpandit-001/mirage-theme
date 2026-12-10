@@ -96,6 +96,7 @@
       "p": "Paragraph"
     },
     "height": {
+      "small": "Small",
       "medium": "Medium",
       "large": "Large",
       "full": "Full screen"
@@ -2031,6 +2032,154 @@
     },
     "collection_cards_fragment": {
       "name": "Collection cards"
+    },
+    "split_banner": {
+      "name": "Split banner",
+      "settings": {
+        "full_width": {
+          "label": "Full width",
+          "info": "Runs the banner edge to edge. Off keeps the page margins."
+        },
+        "width_split": {
+          "label": "Width split",
+          "info": "Width of the first and second block on screens 750px and wider.",
+          "options__50_50": "50% / 50%",
+          "options__70_30": "70% / 30%",
+          "options__30_70": "30% / 70%"
+        },
+        "gap": {
+          "label": "Gap between blocks",
+          "info": "0 places the blocks right next to each other."
+        },
+        "height": {
+          "label": "Block height",
+          "info": "Full screen fills the window below the header. Long content makes a block taller."
+        },
+        "mobile_layout": {
+          "label": "Mobile layout",
+          "info": "Under 750px. Stacked places each block full width, one above the other.",
+          "options__stacked": "Stacked",
+          "options__side_by_side": "Side by side"
+        },
+        "height_mobile": {
+          "label": "Block height on mobile",
+          "info": "Under 750px."
+        },
+        "mini_cards_paragraph": {
+          "content": "Turn on mini cards and add up to three in each banner block. They show directly below the block's text. The look below applies to both blocks."
+        },
+        "mini_background": {
+          "info": "Leave empty for no background."
+        },
+        "mini_text_color": {
+          "info": "Leave empty to use the block's text color."
+        },
+        "mini_look": {
+          "info": "Applies to the mini cards in both blocks."
+        },
+        "color_scheme": {
+          "info": "Colors the space around the blocks and the text when a block uses the color scheme text color."
+        },
+        "spacing": {
+          "info": "Space above or below the section, from the section spacing in theme settings."
+        }
+      },
+      "blocks": {
+        "banner": {
+          "name": "Banner block",
+          "settings": {
+            "header_media": {
+              "content": "Media"
+            },
+            "image": {
+              "info": "Also the video's poster and fallback. Without an image or video, a placeholder shows."
+            },
+            "video": {
+              "label": "Video",
+              "info": "Plays muted on a loop in place of the image, only while on screen. The image shows when motion is reduced."
+            },
+            "overlay_opacity": {
+              "label": "Overlay opacity",
+              "info": "Shades the media so the text stays readable. 0 adds no overlay."
+            },
+            "header_content": {
+              "content": "Content"
+            },
+            "info_position": {
+              "label": "Info position",
+              "info": "Text alignment follows the position.",
+              "options__top_left": "Top left",
+              "options__top_center": "Top center",
+              "options__top_right": "Top right",
+              "options__middle_left": "Middle left",
+              "options__middle_center": "Middle center",
+              "options__middle_right": "Middle right",
+              "options__bottom_left": "Bottom left",
+              "options__bottom_center": "Bottom center",
+              "options__bottom_right": "Bottom right"
+            },
+            "text_color": {
+              "label": "Text color",
+              "info": "The overlay uses the opposite tone. Color scheme uses the section's text color.",
+              "options__light": "Light",
+              "options__dark": "Dark",
+              "options__scheme": "Color scheme"
+            },
+            "eyebrow": {
+              "info": "Small text above the heading."
+            },
+            "heading": {
+              "info": "Leave empty to hide."
+            },
+            "heading_size": {
+              "info": "Size of the heading text."
+            },
+            "text": {
+              "info": "Leave empty to hide."
+            },
+            "text_size": {
+              "info": "Size of the body text."
+            },
+            "header_links": {
+              "content": "Links"
+            },
+            "block_link": {
+              "label": "Link the whole block",
+              "info": "Makes the whole block one link and hides the buttons. Mini cards keep their own links."
+            },
+            "button_1_label": {
+              "label": "First button label"
+            },
+            "button_1_link": {
+              "label": "First button link"
+            },
+            "button_1_style": {
+              "label": "First button style"
+            },
+            "button_2_label": {
+              "label": "Second button label"
+            },
+            "button_2_link": {
+              "label": "Second button link"
+            },
+            "button_2_style": {
+              "label": "Second button style"
+            },
+            "button_label": {
+              "info": "Leave empty to hide the button. Shown only without a block link."
+            },
+            "button_link": {
+              "info": "The button shows only with both a label and a link."
+            },
+            "mini_cards": {
+              "info": "Up to three small linked cards below this block's text. Their look is set in the section settings."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Split banner"
+      }
     }
   },
   "blocks": {

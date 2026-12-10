@@ -288,6 +288,9 @@
     "multicolumn": {
       "carousel_label": "Columns",
       "pause_marquee": "Pause moving columns"
+    },
+    "split_banner": {
+      "block_link": "View more"
     }
   },
   "localization": {

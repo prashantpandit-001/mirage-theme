@@ -10,10 +10,14 @@
   @param {video} [video] - Background video (Shopify-hosted)
   @param {boolean} [priority] - Eager load the image (LCP only)
   @param {string} [placeholder] - Placeholder SVG name, default lifestyle-1
+  @param {string} [sizes] - The image sizes attribute, default 100vw (narrower in a split banner)
+  @param {string} [sizes_mobile] - The mobile image sizes attribute (under 750px), default 100vw
   @param {boolean} [suspended] - The video waits until a script lifts data-suspended (slideshow slides after the first)
 {%- enddoc -%}
 {%- liquid
   assign placeholder = placeholder | default: 'lifestyle-1'
+  assign sizes = sizes | default: '100vw'
+  assign sizes_mobile = sizes_mobile | default: '100vw'
   # A video without an image uses its own preview frame as the still (and LCP) image.
   if image == blank and image_mobile == blank and video != blank
     assign image = video.preview_image
@@ -30,17 +34,17 @@
       <source
         media="(max-width: 749px)"
         srcset="{{ image_mobile | image_url: width: 750 }} 750w, {{ image_mobile | image_url: width: 1100 }} 1100w"
-        sizes="100vw"
+        sizes="{{ sizes_mobile }}"
         width="{{ image_mobile.width }}"
         height="{{ image_mobile.height }}"
       >
-      {% render 'responsive-image', image: image, sizes: '100vw', priority: priority %}
+      {% render 'responsive-image', image: image, sizes: sizes, priority: priority %}
     </picture>
   {%- else -%}
-    {% render 'responsive-image', image: image, sizes: '100vw', priority: priority %}
+    {% render 'responsive-image', image: image, sizes: sizes, priority: priority %}
   {%- endif -%}
 {%- elsif image_mobile != blank -%}
-  {% render 'responsive-image', image: image_mobile, sizes: '100vw', priority: priority %}
+  {% render 'responsive-image', image: image_mobile, sizes: sizes, priority: priority %}
 {%- else -%}
   {{ placeholder | placeholder_svg_tag: 'placeholder-svg' }}
 {%- endif -%}
