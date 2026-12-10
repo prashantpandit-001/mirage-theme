@@ -6,7 +6,6 @@
 
   @param {object} paginate - The paginate object
   @param {string} [style] - numbers, load_more or infinite. Default numbers.
-  @param {string} [anchor] - Optional anchor appended to page links
   @param {boolean} [show_count] - With numbers, show "Showing 25–48 of 120" above the links
   @param {boolean} [show_progress] - With load more and infinite scroll, show a thin progress bar
   @param {number} [auto_pages] - With infinite scroll, pages loaded on scroll before the button shows (default 3)
@@ -35,7 +34,7 @@
         {%- comment -%} A real link: it loads the next page without JavaScript and for crawlers. {%- endcomment -%}
         <a
           class="button button--secondary load-more__button"
-          href="{{ paginate.next.url }}{{ anchor }}"
+          href="{{ paginate.next.url }}"
           data-load-more
           data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
         >
@@ -63,7 +62,7 @@
       <ul class="pagination" role="list">
         {%- if paginate.previous -%}
           <li>
-            <a href="{{ paginate.previous.url }}{{ anchor }}">
+            <a href="{{ paginate.previous.url }}">
               {% render 'icon', icon: 'chevron-left' %}
               <span class="visually-hidden">{{ 'general.pagination.previous' | t }}</span>
             </a>
@@ -72,7 +71,7 @@
         {%- for part in paginate.parts -%}
           <li>
             {%- if part.is_link -%}
-              <a href="{{ part.url }}{{ anchor }}">
+              <a href="{{ part.url }}">
                 <span class="visually-hidden">{{ 'general.pagination.page' | t: number: part.title }}</span>
                 <span aria-hidden="true">{{ part.title }}</span>
               </a>
@@ -88,7 +87,7 @@
         {%- endfor -%}
         {%- if paginate.next -%}
           <li>
-            <a href="{{ paginate.next.url }}{{ anchor }}">
+            <a href="{{ paginate.next.url }}">
               {% render 'icon', icon: 'chevron-right' %}
               <span class="visually-hidden">{{ 'general.pagination.next' | t }}</span>
             </a>

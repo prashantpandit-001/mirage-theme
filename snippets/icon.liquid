@@ -2,13 +2,12 @@
   Renders an inline, decorative SVG icon. Icons inherit `currentColor`.
 
   @param {string} icon - Icon name
-  @param {string} [class] - Extra class names
 
   @example
   {% render 'icon', icon: 'search' %}
 {%- enddoc -%}
 <svg
-  class="icon icon--{{ icon }} {{ class }}"
+  class="icon icon--{{ icon }}"
   aria-hidden="true"
   focusable="false"
   width="24"

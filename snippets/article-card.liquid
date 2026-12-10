@@ -3,7 +3,6 @@
 
   @param {object} article - The article
   @param {string} [sizes] - The sizes attribute for the image
-  @param {boolean} [show_image] - Show the featured image. Default true.
   @param {boolean} [show_date] - Show the publish date
   @param {boolean} [show_author] - Show the author
   @param {boolean} [show_excerpt] - Show the excerpt
@@ -16,7 +15,7 @@
   assign heading_size = heading_size | default: 'heading-s'
 -%}
 <article class="article-card">
-  {%- if show_image != false and article.image -%}
+  {%- if article.image -%}
     <a href="{{ article.url }}" class="article-card__media media ratio-{{ ratio }}" tabindex="-1" aria-hidden="true">
       {% render 'responsive-image', image: article.image, sizes: sizes, priority: priority, alt: '' %}
     </a>

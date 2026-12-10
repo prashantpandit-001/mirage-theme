@@ -4,7 +4,6 @@
   text, text_size, alignment, link_label, link.
 
   @param {object} section - The parent section
-  @param {string} [class] - Extra classes for the wrapper
 {%- enddoc -%}
 {%- liquid
   assign s = section.settings
@@ -18,7 +17,7 @@
   assign alignment = s.alignment | default: 'start'
 -%}
 {%- if has_intro or s.link_label != blank -%}
-  <div class="section-heading{% if alignment == 'center' %} section-heading--center{% endif %} {{ class }}">
+  <div class="section-heading{% if alignment == 'center' %} section-heading--center{% endif %}">
     {%- if has_intro -%}
       <div class="section-heading__text">
         {%- if s.eyebrow != blank -%}

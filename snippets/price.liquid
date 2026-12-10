@@ -4,7 +4,6 @@
   @param {product} product - The product
   @param {variant} [variant] - Variant to price (product page). Omit for product-level pricing (cards).
   @param {boolean} [compact] - Smaller output without unit price
-  @param {string} [id] - Optional id for live updates
 {%- enddoc -%}
 {%- liquid
   if variant
@@ -35,7 +34,7 @@
     assign compare_formatted = compare_at | money
   endif
 -%}
-<div class="price{% if on_sale %} price--on-sale{% endif %}{% if compact %} price--compact{% endif %}" {% if id %}id="{{ id }}"{% endif %}>
+<div class="price{% if on_sale %} price--on-sale{% endif %}{% if compact %} price--compact{% endif %}">
   {%- if on_sale -%}
     <span class="visually-hidden">{{ 'products.price.sale_price' | t }}</span>
   {%- else -%}
