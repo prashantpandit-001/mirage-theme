@@ -169,7 +169,8 @@
     "button_style": {
       "primary": "Primary",
       "secondary": "Secondary",
-      "outline": "Outline"
+      "outline": "Outline",
+      "tertiary": "Tertiary"
     }
   },
   "settings_schema": {
@@ -699,6 +700,9 @@
         "show_button": {
           "label": "Show button",
           "info": "A button on the right for announcements with a link. When off, the announcement text itself is the link."
+        },
+        "button_style": {
+          "info": "Primary and secondary use the button colors and corner radius from theme settings. Tertiary is text with an arrow."
         }
       },
       "blocks": {

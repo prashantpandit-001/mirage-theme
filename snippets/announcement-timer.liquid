@@ -1,8 +1,10 @@
 {%- doc -%}
   The announcement bar's timer (<bar-timer>, assets/announcement.js): days, hours, minutes and
-  optional seconds to a set end, in tabular numbers so the width never changes. The numbers
-  are rendered from the server time and kept current by the script; a visually hidden live
-  region gives screen readers the time left, at most once a minute.
+  optional seconds to a set end, with a ":" between the units that show, in tabular numbers so
+  the width never changes. The numbers are rendered from the server time and kept current by
+  the script, which changes the numbers only, so the separators never disappear on a tick.
+  Screen readers skip the visible digits and get one sentence of time left from a visually
+  hidden live region, at most once a minute.
 
   @param {number} end - End time, seconds since 1970
   @param {number} left - Seconds left when the page was rendered (0 or less once ended)
@@ -25,10 +27,13 @@
     {%- comment -%} Days show only when the timer starts a day or more out, so the width stays fixed. {%- endcomment -%}
     {%- if days > 0 -%}
       <span class="announcement__unit"><span data-part="days">{% if days < 10 %}0{% endif %}{{ days }}</span>{{ 'sections.announcement.timer.days' | t }}</span>
+      <span class="timer__sep">:</span>
     {%- endif -%}
     <span class="announcement__unit"><span data-part="hours">{{ hours | prepend: '0' | slice: -2, 2 }}</span>{{ 'sections.announcement.timer.hours' | t }}</span>
+    <span class="timer__sep">:</span>
     <span class="announcement__unit"><span data-part="minutes">{{ minutes | prepend: '0' | slice: -2, 2 }}</span>{{ 'sections.announcement.timer.minutes' | t }}</span>
     {%- if seconds -%}
+      <span class="timer__sep">:</span>
       <span class="announcement__unit"><span data-part="seconds">{{ secs | prepend: '0' | slice: -2, 2 }}</span>{{ 'sections.announcement.timer.seconds' | t }}</span>
     {%- endif -%}
   </span>

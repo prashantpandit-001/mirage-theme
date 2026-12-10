@@ -145,9 +145,16 @@ a.announcement__message:hover,
 
 .announcement__time {
   display: inline-flex;
-  gap: 0.5em;
+  align-items: baseline;
+  gap: 0.35em;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* The ":" between units: real markup in the bar's text color and the numbers' size. */
+.timer__sep {
+  color: inherit;
+  font: inherit;
 }
 
 /* Fonts without tabular figures still keep a steady width: every number gets a fixed box. */
@@ -171,12 +178,18 @@ a.announcement__message:hover,
   justify-content: flex-end;
 }
 
-/* A compact button in the bar's color scheme; the corner radius follows theme settings.
+/* A compact button in the bar's color scheme, in the theme's own primary, secondary or
+   tertiary (text with an arrow) style; colors, corner radius and fonts follow theme settings.
    It is 2rem tall; the area above and below makes the tap target 44px. */
 .announcement__button {
+  position: relative;
   min-height: 2rem;
   padding: 0.35rem 1rem;
   white-space: nowrap;
+}
+
+.announcement__button.button-link {
+  padding-inline: 0;
 }
 
 .announcement__button::before {
