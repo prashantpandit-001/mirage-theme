@@ -1149,6 +1149,14 @@
         },
         "image_2": {
           "label": "Second image"
+        },
+        "full_width": {
+          "label": "Full width",
+          "info": "The image runs to the screen edge, on mobile too. Top and bottom spacing stay the same."
+        },
+        "text_padding": {
+          "label": "Text block padding",
+          "info": "Space between the text and the screen edge. Follows the page margin from theme settings."
         }
       },
       "presets": {

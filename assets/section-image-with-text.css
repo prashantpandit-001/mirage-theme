@@ -9,6 +9,25 @@
   display: none;
 }
 
+/* Full width: no page margins, so the image meets the screen edge. The text keeps an inner
+   padding on both sides, a multiple of the theme's page margin (capped, so narrow text columns
+   keep room), so it never touches the edge. */
+.image-with-text--full {
+  --text-padding: min(var(--page-margin) * 1.5, 4rem);
+}
+
+.image-with-text--pad-small {
+  --text-padding: var(--page-margin);
+}
+
+.image-with-text--pad-large {
+  --text-padding: min(var(--page-margin) * 2.5, 6rem);
+}
+
+.image-with-text--full .image-with-text__content {
+  padding-inline: var(--text-padding);
+}
+
 @media (min-width: 990px) {
   .image-with-text__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));

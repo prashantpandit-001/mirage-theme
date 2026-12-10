@@ -2,14 +2,33 @@
 
 {%- capture content -%}{% content_for 'blocks' %}{%- endcapture -%}
 
+{%- liquid
+  # Full width: the grid drops the page margins, so the image meets the screen edge; the text
+  # keeps an inner padding. Sections saved before this setting keep the page margins.
+  assign full_width = false
+  if section.settings.full_width
+    assign full_width = true
+  endif
+  case section.settings.text_padding
+    when 'small', 'large'
+      assign text_padding = section.settings.text_padding
+    else
+      assign text_padding = 'medium'
+  endcase
+  assign image_sizes = '(min-width: 990px) 50vw, 100vw'
+  if full_width and section.settings.composition == 'offset'
+    assign image_sizes = '(min-width: 990px) 60vw, 100vw'
+  endif
+-%}
+
 <div
-  class="section image-with-text image-with-text--{{ section.settings.layout }} image-with-text--{{ section.settings.composition }} color-{{ section.settings.color_scheme }}"
+  class="section image-with-text image-with-text--{{ section.settings.layout }} image-with-text--{{ section.settings.composition }}{% if full_width %} image-with-text--full image-with-text--pad-{{ text_padding }}{% endif %} color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
-  <div class="site-width image-with-text__grid">
+  <div class="{% unless full_width %}site-width {% endunless %}image-with-text__grid">
     <div class="image-with-text__media media media--zoom ratio-{{ section.settings.image_ratio }}">
       {%- if section.settings.image != blank -%}
-        {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 990px) 50vw, 100vw' %}
+        {% render 'responsive-image', image: section.settings.image, sizes: image_sizes %}
       {%- else -%}
         {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
       {%- endif -%}
@@ -38,6 +57,26 @@
     }
   ],
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sections.image_with_text.settings.full_width.label",
+      "info": "t:sections.image_with_text.settings.full_width.info",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "text_padding",
+      "label": "t:sections.image_with_text.settings.text_padding.label",
+      "info": "t:sections.image_with_text.settings.text_padding.info",
+      "options": [
+        { "value": "small", "label": "t:options.size.s" },
+        { "value": "medium", "label": "t:options.size.m" },
+        { "value": "large", "label": "t:options.size.l" }
+      ],
+      "default": "medium",
+      "visible_if": "{{ section.settings.full_width }}"
+    },
     {
       "type": "image_picker",
       "id": "image",
