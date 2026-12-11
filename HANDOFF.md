@@ -1,50 +1,44 @@
 # Handoff — Jaipur theme
 
-Updated 2026-12-09. Read with CLAUDE.md (rules), ARCHITECTURE.md (structure) and
+Updated 2026-12-12. Read with CLAUDE.md (rules), ARCHITECTURE.md (structure) and
 REQUIREMENTS-CHECKLIST.md (Theme Store compliance).
 
-## Current phase
-Section-by-section refinement on the unpublished test theme #190496374877. The product page is
-finished (phases A to E); the cart is next.
+## Current status
+Code complete for version 1.0.0 and in final review on the unpublished test theme #190496374877.
+`main` is clean, theme check shows 0 errors and 0 warnings, and `shopify theme package` builds
+`Jaipur-1.0.0.zip` with both presets (Jaipur, Udaipur).
 
-Done:
-- Announcement bar, header, hero with background video, slideshow, collection list, featured
-  collection and collection tabs, product card, footer (4 or 5 columns, mobile accordions),
-  newsletter row, collection page with three filter layouts including the filter drawer.
-- Product page, all five phases finished and pushed:
-  - A: gallery position, width, thumbnails, stacked columns, mobile dots.
-  - B: gallery arrows, hover zoom, full-screen viewer, gallery filtered by color.
-  - C: quantity beside Add to cart, live price totals, option button styles.
-  - D: sold out options, Notify me and Pre-book states, size chart and collapsible rows from metafields.
-  - E: sticky add to cart bar (devices and position), Share block, Show SKU, template defaults.
-- Originality audit 2026-12-09: card element is now `<shop-card>`, snippet `quantity-field`, script
-  `ambient-video.js`, header icons redrawn. Theme check: 0 errors, 0 warnings.
-- `shopify theme package` builds a valid ZIP with both preset folders.
+Recent work (2026-12-10 to 2026-12-12):
+- Split banner width split, collection list info position, announcement timer separators and
+  button style, image with text full width, product gallery gap settings.
+- Header: Island sticky style, menu truly centered in every layout (equal side columns), focus in
+  the sticky header no longer scrolls the page to the top.
+- Final wrap-up: Multicolumn trimmed to 40 settings (default carousel arrows), cart discount code
+  field removed (app-like under the Theme Store rules), files and classes renamed to our own
+  component names (see CLAUDE.md, Naming).
 
-## Half-finished or known issues
-- Nothing half-finished in code. The working tree is clean.
-- The theme editor and the test theme in a browser are untested (password page, owner login needed).
-- Not tested for real: add to cart and Notify me sends, products without images, 3D models,
-  continue-selling variants, metafield content (the store has none), RTL, real phones.
-- Product page: an empty block can leave a gap; `.main-product__blocks > .accordion` rules don't match
-  because Shopify wraps blocks (spacing still comes from the general block rules).
-- The sticky bar's top position under the shrinking centered header, and Shopify's cookie banner
-  overlap, are the least certain parts.
-- The test theme still holds old copies of `assets/hero-video.js` and
-  `snippets/quantity-selector.liquid` (pushes use `--nodelete`). Nothing renders them.
-- Lighthouse has not been run yet. `theme_info` documentation and support URLs are placeholders.
-- The dev store only has Availability and Price filters.
+## Known bugs and gaps
+- Header, "Logo left" with text actions and the country selector: the menu wraps to two lines
+  around 990 to 1024px wide (more often inside the island). It never overlaps.
+- Not tested: the theme editor, the test theme storefront (password), Safari, Firefox, real phones,
+  a cart with items (no form posts allowed in tests), mega menus with real submenus (the dev store
+  menus have none), the island blur over real images, Shopify-hosted background video.
+- Product page: an empty block can leave a gap; the sticky bar and Shopify's cookie banner can overlap.
+- Lighthouse has not been run. `theme_info` documentation and support URLs are placeholders.
+- The test theme keeps old copies of renamed files (pushes use `--nodelete`) and old saved values
+  for removed settings. Nothing renders them. Its admin name is still the old working name.
+- The dev store has only Availability and Price filters.
 
 ## Next 5 tasks (in order)
-1. Owner preview on the test theme and in the editor: product page phases A to E, sticky bar,
-   Notify me, Share, the renamed card (`shop-card`) and header icons.
-2. Cart refinement: cart drawer and cart page, cross-sell from complementary recommendations
-   (G.19), and re-verify checklist 4.2, 4.3, 4.17, 4.19 and 12.12 in a browser.
-3. Run Lighthouse on home, product and collection, mobile and desktop (checklist 6.1, 6.2), with
-   real photos in place. Fix anything below target (performance 60+, accessibility 90+).
-4. Add color and size filters in the Search and Discovery app, then test all filter layouts.
-5. Write the public documentation (with FAQ) and release notes, and prepare the listing items
-   that need the owner (REQUIREMENTS-CHECKLIST.md, "Before submission").
+1. Owner review on the test theme and in the editor: header island and centering, cart, product
+   page, and every renamed component (buy form, option picker, gallery, stepper, cards).
+2. Run Lighthouse on home, product and collection, mobile and desktop, with real photos. Fix
+   anything below performance 60 or accessibility 90 (checklist 6.1, 6.2).
+3. Publish documentation (with FAQ) and a support contact form; put both URLs in `theme_info`.
+4. Build one demo store per preset (client transfer store, test payments, real photos, menus with
+   submenus); take screenshots and prepare highlights and taglines (checklist B.1 to B.16).
+5. Cross-browser and device pass (Safari, Firefox, iOS, Android, RTL, cart with items), then
+   release notes and submission.
 
 ## Commands
 ```sh
@@ -58,6 +52,9 @@ shopify theme check
 # (never settings_data.json or templates/*.json, never --live)
 shopify theme push --theme 190496374877 --store mirage-dev-jtssf8la.myshopify.com \
   --nodelete --only assets/example.js --only sections/example.liquid
+
+# Package for submission (writes the ZIP to the current folder; move it out of the repo)
+shopify theme package
 ```
 
 ## Standing rules
@@ -67,5 +64,5 @@ shopify theme push --theme 190496374877 --store mirage-dev-jtssf8la.myshopify.co
 4. `shopify theme check` must show 0 errors and 0 warnings before every commit.
 5. Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:` ...).
 6. No fake urgency, fake reviews, fake brands or real brand logos.
-7. No app-like features such as wishlists, Instagram feeds or countdowns.
+7. No app-like features such as wishlists, Instagram feeds or cart discount code fields.
 8. All text comes from locales (`locales/*.json` and `t:` keys in `*.schema.json`).

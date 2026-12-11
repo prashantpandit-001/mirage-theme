@@ -11,7 +11,7 @@ listings/      per-preset templates and section groups (Theme Store multi-preset
   udaipur/templates/*.json    udaipur/sections/*.json   (Jaipur, the default preset, uses the root templates/ and sections/)
 locales/       en.default.json (storefront), en.default.schema.json (editor)
 sections/      sections + header-group.json / footer-group.json / overlay-group.json
-snippets/      shared partials (product-card, price, icon, image, facets, cart-items…)
+snippets/      shared partials (shop-card, price, icon, image, facets, cart-items…)
 templates/     JSON templates (default = Jaipur preset), gift_card.liquid, customers/*
 ```
 

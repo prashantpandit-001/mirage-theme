@@ -51,21 +51,34 @@ These rules apply to every change in this repository. Read them before editing.
 - Accessibility: WCAG 2.1 AA. Native `<dialog>` for drawers/modals with focus restore, `aria-live` regions,
   visible `:focus-visible`, 44px touch targets, labelled controls.
 - JS files are unminified ES modules in `assets/`, mapped through the import map in `layout/theme.liquid`.
-- Naming (set by the 2026-12-08 originality audit; keep it): custom elements use our own names
+- Naming (set by the originality audits of 2026-12-08 and 2026-12-12; keep it): custom elements use our own names
   (`buy-form`, `option-picker`, `media-viewer`, `cart-panel`, `cart-lines`, `slide-rail`,
   `search-suggestions`, `quantity-stepper`, `collection-tabs`, `poster-media`, `recommended-products`, `viewed-products`,
   `shop-card`, `ambient-video`);
   storefront events use the `theme:` namespace (`theme:cart-add`, `theme:cart-updated`,
   `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`, `theme:variant-change`);
+  asset and snippet files follow the element names (`buy-form.js`, `option-picker.js`, `media-viewer.js`,
+  `poster-media.js`, `quantity-stepper.js`, `search-suggestions.js`, `viewed-products.js`, `shop-card.liquid`);
+  component classes include `buy-actions`, `cart-line`, `shipping-goal`, `gallery-frame`, `stepper`;
   element ids are kebab-case; the main landmark is `#main-content`; the page container is `.site-width`.
   Before adding a name, check it does not match the private reports in ./reference/.
 - Never rename section files, block files or setting ids casually: saved templates and settings
   on the test theme depend on them.
 
+## Standing rules (summary)
+1. Original code only: Skeleton base plus our own work. Never copy or name other themes.
+2. Work on `main` only. Never force-push or rewrite history.
+3. Push to the unpublished test theme #190496374877 only, code files only. Never `--live`.
+4. `shopify theme check` must show 0 errors and 0 warnings before every commit.
+5. Use Conventional Commits.
+6. No fake urgency, fake reviews, fake brands or real brand logos.
+7. No app-like features (wishlists, Instagram feeds, cart discount code fields).
+8. All text comes from locales.
+
 ## Test theme
 - Push code files only to the unpublished test theme #190496374877 with `--nodelete --only <file>`.
   Never push `config/settings_data.json` or `templates/*.json` there: the owner edits them in the editor.
-- See HANDOFF.md for the current phase, next tasks and daily commands. Old copies of renamed files can stay on the test theme because of `--nodelete`; they are not rendered.
+- See HANDOFF.md for the current status, known bugs, next 5 tasks and daily commands. Old copies of renamed files can stay on the test theme because of `--nodelete`; they are not rendered.
 
 ## Git
 - Work directly on `main` (owner decision). Push with `git push origin main` at the end of each phase.

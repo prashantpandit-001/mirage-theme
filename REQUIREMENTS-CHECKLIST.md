@@ -5,17 +5,19 @@ Source: https://shopify.dev/docs/storefronts/themes/store/requirements and linke
 An item is ticked only after it has been verified in code. Items marked **(manual)** cannot be
 completed in the codebase and are the merchant/partner's responsibility.
 
-## Status 2026-12-09
-- Theme check: 0 errors, 0 warnings (154 files).
-- `shopify theme package` builds `Jaipur-1.0.0.zip` with `listings/jaipur/templates/index.json` and
-  `listings/udaipur/{templates,sections}`; ./reference/ is not in the package; no `config/markets.json`,
-  no `robots.txt.liquid`.
-- Requirements re-read 2026-12-09. New points: release notes file (`release-notes.md`) is needed only
-  after first publish; touch targets at least 24px; theme name 1 or 2 words, a single space allowed;
-  pricing $100 to $500 in $10 steps; demo stores must be client transfer stores.
+## Status 2026-12-12
+- Theme check: 0 errors, 0 warnings (158 files). Multicolumn trimmed to 40 settings (its carousel arrows
+  now use the default style).
+- `shopify theme package` builds `Jaipur-1.0.0.zip` (400 KB): theme folders and both listings only;
+  no ./reference/, docs, `.github`, `config/markets.json` or `robots.txt.liquid`.
+- Requirements re-read 2026-12-12. The app-like rule names cart-level discount codes, so the cart
+  discount code field was removed; automatic and applied discounts still show per line and per order.
+- Required features confirmed in code: unit pricing, Shop Pay Installments, Follow on Shop,
+  shopify-account, pickup, complementary products, gift card recipient, Apple Wallet and QR code,
+  accelerated checkout, cart notes, selling plans, filtering, localization selectors.
 - Lighthouse has not been measured on any page yet (6.1, 6.2).
-- Code checks today ticked the items marked "(code check 2026-12-09)": verified by reading the code,
-  not yet in a browser on the test theme.
+- Items marked "(code check 2026-12-09)" were verified by reading the code, not yet in a browser on
+  the test theme.
 
 ## 1. Exclusivity
 - [x] 1.1 No designer credits, developer links or affiliate links in theme files (audit 2026-12-08)
@@ -120,11 +122,11 @@ Page, blog, article, search, 404, gift card, password
 
 ## 8. Consistency and functionality
 - [ ] 8.1 Rich text (h1–h6, blockquote, ul, ol) styled consistently everywhere (`.rte`)
-- [ ] 8.2 Scripts hosted on Shopify
+- [x] 8.2 Scripts hosted on Shopify (2026-12-12: no third-party scripts; only YouTube/Vimeo embeds and share links)
 - [ ] 8.3 No JS interfering with the theme editor/admin
 - [ ] 8.4 Links to Shopify domains include `rel="nofollow"`
-- [ ] 8.5 No hard-coded http/https asset URLs
-- [ ] 8.6 No app-dependent or app-like features (no wishlist, no Instagram feed)
+- [x] 8.5 No hard-coded http/https asset URLs (2026-12-12)
+- [x] 8.6 No app-dependent or app-like features (no wishlist, no Instagram feed, no cart discount code field; 2026-12-12)
 - [ ] 8.7 No fake urgency (countdowns, stock, viewer counts)
 
 ## 9. Browser compatibility
@@ -132,8 +134,8 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 9.2 Mobile responsive
 
 ## 10. Assets
-- [ ] 10.1 No Sass
-- [ ] 10.2 No minified CSS/JS files
+- [x] 10.1 No Sass (2026-12-12)
+- [x] 10.2 No minified CSS/JS files (2026-12-12)
 
 ## 11. SEO
 - [ ] 11.1 Title, meta description, canonical
@@ -163,11 +165,11 @@ Page, blog, article, search, 404, gift card, password
 
 ## 14. Settings
 - [ ] 14.1 Clearly named, not deeply nested
-- [ ] 14.2 Sentence case, American English, no ampersands, Theme Store terminology
+- [x] 14.2 Sentence case, American English, no ampersands, Theme Store terminology (script check 2026-12-12)
 - [ ] 14.3 Defaults demonstrate usage; no Lorem Ipsum
 - [x] 14.4 Favicon setting (code check 2026-12-09)
 - [ ] 14.5 Logo works with landscape and portrait ratios
-- [ ] 14.6 Every setting has a label
+- [x] 14.6 Every setting has a label (script check 2026-12-12)
 - [x] 14.7 Header menu default `main-menu`; footer menu default `footer` (code check 2026-12-09)
 - [ ] 14.8 Resource defaults reference resources that always exist
 - [ ] 14.9 Only standard metaobject definitions
