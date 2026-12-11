@@ -1,4 +1,4 @@
-{{ 'section-rich-text.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-rich-text.css', section: section %}
 
 <div
   class="section rich-text color-{{ section.settings.color_scheme }}"

@@ -1,6 +1,6 @@
-{{ 'component-product.css' | asset_url | stylesheet_tag }}
-{{ 'component-gallery.css' | asset_url | stylesheet_tag }}
-{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'component-product.css', section: section %}
+{% render 'stylesheet', file: 'component-gallery.css', section: section %}
+{% render 'stylesheet', file: 'section-main-product.css', section: section %}
 <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 <script src="{{ 'option-picker.js' | asset_url }}" type="module"></script>
 <script src="{{ 'media-viewer.js' | asset_url }}" type="module"></script>
@@ -51,7 +51,7 @@
   endif
 -%}
 {%- if ss.show_arrows -%}
-  {{ 'component-arrow-button.css' | asset_url | stylesheet_tag }}
+  {% render 'stylesheet', file: 'component-arrow-button.css', section: section %}
 {%- endif -%}
 
 <div

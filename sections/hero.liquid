@@ -1,4 +1,4 @@
-{{ 'section-hero.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-hero.css', section: section %}
 {%- if section.settings.video != blank -%}
   <script src="{{ 'ambient-video.js' | asset_url }}" type="module"></script>
 {%- endif -%}

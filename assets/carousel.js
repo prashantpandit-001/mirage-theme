@@ -83,6 +83,9 @@ class SlideRail extends HTMLElement {
     const schedule = () => this.scheduleUpdate();
     this.track.addEventListener('scroll', schedule, { passive: true, signal });
     window.addEventListener('resize', schedule, { passive: true, signal });
+    // Also when the track itself changes size, for example once a deferred stylesheet applies.
+    this.sizeObserver = new ResizeObserver(schedule);
+    this.sizeObserver.observe(this.track);
 
     if (isDesktop) {
       this.prev?.addEventListener('click', () => this.step(-1), { signal });
@@ -102,6 +105,8 @@ class SlideRail extends HTMLElement {
   teardown() {
     this.abort?.abort();
     this.abort = undefined;
+    this.sizeObserver?.disconnect();
+    this.sizeObserver = undefined;
     this.stopAnimation();
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;

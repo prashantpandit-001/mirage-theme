@@ -1,4 +1,4 @@
-{{ 'section-customer.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-customer.css', section: section %}
 <script src="{{ 'customer-addresses.js' | asset_url }}" type="module"></script>
 
 {%- assign s = section.settings -%}

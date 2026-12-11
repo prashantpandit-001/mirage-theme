@@ -70,7 +70,7 @@
 -%}
 
 {%- if announcements.size > 0 -%}
-  {{ 'section-announcement.css' | asset_url | stylesheet_tag }}
+  {% render 'stylesheet', file: 'section-announcement.css', section: section %}
   {%- if rotating or show_timer -%}
     <script src="{{ 'announcement.js' | asset_url }}" type="module"></script>
   {%- endif -%}

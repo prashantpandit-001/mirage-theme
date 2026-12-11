@@ -1,4 +1,4 @@
-{{ 'section-image-with-text.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-image-with-text.css', section: section %}
 
 {%- capture content -%}{% content_for 'blocks' %}{%- endcapture -%}
 

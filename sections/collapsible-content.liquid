@@ -1,4 +1,4 @@
-{{ 'section-collapsible-content.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-collapsible-content.css', section: section %}
 
 {%- liquid
   assign s = section.settings

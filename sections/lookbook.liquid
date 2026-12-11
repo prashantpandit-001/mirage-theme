@@ -1,5 +1,5 @@
-{{ 'section-lookbook.css' | asset_url | stylesheet_tag }}
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-lookbook.css', section: section %}
+{% render 'stylesheet', file: 'component-card.css', section: section %}
 <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
 <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 

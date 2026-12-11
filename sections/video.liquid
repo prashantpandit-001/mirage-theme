@@ -1,4 +1,4 @@
-{{ 'section-video.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-video.css', section: section %}
 <script src="{{ 'poster-media.js' | asset_url }}" type="module"></script>
 
 {%- liquid

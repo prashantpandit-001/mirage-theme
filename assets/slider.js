@@ -22,11 +22,15 @@ class SliderControls extends HTMLElement {
     this.next.addEventListener('click', () => this.scrollByPage(1), { signal });
     this.track.addEventListener('scroll', this.update, { passive: true, signal });
     window.addEventListener('resize', this.update, { passive: true, signal });
+    // Also when the track itself changes size, for example once a deferred stylesheet applies.
+    this.sizeObserver = new ResizeObserver(this.update);
+    this.sizeObserver.observe(this.track);
     this.updateButtons();
   }
 
   disconnectedCallback() {
     this.abort?.abort();
+    this.sizeObserver?.disconnect();
   }
 
   get isRtl() {

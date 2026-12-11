@@ -1,4 +1,4 @@
-{{ 'section-collection-list.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-collection-list.css', section: section %}
 
 {%- liquid
   assign s = section.settings

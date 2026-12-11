@@ -1,4 +1,4 @@
-{{ 'section-footer.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-footer.css', section: section %}
 
 {%- liquid
   assign show_localization = false

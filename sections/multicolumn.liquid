@@ -1,4 +1,4 @@
-{{ 'section-multicolumn.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-multicolumn.css', section: section %}
 
 {%- liquid
   assign s = section.settings
@@ -110,8 +110,8 @@
 -%}
 
 {%- if has_carousel -%}
-  {{ 'component-carousel.css' | asset_url | stylesheet_tag }}
-  {{ 'component-arrow-button.css' | asset_url | stylesheet_tag }}
+  {% render 'stylesheet', file: 'component-carousel.css', section: section %}
+  {% render 'stylesheet', file: 'component-arrow-button.css', section: section %}
   <script src="{{ 'carousel.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 {%- if has_marquee -%}

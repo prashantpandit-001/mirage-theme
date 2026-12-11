@@ -1,4 +1,4 @@
-{{ 'section-newsletter.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-newsletter.css', section: section %}
 
 <div
   class="section newsletter-section newsletter-section--{{ section.settings.layout }}{% if section.settings.show_motif %} newsletter-section--top-border{% endif %} color-{{ section.settings.color_scheme }}"

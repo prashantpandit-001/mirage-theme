@@ -1,5 +1,5 @@
-{{ 'section-hero.css' | asset_url | stylesheet_tag }}
-{{ 'section-slideshow.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-hero.css', section: section %}
+{% render 'stylesheet', file: 'section-slideshow.css', section: section %}
 {%- liquid
   assign ss = section.settings
   assign slide_count = section.blocks.size
@@ -90,7 +90,7 @@
   endif
 -%}
 {%- if show_arrows -%}
-  {{ 'component-arrow-button.css' | asset_url | stylesheet_tag }}
+  {% render 'stylesheet', file: 'component-arrow-button.css', section: section %}
 {%- endif -%}
 {%- if slide_count > 1 -%}
   <script src="{{ 'slideshow.js' | asset_url }}" type="module"></script>

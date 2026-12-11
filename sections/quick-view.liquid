@@ -3,8 +3,8 @@
   Not added to templates.
 {%- endcomment -%}
 <div data-quick-view>
-  {{ 'component-product.css' | asset_url | stylesheet_tag }}
-  {{ 'component-gallery.css' | asset_url | stylesheet_tag }}
+  {% render 'stylesheet', file: 'component-product.css', section: section %}
+  {% render 'stylesheet', file: 'component-gallery.css', section: section %}
   {%- if product -%}
     {%- liquid
       assign form_id = 'quick-view-form-' | append: section.id

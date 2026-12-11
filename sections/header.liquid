@@ -1,4 +1,4 @@
-{{ 'section-header.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-header.css', section: section %}
 <script src="{{ 'header.js' | asset_url }}" type="module"></script>
 
 {%- liquid

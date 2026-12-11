@@ -1,4 +1,4 @@
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'component-card.css', section: section %}
 <script src="{{ 'product-recommendations.js' | asset_url }}" type="module"></script>
 <script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
 {%- if settings.card_quick_add != 'none' -%}

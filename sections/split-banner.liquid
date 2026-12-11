@@ -1,5 +1,5 @@
-{{ 'section-hero.css' | asset_url | stylesheet_tag }}
-{{ 'section-split-banner.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-hero.css', section: section %}
+{% render 'stylesheet', file: 'section-split-banner.css', section: section %}
 
 {%- liquid
   assign s = section.settings

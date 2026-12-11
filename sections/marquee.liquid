@@ -1,4 +1,4 @@
-{{ 'section-marquee.css' | asset_url | stylesheet_tag }}
+{% render 'stylesheet', file: 'section-marquee.css', section: section %}
 
 {%- assign items = section.blocks | where: 'type', 'item' -%}
 {%- if items.size > 0 -%}
