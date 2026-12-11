@@ -394,6 +394,24 @@
   font-family: var(--font-body-family);
 }
 
+/* The unbranded "Buy it now" button has no store colors of its own: give it the
+   color scheme's secondary button colors so its text keeps 4.5:1 contrast. */
+.shopify-payment-button__button--unbranded {
+  background-color: transparent;
+  color: var(--color-secondary-button-text);
+  border: 1px solid var(--color-secondary-button-text);
+  transition:
+    background-color var(--hover-duration) var(--motion-ease),
+    color var(--hover-duration) var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    background-color: var(--color-secondary-button-text);
+    color: var(--color-background);
+  }
+}
+
 /* "Notify me" replaces the row; the hidden submit button still marks the variant as not buyable. */
 .buy-actions__row:has(.buy-actions__add > .button[hidden]) {
   display: none;
