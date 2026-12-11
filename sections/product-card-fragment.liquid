@@ -1,10 +1,10 @@
 {%- comment -%}
   Rendered on demand through the Section Rendering API (?section_id=product-card-fragment)
-  by recently-viewed.js. Outputs one product card in the context of a product URL.
+  by viewed-products.js. Outputs one product card in the context of a product URL.
 {%- endcomment -%}
 {%- if product -%}
   <div data-card>
-    {% render 'product-card', product: product, sizes: '(min-width: 990px) 20vw, 45vw' %}
+    {% render 'shop-card', product: product, sizes: '(min-width: 990px) 20vw, 45vw' %}
   </div>
 {%- endif -%}
 

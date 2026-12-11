@@ -26,7 +26,7 @@
 
       {%- if cart.item_count > 0 -%}
         <aside class="main-cart__summary" aria-label="{{ 'cart.summary_label' | t }}">
-          {% render 'free-shipping' %}
+          {% render 'shipping-goal' %}
           <cart-lines data-form="cart-form-page">
             {% render 'cart-summary', context: 'page', form_id: 'cart-form-page' %}
           </cart-lines>

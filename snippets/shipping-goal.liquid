@@ -10,22 +10,22 @@
     assign show = true
   endif
 -%}
-<div class="free-shipping" data-cart-region="free-shipping">
+<div class="shipping-goal" data-cart-region="shipping-goal">
   {%- if show -%}
     {%- liquid
       assign remaining = threshold | minus: cart.total_price
       assign percent = cart.total_price | times: 100 | divided_by: threshold | at_most: 100
       assign remaining_money = remaining | money
     -%}
-    <p class="free-shipping__text caption">
+    <p class="shipping-goal__text caption">
       {%- if remaining > 0 -%}
         {{- 'cart.free_shipping.remaining_html' | t: amount: remaining_money -}}
       {%- else -%}
         {{- 'cart.free_shipping.reached' | t -}}
       {%- endif -%}
     </p>
-    <div class="free-shipping__bar" aria-hidden="true">
-      <span class="free-shipping__fill" style="--progress: {{ percent }}%;"></span>
+    <div class="shipping-goal__bar" aria-hidden="true">
+      <span class="shipping-goal__fill" style="--progress: {{ percent }}%;"></span>
     </div>
   {%- endif -%}
 </div>

@@ -7,7 +7,7 @@
 {%- if product != blank -%}
   {%- assign form_id = 'buy-form-' | append: section.id -%}
   <div class="product-buy" {{ block.shopify_attributes }}>
-    {% render 'buy-buttons',
+    {% render 'buy-actions',
       product: product,
       section_id: section.id,
       form_id: form_id,

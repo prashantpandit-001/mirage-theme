@@ -1,5 +1,5 @@
 /**
- * The full-screen viewer of <media-viewer> (media-gallery.js), loaded the first time it opens.
+ * The full-screen viewer of <media-viewer> (media-viewer.js), loaded the first time it opens.
  * It runs inside the gallery's native <dialog>: showModal traps focus, theme.js locks the page
  * scroll and returns focus to the opener, Escape closes it.
  *
@@ -8,7 +8,7 @@
  *   (always looping), arrow keys, swipe and optional thumbnails.
  * - Images: a click (or tap) toggles 2x zoom at that point; drag pans the zoomed image;
  *   two fingers pinch between 1x and 4x. The zoom resets on every change.
- * - Video and 3D use <poster-media> (deferred-media.js), so their players load on demand;
+ * - Video and 3D use <poster-media> (poster-media.js), so their players load on demand;
  *   a video pauses when the visitor moves on or closes the viewer.
  * - The neighbors' images load ahead; the rest load only when shown.
  * - A click on the empty area around the media closes the viewer.

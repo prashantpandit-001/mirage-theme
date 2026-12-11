@@ -3,7 +3,7 @@
  * loaded on demand from the `quick-view` section (Section Rendering API).
  */
 import { fetchSection, t } from '@theme/utils';
-import '@theme/product-form';
+import '@theme/buy-form';
 
 const DIALOG_ID = 'QuickViewModal';
 
@@ -55,7 +55,7 @@ class QuickAddButton extends HTMLElement {
         })
       );
       // Scripts inserted from fetched HTML never run; modules are imported here instead.
-      await Promise.all([...sheets, import('@theme/variant-picker'), import('@theme/media-gallery')]);
+      await Promise.all([...sheets, import('@theme/option-picker'), import('@theme/media-viewer')]);
       window.Theme.openDialog(DIALOG_ID, button);
       const heading = dialog.querySelector('h2, h1');
       if (heading) dialog.setAttribute('aria-label', heading.textContent?.trim() || t('quick_view'));

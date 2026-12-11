@@ -10,21 +10,21 @@
       {%- for item in cart.items -%}
         {%- liquid
           assign line = forloop.index
-          assign item_id = 'cart-item-' | append: context | append: '-' | append: line
+          assign item_id = 'cart-line-' | append: context | append: '-' | append: line
           assign rule = item.variant.quantity_rule
         -%}
-        <li class="cart-item" id="{{ item_id }}" data-line="{{ line }}">
-          <a href="{{ item.url }}" class="cart-item__media media ratio-portrait" tabindex="-1" aria-hidden="true">
+        <li class="cart-line" id="{{ item_id }}" data-line="{{ line }}">
+          <a href="{{ item.url }}" class="cart-line__media media ratio-portrait" tabindex="-1" aria-hidden="true">
             {%- if item.image -%}
               {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 180, 240', sizes: '6rem', alt: '' }}
             {%- endif -%}
           </a>
 
-          <div class="cart-item__details">
-            <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title | escape }}</a>
+          <div class="cart-line__details">
+            <a href="{{ item.url }}" class="cart-line__title">{{ item.product.title | escape }}</a>
 
             {%- unless item.product.has_only_default_variant -%}
-              <dl class="cart-item__options caption">
+              <dl class="cart-line__options caption">
                 {%- for option in item.options_with_values -%}
                   <div><dt>{{ option.name | escape }}:</dt> <dd>{{ option.value | escape }}</dd></div>
                 {%- endfor -%}
@@ -32,7 +32,7 @@
             {%- endunless -%}
 
             {%- if item.selling_plan_allocation -%}
-              <p class="cart-item__plan caption">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+              <p class="cart-line__plan caption">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
             {%- endif -%}
 
             {%- assign visible_properties = '' -%}
@@ -43,7 +43,7 @@
               {%- endif -%}
             {%- endfor -%}
             {%- if visible_properties != blank -%}
-              <dl class="cart-item__options caption">
+              <dl class="cart-line__options caption">
                 {%- for property in item.properties -%}
                   {%- assign first_char = property.first | slice: 0 -%}
                   {%- if property.last != blank and first_char != '_' -%}
@@ -62,7 +62,7 @@
               </dl>
             {%- endif -%}
 
-            <div class="cart-item__price price">
+            <div class="cart-line__price price">
               {%- if item.original_line_price != item.final_line_price -%}
                 <span class="visually-hidden">{{ 'products.price.sale_price' | t }}</span>
                 <span class="price__current">{{ item.final_line_price | money }}</span>
@@ -85,21 +85,21 @@
             </div>
 
             {%- if item.line_level_discount_allocations.size > 0 -%}
-              <ul class="cart-item__discounts caption" role="list">
+              <ul class="cart-line__discounts caption" role="list">
                 {%- for allocation in item.line_level_discount_allocations -%}
                   <li>{{ allocation.discount_application.title | escape }} (−{{ allocation.amount | money }})</li>
                 {%- endfor -%}
               </ul>
             {%- endif -%}
 
-            <div class="cart-item__actions">
-              <quantity-stepper class="quantity quantity--small">
-                <button type="button" class="icon-button quantity__button" data-step="-1">
+            <div class="cart-line__actions">
+              <quantity-stepper class="stepper stepper--small">
+                <button type="button" class="icon-button stepper__button" data-step="-1">
                   {% render 'icon', icon: 'minus' %}
                   <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: title: item.product.title | escape }}</span>
                 </button>
                 <input
-                  class="quantity__input"
+                  class="stepper__input"
                   type="number"
                   id="{{ item_id }}-quantity"
                   name="updates[]"
@@ -111,14 +111,14 @@
                   aria-label="{{ 'cart.quantity_label' | t: title: item.product.title | escape }}"
                   data-line="{{ line }}"
                 >
-                <button type="button" class="icon-button quantity__button" data-step="1">
+                <button type="button" class="icon-button stepper__button" data-step="1">
                   {% render 'icon', icon: 'plus' %}
                   <span class="visually-hidden">{{ 'products.product.quantity.increase' | t: title: item.product.title | escape }}</span>
                 </button>
               </quantity-stepper>
               <a
                 href="{{ item.url_to_remove }}"
-                class="cart-item__remove underline-grow caption"
+                class="cart-line__remove underline-grow caption"
                 id="{{ item_id }}-remove"
                 data-cart-remove="{{ line }}"
               >
@@ -126,7 +126,7 @@
                 <span class="visually-hidden">: {{ item.product.title | escape }}</span>
               </a>
             </div>
-            <p class="cart-item__error form-message form-message--error" role="alert" data-line-error="{{ line }}" hidden></p>
+            <p class="cart-line__error form-message form-message--error" role="alert" data-line-error="{{ line }}" hidden></p>
           </div>
         </li>
       {%- endfor -%}

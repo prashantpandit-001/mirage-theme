@@ -11,7 +11,7 @@
 
  */
 import { announce, config, parseHTML, postJSON, t } from '@theme/utils';
-import '@theme/quantity-input';
+import '@theme/quantity-stepper';
 import '@theme/price-tally';
 
 class BuyForm extends HTMLElement {

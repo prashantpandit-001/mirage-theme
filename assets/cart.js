@@ -12,7 +12,7 @@
  *  - emits:   `theme:cart-updated` detail { cart, itemCount, sections, source }
  */
 import { announce, config, debounce, parseHTML, postJSON, t } from '@theme/utils';
-import '@theme/quantity-input';
+import '@theme/quantity-stepper';
 
 /** @returns {string[]} */
 function cartSectionIds() {
@@ -152,7 +152,7 @@ class CartLines extends HTMLElement {
   async changeLine(line, quantity) {
     const item = this.closest('[data-cart-section]')?.querySelector(`[data-line="${line}"]`);
     item?.setAttribute('aria-busy', 'true');
-    const title = item?.querySelector('.cart-item__title')?.textContent?.trim() || '';
+    const title = item?.querySelector('.cart-line__title')?.textContent?.trim() || '';
     try {
       const cart = await cartRequest(config.routes.cartChange, { line, quantity }, this);
       const updated = cart.items?.[line - 1];
@@ -171,7 +171,7 @@ class CartLines extends HTMLElement {
   focusAfterRemoval() {
     if (document.activeElement && document.activeElement !== document.body) return;
     const section = this.closest('[data-cart-section]');
-    const target = section?.querySelector('.cart-item__title, .cart-empty a, [data-dialog-close]');
+    const target = section?.querySelector('.cart-line__title, .cart-empty a, [data-dialog-close]');
     if (target instanceof HTMLElement) target.focus();
   }
 

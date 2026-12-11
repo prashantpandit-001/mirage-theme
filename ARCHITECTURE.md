@@ -40,8 +40,8 @@ Art direction is driven by theme settings, not by duplicated code. Media has squ
 - `assets/theme.js` (global, ~4 KB): `window.Theme` config, `<dialog>` helpers (`modal-opener`, `theme-dialog`), cart count live region.
 - `assets/utils.js`: `debounce`, `fetchSections` (Section Rendering API), `trapFocus` fallback, `announce`.
 - Each section loads only its own module via `<script src="…" type="module" defer>`:
-  `header.js`, `cart.js`, `product-form.js`, `variant-picker.js`, `media-gallery.js`, `facets.js`, `predictive-search.js`,
-  `quick-add.js`, `product-card.js`, `carousel.js`, `recently-viewed.js`, `recommendations.js`, `lookbook.js`, `slider.js`, `marquee.js`, `deferred-media.js`, `read-more.js`.
+  `header.js`, `cart.js`, `buy-form.js`, `option-picker.js`, `media-viewer.js`, `facets.js`, `search-suggestions.js`,
+  `quick-add.js`, `shop-card.js`, `carousel.js`, `viewed-products.js`, `recommendations.js`, `lookbook.js`, `slider.js`, `marquee.js`, `poster-media.js`, `read-more.js`.
 - Below-the-fold features start on `IntersectionObserver` (recommendations, recently viewed) or user interaction (quick add, search).
 - Budget: < 50 KB JS on first load of any template (uncompressed source).
 

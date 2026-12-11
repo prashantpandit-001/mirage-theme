@@ -1,6 +1,6 @@
 {%- doc -%}
   Variant picker with color swatches, size buttons and a dropdown fallback.
-  Selecting a value re-renders the product through the Section Rendering API (variant-picker.js).
+  Selecting a value re-renders the product through the Section Rendering API (option-picker.js).
   Sold-out values stay selectable and are struck through; combinations that do not exist are dimmed.
   With unavailable set to hide, both are left out (the selected value always shows).
 
@@ -80,7 +80,7 @@
         endif
       -%}
       {%- comment -%}
-        Slot for the size guide block's link. variant-picker.js fills and shows it when that block
+        Slot for the size guide block's link. option-picker.js fills and shows it when that block
         is on the page; the group keeps its name ("Size, M") without the link text.
       {%- endcomment -%}
       {%- capture guide_link -%}

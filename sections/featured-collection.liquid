@@ -1,9 +1,9 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'section-featured-collection.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'product-card.js' | asset_url }}" type="module"></script>
+<script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
 {%- if settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
-  <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {%- liquid
@@ -141,12 +141,12 @@
         {%- if has_products -%}
           {%- for product in collection.products limit: limit -%}
             <li class="reveal">
-              {% render 'product-card', product: product, sizes: sizes, info_alignment: info_alignment %}
+              {% render 'shop-card', product: product, sizes: sizes, info_alignment: info_alignment %}
             </li>
           {%- endfor -%}
         {%- else -%}
           {%- for i in (1..limit) -%}
-            <li>{% render 'product-card-placeholder', index: i, info_alignment: info_alignment %}</li>
+            <li>{% render 'shop-card-placeholder', index: i, info_alignment: info_alignment %}</li>
           {%- endfor -%}
         {%- endif -%}
       </ul>

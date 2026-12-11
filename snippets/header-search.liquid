@@ -3,7 +3,7 @@
   - drawer: a search icon in the header (part 'header') opens a search drawer (part 'drawer').
   - inline: an underlined field in the header with a results panel under the header
     (part 'header' only); small screens expand a search bar from the icon.
-  Both styles share predictive-search.js and the `predictive-search` results section.
+  Both styles share search-suggestions.js and the `predictive-search` results section.
   Without JavaScript the drawer icon and the inline field still lead to the search page.
 
   @param {object} source - The header section
@@ -43,7 +43,7 @@
 
 {%- if part == 'header' -%}
   {{ 'component-search.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'predictive-search.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'search-suggestions.js' | asset_url }}" type="module"></script>
 
   {%- if style == 'drawer' -%}
     <a

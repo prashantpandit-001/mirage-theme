@@ -8,7 +8,7 @@
  *   collection        the tab's collection URL;
  *   recommendations   Shopify's product recommendations on a product page, otherwise the
  *                     tab's collection;
- *   recently_viewed   the products remembered by recently-viewed.js, one card each through
+ *   recently_viewed   the products remembered by viewed-products.js, one card each through
  *                     the product-card-fragment section, newest first, without the current
  *                     product. With "Hide empty tab" the tab goes away when there are none.
  * - While loading, the panel shows plain card shapes; a failed request shows a message with a
@@ -162,7 +162,7 @@ class CollectionTabs extends HTMLElement {
   /** @returns {Promise<string[]>} */
   async viewedUrls() {
     try {
-      const { read } = await import('@theme/recently-viewed');
+      const { read } = await import('@theme/viewed-products');
       const exclude = this.dataset.productUrl || '';
       return read().filter((url) => url !== exclude);
     } catch {

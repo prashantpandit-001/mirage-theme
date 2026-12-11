@@ -12,7 +12,7 @@
     -%}
     <div class="quick-view__grid" data-product-root>
       <div class="quick-view__media">
-        {% render 'product-media-gallery', product: product, section_id: section.id, layout: 'swipe', lightbox: false %}
+        {% render 'gallery-frame', product: product, section_id: section.id, layout: 'swipe', lightbox: false %}
       </div>
       <div class="quick-view__info">
         <div class="product-title">
@@ -26,8 +26,8 @@
         <div class="product-price text-l" data-update-key="quick-price">
           {% render 'price', product: product, variant: variant %}
         </div>
-        {% render 'variant-picker', product: product, section_id: section.id, update_url: false %}
-        {% render 'buy-buttons', product: product, section_id: section.id, form_id: form_id %}
+        {% render 'option-picker', product: product, section_id: section.id, update_url: false %}
+        {% render 'buy-actions', product: product, section_id: section.id, form_id: form_id %}
         <a href="{{ product.url }}" class="button-link quick-view__details">
           <span>{{ 'products.product.view_details' | t }}</span>
         </a>

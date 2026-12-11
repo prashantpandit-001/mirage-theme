@@ -191,7 +191,7 @@ Page, blog, article, search, 404, gift card, password
 ## 18. Naming
 - [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Jaipur")
 - [x] 18.2 One preset named after the theme: presets are "Jaipur" (default) and "Udaipur"
-- [x] 18.6 Name clash resolved: "Mirage" is a preset name of another Theme Store theme, so the theme was renamed "Jaipur". Confirm "Jaipur" is available when submitting in the Partner Dashboard
+- [x] 18.6 Name clash resolved: the earlier working name was already used in the Theme Store, so the theme was renamed "Jaipur". Confirm "Jaipur" is available when submitting in the Partner Dashboard
 - [x] 18.3 `/listings/<preset>/templates` for each preset (kebab-case folder per preset; root `templates/` and `sections/` hold the full base set): `listings/jaipur/templates/index.json`; `listings/udaipur/templates/` (index, product, collection, list-collections) and `listings/udaipur/sections/` (header and footer groups). Verified with `shopify theme package` 2026-12-08
 - [ ] 18.4 Preset install state matches demo store **(manual)**
 - [ ] 18.5 Name not already on the Theme Store (search found no match; confirm in Partner Dashboard) **(manual)**
@@ -234,7 +234,7 @@ Each preset gets its own listing form. Complete for **Jaipur** and for **Udaipur
 - [ ] P.5 Only LCP image eager + `fetchpriority="high"`
 - [ ] P.6 Only primary font preloaded; `font_display: swap`
 - [ ] P.7 CSS-only animations (transform/opacity) and reduced-motion support
-- [ ] P.8 Fashion features: swatches, size buttons with sold-out state, size guide modal, sticky mobile ATC, quick add, quick view, lookbook hotspots, recently viewed, free-shipping bar, pre-order message, badges (sale/new/low stock), size-and-fit and care accordions — *done except free-shipping bar (Phase 5)*
+- [ ] P.8 Fashion features: swatches, size buttons with sold-out state, size guide modal, sticky mobile ATC, quick add, quick view, lookbook hotspots, recently viewed, shipping-goal bar, pre-order message, badges (sale/new/low stock), size-and-fit and care accordions — *done except shipping-goal bar (Phase 5)*
 - [x] P.9 Structured data: Product, BreadcrumbList, Organization, WebSite
 - [ ] P.10 RTL support
 

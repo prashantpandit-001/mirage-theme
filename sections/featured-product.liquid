@@ -1,9 +1,9 @@
 {{ 'component-product.css' | asset_url | stylesheet_tag }}
 {{ 'component-gallery.css' | asset_url | stylesheet_tag }}
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
-<script src="{{ 'variant-picker.js' | asset_url }}" type="module"></script>
-<script src="{{ 'media-gallery.js' | asset_url }}" type="module"></script>
+<script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
+<script src="{{ 'option-picker.js' | asset_url }}" type="module"></script>
+<script src="{{ 'media-viewer.js' | asset_url }}" type="module"></script>
 
 {%- liquid
   assign s = section.settings
@@ -25,7 +25,7 @@
   <div class="site-width main-product__grid">
     <div class="main-product__media">
       {%- if product != blank -%}
-        {% render 'product-media-gallery',
+        {% render 'gallery-frame',
           product: product,
           section_id: section.id,
           layout: 'rail',

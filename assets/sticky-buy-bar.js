@@ -79,7 +79,7 @@ class StickyBuyBar extends HTMLElement {
       price.classList.add('price--compact');
     }
 
-    const main = root.querySelector('.buy-buttons__add [name="add"]');
+    const main = root.querySelector('.buy-actions__add [name="add"]');
     const button = this.querySelector('[data-sticky-add]');
     const label = button?.querySelector('[data-add-label]');
     if (!(main instanceof HTMLElement) || !(button instanceof HTMLElement) || !label) return;

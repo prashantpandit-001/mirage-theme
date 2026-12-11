@@ -1,9 +1,9 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'recently-viewed.js' | asset_url }}" type="module"></script>
-<script src="{{ 'product-card.js' | asset_url }}" type="module"></script>
+<script src="{{ 'viewed-products.js' | asset_url }}" type="module"></script>
+<script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
 {%- if settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
-  <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 <viewed-products

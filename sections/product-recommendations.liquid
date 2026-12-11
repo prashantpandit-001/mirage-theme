@@ -1,9 +1,9 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'product-recommendations.js' | asset_url }}" type="module"></script>
-<script src="{{ 'product-card.js' | asset_url }}" type="module"></script>
+<script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
 {%- if settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
-  <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 <recommended-products
@@ -20,7 +20,7 @@
         style="--columns: {{ section.settings.columns }}; --columns-mobile: 2;"
       >
         {%- for product in recommendations.products -%}
-          <li>{% render 'product-card', product: product %}</li>
+          <li>{% render 'shop-card', product: product %}</li>
         {%- endfor -%}
       </ul>
     </div>

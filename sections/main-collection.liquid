@@ -1,10 +1,10 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'section-main-collection.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'facets.js' | asset_url }}" type="module"></script>
-<script src="{{ 'product-card.js' | asset_url }}" type="module"></script>
+<script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
 {%- if settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
-  <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {%- liquid
@@ -340,7 +340,7 @@
                     assign card_priority = true
                   endif
                 -%}
-                <li>{% render 'product-card', product: product, sizes: card_sizes, priority: card_priority, heading_tag: 'h2' %}</li>
+                <li>{% render 'shop-card', product: product, sizes: card_sizes, priority: card_priority, heading_tag: 'h2' %}</li>
                 {%- for block in section.blocks -%}
                   {%- if block.settings.position == forloop.parentloop.index -%}
                     {%- if paginate.current_page == 1 or block.settings.repeat -%}

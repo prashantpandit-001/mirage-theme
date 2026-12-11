@@ -1,7 +1,7 @@
 {{ 'section-lookbook.css' | asset_url | stylesheet_tag }}
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
-<script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+<script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 
 {%- liquid
   assign hotspots = section.blocks | where: 'type', 'hotspot'

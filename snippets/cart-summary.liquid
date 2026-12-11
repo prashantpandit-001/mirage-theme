@@ -35,12 +35,12 @@
           <span class="accordion__toggle" aria-hidden="true"></span>
         </summary>
         <div class="accordion__content">
-          <div class="cart-discount" data-cart-discount>
-            <label class="visually-hidden" for="cart-discount-{{ context }}">{{ 'cart.discount.label' | t }}</label>
+          <div class="cart-promo" data-cart-discount>
+            <label class="visually-hidden" for="cart-promo-{{ context }}">{{ 'cart.discount.label' | t }}</label>
             <input
               class="input"
               type="text"
-              id="cart-discount-{{ context }}"
+              id="cart-promo-{{ context }}"
               placeholder="{{ 'cart.discount.placeholder' | t | escape }}"
               autocomplete="off"
               data-discount-input
@@ -51,7 +51,7 @@
           </div>
           <p class="form-message form-message--error" role="alert" data-discount-error hidden></p>
           {%- if cart.discount_codes.size > 0 -%}
-            <ul class="cart-discount__codes" role="list">
+            <ul class="cart-promo__codes" role="list">
               {%- for discount in cart.discount_codes -%}
                 <li>
                   <button

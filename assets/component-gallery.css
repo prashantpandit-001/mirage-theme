@@ -107,7 +107,7 @@
 }
 
 /* ---------- Hover zoom (mouse only) ----------
-   media-gallery.js sets --zoom-scale on the gallery and --zoom-x / --zoom-y on the image, so
+   media-viewer.js sets --zoom-scale on the gallery and --zoom-x / --zoom-y on the image, so
    the point under the pointer stays put while the image grows inside its frame. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .gallery[data-zoom-level] .gallery__slide[data-media-type='image'] {
@@ -128,7 +128,7 @@
 /* ---------- Thumbnails (rail layout) ----------
    Mobile and "Below the image": a row under the image that scrolls sideways. Desktop left and
    right: a column beside the image that scrolls within the image's height. An edge with more
-   thumbnails behind it fades out (data-more-before / data-more-after, set by media-gallery.js). */
+   thumbnails behind it fades out (data-more-before / data-more-after, set by media-viewer.js). */
 .gallery {
   --thumb-size: 4.5rem;
 }

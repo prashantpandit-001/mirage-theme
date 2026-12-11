@@ -1,7 +1,7 @@
 {%- doc -%}
   Product form: variant id, selling plans, gift card recipient fields, add to cart and
   dynamic checkout. Quantity and option inputs elsewhere join the form with the `form` attribute.
-  Loads nothing itself; the section loads product-form.js.
+  Loads nothing itself; the section loads buy-form.js.
 
   @param {product} product - The product
   @param {string} section_id - The section id
@@ -39,7 +39,7 @@
 
   # Pre-book. Out of stock with "Continue selling" is exact. A selling plan counts as a pre-order
   # when it has no recurring deliveries: BEST GUESS, Liquid cannot tell a pre-order plan from other
-  # one-time plans (such as try before you buy). The selected plan decides; product-form.js
+  # one-time plans (such as try before you buy). The selected plan decides; buy-form.js
   # switches the label when the visitor picks another plan (radios marked data-preorder).
   assign has_preorder_plan = false
   for group in product.selling_plan_groups
@@ -88,8 +88,8 @@
     assign dynamic_checkout = true
   endif
 -%}
-<buy-form class="buy-buttons" data-section="{{ section_id }}">
-  {%- form 'product', product, id: form_id, class: 'product-form', novalidate: 'novalidate' -%}
+<buy-form class="buy-actions" data-section="{{ section_id }}">
+  {%- form 'product', product, id: form_id, class: 'buy-form', novalidate: 'novalidate' -%}
     <input type="hidden" name="id" value="{{ variant.id }}" data-update-key="variant-id-{{ section_id }}">
 
     {%- if product.selling_plan_groups.size > 0 -%}
@@ -180,15 +180,15 @@
     {%- endif -%}
 
     {%- assign input_id = 'BuyQuantity-' | append: section_id -%}
-    <div class="buy-buttons__actions" data-main-buy>
-      <div class="buy-buttons__row">
+    <div class="buy-actions__actions" data-main-buy>
+      <div class="buy-actions__row">
         {%- if show_quantity -%}
-          <div class="buy-buttons__quantity" data-update-key="buy-quantity-{{ section_id }}">
+          <div class="buy-actions__quantity" data-update-key="buy-quantity-{{ section_id }}">
             <label class="visually-hidden" for="{{ input_id }}">{{ 'products.product.quantity.label' | t }}</label>
             {% render 'quantity-field', product: product, form_id: form_id, input_id: input_id, part: 'stepper' %}
           </div>
         {%- endif -%}
-        <div class="buy-buttons__add" data-update-key="add-button-{{ section_id }}">
+        <div class="buy-actions__add" data-update-key="add-button-{{ section_id }}">
           {%- comment -%} For "Notify me" the button stays (hidden) so the form and dynamic checkout know the variant can't be bought. {%- endcomment -%}
           <button
             type="submit"
@@ -219,7 +219,7 @@
           </button>
         </div>
       </div>
-      <div class="buy-buttons__message" data-update-key="buy-message-{{ section_id }}">
+      <div class="buy-actions__message" data-update-key="buy-message-{{ section_id }}">
         {%- if state == 'prebook' or plan_driven -%}
           {%- assign message = product.metafields.custom.preorder_message.value | default: prebook_message -%}
           {%- if message != blank -%}
@@ -229,7 +229,7 @@
       </div>
       <p class="form-message form-message--error" role="alert" data-form-error hidden></p>
       {%- if show_quantity -%}
-        <div class="buy-buttons__notes" data-update-key="buy-quantity-notes-{{ section_id }}">
+        <div class="buy-actions__notes" data-update-key="buy-quantity-notes-{{ section_id }}">
           {% render 'quantity-field', product: product, form_id: form_id, input_id: input_id, part: 'notes' %}
         </div>
       {%- endif -%}
@@ -240,7 +240,7 @@
   {%- endform -%}
 
   <p class="visually-hidden" role="status" data-buy-live></p>
-  <div class="buy-buttons__notify" data-update-key="notify-{{ section_id }}">
+  <div class="buy-actions__notify" data-update-key="notify-{{ section_id }}">
     {%- if state == 'notify' -%}
       {%- liquid
         assign notify_id = 'Notify-' | append: section_id
@@ -255,7 +255,7 @@
       {%- endcapture -%}
       {%- comment -%}
         Back in stock request through Shopify's contact form: it reaches the store email and does
-        not email the customer when stock returns. product-form.js sends it without a page load.
+        not email the customer when stock returns. buy-form.js sends it without a page load.
       {%- endcomment -%}
       {%- form 'contact', id: notify_id, class: 'notify' -%}
         <details class="notify__details" {% if form.posted_successfully? or form.errors %}open{% endif %}>
@@ -272,7 +272,7 @@
               <label class="field__label" for="{{ notify_id }}-name">{{ 'products.product.notify.name' | t }}</label>
               <input class="input" type="text" id="{{ notify_id }}-name" name="contact[name]" autocomplete="name" data-preserve>
             </div>
-            {%- comment -%} Spam trap: people never see or fill this; product-form.js drops filled requests. {%- endcomment -%}
+            {%- comment -%} Spam trap: people never see or fill this; buy-form.js drops filled requests. {%- endcomment -%}
             <div class="notify__trap" aria-hidden="true">
               <label for="{{ notify_id }}-website">{{ 'products.product.notify.trap' | t }}</label>
               <input type="text" id="{{ notify_id }}-website" name="notify_website" tabindex="-1" autocomplete="off">

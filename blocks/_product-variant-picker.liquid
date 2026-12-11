@@ -1,5 +1,5 @@
 {%- doc -%}
-  Variant picker block. See snippets/variant-picker.liquid.
+  Variant picker block. See snippets/option-picker.liquid.
 {%- enddoc -%}
 {%- liquid
   assign product = closest.product
@@ -11,7 +11,7 @@
 -%}
 {%- if product != blank and product.has_only_default_variant == false -%}
   <div class="product-variants" {{ block.shopify_attributes }}>
-    {% render 'variant-picker',
+    {% render 'option-picker',
       product: product,
       section_id: section.id,
       update_url: update_url,

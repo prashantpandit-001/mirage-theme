@@ -9,7 +9,7 @@
  *   the pointer; its sizes attribute is raised on the first hover, so the browser fetches a
  *   sharper file only then.
  * - On `theme:variant-change`: with the color filter (data-color-index) and a new color, only that
- *   color's media shows (see snippets/product-media-gallery.liquid for the rules), the variant's
+ *   color's media shows (see snippets/gallery-frame.liquid for the rules), the variant's
  *   media first; the slides, thumbnails, dots, counter, arrows and the viewer follow, with a
  *   short fade. Otherwise the gallery moves to the variant's media.
  * - Registers 3D models with Shopify XR for the "View in your space" button
@@ -18,7 +18,7 @@
  * - Pauses videos that scroll out of view
  * Video and 3D models are handled by <poster-media>.
  */
-import '@theme/deferred-media';
+import '@theme/poster-media';
 import { prefersReducedMotion } from '@theme/utils';
 
 class MediaViewer extends HTMLElement {

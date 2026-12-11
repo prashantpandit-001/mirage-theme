@@ -2,10 +2,10 @@
 {{ 'section-main-collection.css' | asset_url | stylesheet_tag }}
 {{ 'section-main-search.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'facets.js' | asset_url }}" type="module"></script>
-<script src="{{ 'product-card.js' | asset_url }}" type="module"></script>
+<script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
 {%- if settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
-  <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
 {%- liquid
@@ -173,7 +173,7 @@
                 {%- for result in search.results -%}
                   <li>
                     {%- if result.object_type == 'product' -%}
-                      {% render 'product-card', product: result, sizes: card_sizes, heading_tag: 'h2' %}
+                      {% render 'shop-card', product: result, sizes: card_sizes, heading_tag: 'h2' %}
                     {%- else -%}
                       {% render 'search-result-card', result: result, sizes: card_sizes %}
                     {%- endif -%}

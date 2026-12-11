@@ -268,13 +268,13 @@
 }
 
 [data-product-root][aria-busy='true'] .price,
-[data-product-root][aria-busy='true'] .buy-buttons__add {
+[data-product-root][aria-busy='true'] .buy-actions__add {
   opacity: 0.6;
   transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
 /* Quantity */
-.quantity {
+.stepper {
   display: inline-flex;
   align-items: center;
   width: fit-content;
@@ -282,7 +282,7 @@
   border-radius: var(--radius-input);
 }
 
-.quantity__input {
+.stepper__input {
   width: 3.5rem;
   min-height: 2.75rem;
   border: 0;
@@ -294,96 +294,96 @@
   appearance: textfield;
 }
 
-.quantity__input::-webkit-outer-spin-button,
-.quantity__input::-webkit-inner-spin-button {
+.stepper__input::-webkit-outer-spin-button,
+.stepper__input::-webkit-inner-spin-button {
   margin: 0;
   -webkit-appearance: none;
 }
 
-.quantity__button .icon {
+.stepper__button .icon {
   width: 1rem;
   height: 1rem;
 }
 
-.quantity__rules {
+.stepper__rules {
   margin-block-start: 0.5rem;
 }
 
-.quantity__limit {
+.stepper__limit {
   margin: 0.5rem 0 0;
 }
 
 /* Quantity and Add to cart in one row, 30/70 by default. Same height; at small widths the
    stepper buttons give up width before the input does. */
-.buy-buttons__row {
+.buy-actions__row {
   --buy-quantity: 30%;
   --buy-add: 70%;
   display: flex;
   gap: var(--grid-column-gap);
 }
 
-.buy-buttons__quantity {
+.buy-actions__quantity {
   display: flex;
   flex: 0 1 var(--buy-quantity);
   min-width: 0;
 }
 
-.buy-buttons__add {
+.buy-actions__add {
   flex: 1 1 var(--buy-add);
   min-width: 0;
 }
 
-.buy-buttons__quantity .quantity {
+.buy-actions__quantity .stepper {
   display: flex;
   width: 100%;
 }
 
-.buy-buttons__quantity .quantity__input {
+.buy-actions__quantity .stepper__input {
   flex: 1 1 2rem;
   width: auto;
   min-width: 2rem;
 }
 
-.buy-buttons__quantity .quantity__button {
+.buy-actions__quantity .stepper__button {
   flex: 0 1 2.75rem;
   min-width: 2rem;
 }
 
-.buy-buttons__notes {
+.buy-actions__notes {
   display: contents;
 }
 
-.buy-buttons__notes .quantity__limit,
-.buy-buttons__notes .quantity__rules,
+.buy-actions__notes .stepper__limit,
+.buy-actions__notes .stepper__rules,
 .product-price__total {
   margin: 0;
 }
 
 /* Buy buttons */
-.buy-buttons {
+.buy-actions {
   display: block;
 }
 
-.product-form {
+.buy-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
-.buy-buttons__actions {
+.buy-actions__actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
 /* Hide dynamic checkout when the variant can't be bought. */
-.product-form:has(.buy-buttons__add [aria-disabled='true']) .shopify-payment-button {
+.buy-form:has(.buy-actions__add [aria-disabled='true']) .shopify-payment-button {
   display: none;
 }
 
 /* Dynamic checkout belongs to Shopify: only its height and corners follow Add to cart,
    through Shopify's accelerated checkout variables. Colors come from the store's settings. */
-.buy-buttons shopify-accelerated-checkout {
+.buy-actions shopify-accelerated-checkout {
   --shopify-accelerated-checkout-button-block-size: 48px;
   --shopify-accelerated-checkout-button-border-radius: var(--radius-button);
 }
@@ -395,19 +395,19 @@
 }
 
 /* "Notify me" replaces the row; the hidden submit button still marks the variant as not buyable. */
-.buy-buttons__row:has(.buy-buttons__add > .button[hidden]) {
+.buy-actions__row:has(.buy-actions__add > .button[hidden]) {
   display: none;
 }
 
-.buy-buttons__message {
+.buy-actions__message {
   display: contents;
 }
 
-.buy-buttons__message p {
+.buy-actions__message p {
   margin: 0;
 }
 
-.buy-buttons__notify:not(:empty) {
+.buy-actions__notify:not(:empty) {
   margin-block-start: 1rem;
 }
 

@@ -1,10 +1,10 @@
 {{ 'component-product.css' | asset_url | stylesheet_tag }}
 {{ 'component-gallery.css' | asset_url | stylesheet_tag }}
 {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
-<script src="{{ 'variant-picker.js' | asset_url }}" type="module"></script>
-<script src="{{ 'media-gallery.js' | asset_url }}" type="module"></script>
-<script src="{{ 'recently-viewed.js' | asset_url }}" type="module"></script>
+<script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
+<script src="{{ 'option-picker.js' | asset_url }}" type="module"></script>
+<script src="{{ 'media-viewer.js' | asset_url }}" type="module"></script>
+<script src="{{ 'viewed-products.js' | asset_url }}" type="module"></script>
 {%- if section.settings.enable_sticky_bar -%}
   <script src="{{ 'sticky-buy-bar.js' | asset_url }}" type="module"></script>
 {%- endif -%}
@@ -65,7 +65,7 @@
   {%- endif -%}
   <div class="site-width main-product__grid">
     <div class="main-product__media">
-      {% render 'product-media-gallery',
+      {% render 'gallery-frame',
         product: product,
         section_id: section.id,
         layout: gallery_layout,
