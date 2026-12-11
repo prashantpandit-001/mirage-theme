@@ -1,17 +1,15 @@
 {%- doc -%}
-  Loads a section's stylesheet. Sections far down the page (the fourth template section and later,
-  and every footer group section) load it without blocking the first paint, with the same pattern
-  the cart drawer uses; the first sections, the header group and sections fetched through the
-  Section Rendering API load it normally.
+  Loads a section's stylesheet. Template sections far down the page (the fourth and later) load it
+  without blocking the first paint, with the same pattern the cart drawer uses. The first sections,
+  the header and footer groups (the footer is in view on short pages such as an empty cart) and
+  sections fetched through the Section Rendering API load it normally.
 
   @param {string} file - The asset file name, for example 'section-hero.css'
   @param {object} section - The section that renders the stylesheet
 {%- enddoc -%}
 {%- liquid
   assign deferred = false
-  if section.location == 'footer'
-    assign deferred = true
-  elsif section.location == 'template' and section.index > 3
+  if section.location == 'template' and section.index > 3
     assign deferred = true
   endif
 -%}
