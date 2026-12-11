@@ -18,6 +18,19 @@
       assign transparent = true
     endif
   endif
+  # Island: a floating rounded bar once the page scrolls (sticky header only).
+  assign island = false
+  if section.settings.sticky and section.settings.sticky_style == 'island'
+    assign island = true
+    assign island_offset = section.settings.island_offset | default: 12 | at_least: 8 | at_most: 32
+    assign island_offset_mobile = section.settings.island_offset_mobile | default: 8 | at_least: 0 | at_most: 16
+    assign island_max_width = section.settings.island_max_width | default: 1100 | at_least: 640 | at_most: 1400
+    assign island_opacity = section.settings.island_opacity | default: 100 | at_least: 50 | at_most: 100 | divided_by: 100.0
+    assign island_radius = section.settings.island_radius | default: 40 | at_least: 0 | at_most: 40 | append: 'px'
+    if section.settings.island_radius_theme
+      assign island_radius = 'var(--radius-button)'
+    endif
+  endif
   assign main_logo = section.settings.main_logo | default: settings.logo
   assign text_actions = false
   if section.settings.actions_style == 'text'
@@ -30,15 +43,30 @@
   endif
 -%}
 
+{%- if island -%}
+  {%- comment -%} On the root so sticky page parts (filters, sticky add to cart) can clear the floating bar. {%- endcomment -%}
+  {% style %}
+    :root {
+      --header-island-space: {{ island_offset }}px;
+    }
+  {% endstyle %}
+{%- endif -%}
+
 <header-bar
-  class="header header--{{ layout }} header--actions-{{ section.settings.actions_style }} header--actions-spacing-{{ section.settings.actions_letter_spacing }} color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} header--sticky{% endif %}{% if transparent %} header--transparent{% endif %}"
+  class="header header--{{ layout }} header--actions-{{ section.settings.actions_style }} header--actions-spacing-{{ section.settings.actions_letter_spacing }} color-{{ section.settings.color_scheme }}{% if section.settings.sticky %} header--sticky{% endif %}{% if transparent %} header--transparent{% endif %}{% if island %} header--island{% if section.settings.island_shadow %} header--island-shadow{% endif %}{% if section.settings.island_blur %} header--island-blur{% endif %}{% endif %}"
   data-search-style="{{ section.settings.search_style }}"
-  {% if transparent %}style="--header-transparent-fg: {{ section.settings.transparent_color_scheme.settings.foreground }};"{% endif %}
+  {% if transparent or island %}
+    style="
+      {%- if transparent %}--header-transparent-fg: {{ section.settings.transparent_color_scheme.settings.foreground }};{% endif -%}
+      {%- if island %}--island-max-width: {{ island_max_width }}px; --island-side-mobile: {{ island_offset_mobile }}px; --island-radius: {{ island_radius }}; --island-opacity: {{ island_opacity }};{% endif -%}
+    "
+  {% endif %}
 >
   <div class="header__inner site-width">
     <button
       type="button"
       class="icon-button header__menu-button"
+      data-header-side
       data-dialog-open="nav-drawer"
       aria-haspopup="dialog"
       aria-controls="nav-drawer"
@@ -49,7 +77,14 @@
     </button>
 
 
-    {%- if request.page_type == 'index' -%}<h1 class="header__logo">{%- else -%}<div class="header__logo">{%- endif -%}
+    {%- liquid
+      # In the logo left layout the logo is a side column, so it counts toward the equal side width.
+      assign logo_side = ''
+      if layout == 'logo_left'
+        assign logo_side = ' data-header-side'
+      endif
+    -%}
+    {%- if request.page_type == 'index' -%}<h1 class="header__logo"{{ logo_side }}>{%- else -%}<div class="header__logo"{{ logo_side }}>{%- endif -%}
       <a href="{{ routes.root_url }}" class="header__logo-link">
         {%- if main_logo != blank -%}
           {{
@@ -181,7 +216,7 @@
       </nav>
     {%- endif -%}
 
-    <div class="header__utilities">
+    <div class="header__utilities" data-header-side>
       {%- if show_localization -%}
         <div class="header__localization">
           {% render 'localization-form',
@@ -396,6 +431,102 @@
       "id": "sticky",
       "label": "t:sections.header.settings.sticky.label",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "sticky_style",
+      "label": "t:sections.header.settings.sticky_style.label",
+      "info": "t:sections.header.settings.sticky_style.info",
+      "options": [
+        { "value": "standard", "label": "t:sections.header.settings.sticky_style.options__standard" },
+        { "value": "island", "label": "t:sections.header.settings.sticky_style.options__island" }
+      ],
+      "default": "standard",
+      "visible_if": "{{ section.settings.sticky }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "island_radius_theme",
+      "label": "t:sections.header.settings.island_radius_theme.label",
+      "info": "t:sections.header.settings.island_radius_theme.info",
+      "default": false,
+      "visible_if": "{{ section.settings.sticky and section.settings.sticky_style == 'island' }}"
+    },
+    {
+      "type": "range",
+      "id": "island_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "t:sections.header.settings.island_radius.label",
+      "info": "t:sections.header.settings.island_radius.info",
+      "default": 40,
+      "visible_if": "{{ section.settings.sticky and section.settings.sticky_style == 'island' and section.settings.island_radius_theme == false }}"
+    },
+    {
+      "type": "range",
+      "id": "island_opacity",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.header.settings.island_opacity.label",
+      "info": "t:sections.header.settings.island_opacity.info",
+      "default": 100,
+      "visible_if": "{{ section.settings.sticky and section.settings.sticky_style == 'island' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "island_blur",
+      "label": "t:sections.header.settings.island_blur.label",
+      "info": "t:sections.header.settings.island_blur.info",
+      "default": false,
+      "visible_if": "{{ section.settings.sticky and section.settings.sticky_style == 'island' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "island_shadow",
+      "label": "t:sections.header.settings.island_shadow.label",
+      "info": "t:sections.header.settings.island_shadow.info",
+      "default": true,
+      "visible_if": "{{ section.settings.sticky and section.settings.sticky_style == 'island' }}"
+    },
+    {
+      "type": "range",
+      "id": "island_max_width",
+      "min": 640,
+      "max": 1400,
+      "step": 20,
+      "unit": "px",
+      "label": "t:sections.header.settings.island_max_width.label",
+      "info": "t:sections.header.settings.island_max_width.info",
+      "default": 1100,
+      "visible_if": "{{ section.settings.sticky and section.settings.sticky_style == 'island' }}"
+    },
+    {
+      "type": "range",
+      "id": "island_offset",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "t:sections.header.settings.island_offset.label",
+      "info": "t:sections.header.settings.island_offset.info",
+      "default": 12,
+      "visible_if": "{{ section.settings.sticky and section.settings.sticky_style == 'island' }}"
+    },
+    {
+      "type": "range",
+      "id": "island_offset_mobile",
+      "min": 0,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "t:sections.header.settings.island_offset_mobile.label",
+      "info": "t:sections.header.settings.island_offset_mobile.info",
+      "default": 8,
+      "visible_if": "{{ section.settings.sticky and section.settings.sticky_style == 'island' }}"
     },
     {
       "type": "header",

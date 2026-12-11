@@ -18,7 +18,13 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-block-start: calc(var(--header-height, 0px) + 1rem);
+}
+
+/* Anchors, focus and scrollIntoView land below the sticky header. The offset sits on the page
+   content rather than on the page itself (scroll-padding), so focusing a control inside the
+   sticky header (Tab, or focus returning from a drawer) never scrolls the page to the top. */
+#main-content * {
+  scroll-margin-block-start: calc(var(--header-height, 0px) + var(--header-island-space, 0px) + 1rem);
 }
 
 /* Scroll lock while a modal dialog is open; the gutter stays so the page does not shift. */

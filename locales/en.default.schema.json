@@ -754,6 +754,44 @@
         "sticky": {
           "label": "Sticky header"
         },
+        "sticky_style": {
+          "label": "Sticky header style",
+          "info": "Island turns the header into a floating rounded bar after a short scroll.",
+          "options__standard": "Standard",
+          "options__island": "Island"
+        },
+        "island_radius_theme": {
+          "label": "Use button corner radius",
+          "info": "Matches the corner radius set in theme settings for buttons."
+        },
+        "island_radius": {
+          "label": "Island corner radius",
+          "info": "Large values give fully rounded ends."
+        },
+        "island_opacity": {
+          "label": "Island background opacity",
+          "info": "Below 100%, the page shows faintly through. Check that menu text stays easy to read."
+        },
+        "island_blur": {
+          "label": "Blur behind island",
+          "info": "Softens the page behind a translucent island. Has no visible effect at 100% opacity."
+        },
+        "island_shadow": {
+          "label": "Island shadow",
+          "info": "Adds a soft shadow. Without it, the island keeps a 1px border."
+        },
+        "island_max_width": {
+          "label": "Island max width",
+          "info": "Never wider than the screen minus the top offset on each side."
+        },
+        "island_offset": {
+          "label": "Island top offset",
+          "info": "Space between the island and the top of the screen. On desktop it is also the space at the sides."
+        },
+        "island_offset_mobile": {
+          "label": "Island side offset on mobile",
+          "info": "Space at the sides on screens below 990px. 0 makes the island full width."
+        },
         "show_search": {
           "label": "Show search"
         },

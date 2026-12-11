@@ -191,6 +191,11 @@
   html:has(.header--sticky.header--center_mega.is-scrolled) .sticky-buy--top {
     inset-block-start: calc(var(--header-height, 0px) - 0.75rem);
   }
+
+  /* Under the island: below the floating bar, which sits a top offset lower. */
+  html:has(.header--sticky.header--island.is-scrolled) .sticky-buy--top {
+    inset-block-start: calc(var(--header-height, 0px) + var(--header-island-space, 0px));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

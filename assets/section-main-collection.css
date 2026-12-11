@@ -207,7 +207,7 @@ read-more.is-clamped .read-more__content {
   .collection-sidebar {
     display: block;
     position: sticky;
-    top: calc(var(--header-height, 0px) + 1.5rem);
+    top: calc(var(--header-height, 0px) + var(--header-island-space, 0px) + 1.5rem);
     max-height: calc(100vh - var(--header-height, 0px) - 3rem);
     overflow-y: auto;
     scrollbar-width: thin;
@@ -843,7 +843,7 @@ collection-facets[aria-busy='true'] .collection-results {
   .collection-page .collection-sidebar {
     display: block;
     position: sticky;
-    top: calc(var(--header-height, 0px) + 1.5rem);
+    top: calc(var(--header-height, 0px) + var(--header-island-space, 0px) + 1.5rem);
     max-height: calc(100vh - var(--header-height, 0px) - 3rem);
     overflow-y: auto;
     scrollbar-width: thin;
