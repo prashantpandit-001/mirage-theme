@@ -1138,11 +1138,6 @@ a:focus-visible > .media--zoom img {
   border-color: var(--color-foreground);
 }
 
-.chip .icon {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
 /* ---------- Theme blocks ---------- */
 .content-stack {
   display: flex;

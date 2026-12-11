@@ -20,14 +20,6 @@
       "label": "Order note",
       "placeholder": "Add a note for the studio"
     },
-    "discount": {
-      "label": "Discount code",
-      "placeholder": "Enter a code",
-      "apply": "Apply",
-      "remove": "Remove discount code",
-      "not_applicable": "Not valid for this cart",
-      "not_applicable_code": "The code {{ code }} can't be applied to this cart."
-    },
     "free_shipping": {
       "remaining_html": "You're <strong>{{ amount }}</strong> away from free shipping.",
       "reached": "Your order qualifies for free shipping."

@@ -168,21 +168,6 @@
   font-size: max(16px, var(--text-s));
 }
 
-.cart-promo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem;
-}
-
-.cart-promo__codes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
 .cart-summary__totals {
   display: grid;
   gap: 0.5rem;

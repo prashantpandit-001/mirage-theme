@@ -586,9 +586,6 @@
           "label": "Free shipping threshold",
           "info": "In your store currency. Used by the cart progress bar and the free shipping announcement. Set to 0 to hide both."
         },
-        "cart_show_discount_codes": {
-          "label": "Show discount code field"
-        },
         "cart_show_additional_buttons": {
           "label": "Show accelerated checkout buttons",
           "info": "Customers who use these buttons skip the terms checkbox."

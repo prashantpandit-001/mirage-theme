@@ -84,7 +84,6 @@ class CartLines extends HTMLElement {
     this.addEventListener('change', this.onChange, { signal });
     this.addEventListener('click', this.onClick, { signal });
     this.addEventListener('input', this.onInput, { signal });
-    this.addEventListener('keydown', this.onKeydown, { signal });
     this.saveNote = debounce((/** @type {string} */ note) => {
       postJSON(`${config.routes.cartUpdate}.js`, { note }).catch(() => {});
     }, 500);
@@ -120,14 +119,6 @@ class CartLines extends HTMLElement {
     }
   };
 
-  /** @param {KeyboardEvent} event */
-  onKeydown = (event) => {
-    if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.matches('[data-discount-input]')) {
-      event.preventDefault();
-      this.applyDiscount();
-    }
-  };
-
   /** @param {MouseEvent} event */
   onClick = (event) => {
     if (!(event.target instanceof Element)) return;
@@ -135,14 +126,7 @@ class CartLines extends HTMLElement {
     if (remove) {
       event.preventDefault();
       this.changeLine(Number(remove.getAttribute('data-cart-remove')), 0);
-      return;
     }
-    if (event.target.closest('[data-discount-apply]')) {
-      this.applyDiscount();
-      return;
-    }
-    const removeCode = event.target.closest('[data-discount-remove]');
-    if (removeCode) this.setDiscounts(this.currentCodes().filter((code) => code !== removeCode.getAttribute('data-discount-remove')));
   };
 
   /**
@@ -184,41 +168,6 @@ class CartLines extends HTMLElement {
     if (!(region instanceof HTMLElement)) return;
     region.textContent = message;
     region.hidden = false;
-  }
-
-  /** @returns {string[]} */
-  currentCodes() {
-    return [...this.querySelectorAll('[data-discount-remove]')].map((button) => button.getAttribute('data-discount-remove') || '');
-  }
-
-  applyDiscount() {
-    const input = this.querySelector('[data-discount-input]');
-    if (!(input instanceof HTMLInputElement)) return;
-    const code = input.value.trim();
-    if (!code) return;
-    this.setDiscounts([...new Set([...this.currentCodes(), code])], code);
-  }
-
-  /**
-   * @param {string[]} codes
-   * @param {string} [added]
-   */
-  async setDiscounts(codes, added) {
-    try {
-      const cart = await cartRequest(config.routes.cartUpdate, { discount: codes.join(',') }, this);
-      const applied = (cart.discount_codes || []).find((/** @type {{code: string}} */ item) => item.code === added);
-      if (added && (!applied || !applied.applicable)) {
-        const error = document.querySelector('[data-discount-error]');
-        if (error instanceof HTMLElement) {
-          error.textContent = t('discount_not_applicable', { code: added });
-          error.hidden = false;
-        }
-      } else {
-        announce(t('cart_updated'));
-      }
-    } catch (error) {
-      announce(/** @type {Error} */ (error).message || t('error_generic'));
-    }
   }
 }
 
