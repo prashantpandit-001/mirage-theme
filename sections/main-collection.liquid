@@ -336,7 +336,7 @@
               {%- for product in collection.products -%}
                 {%- liquid
                   assign card_priority = false
-                  if forloop.index <= 2 and paginate.current_page == 1 and s.show_header == false
+                  if forloop.index <= 2 and paginate.current_page == 1 and show_image != true
                     assign card_priority = true
                   endif
                 -%}
