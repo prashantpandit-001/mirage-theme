@@ -21,6 +21,14 @@
     {%- unless settings.type_body_font.system? -%}
       {{- settings.type_body_font | font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' -}}
     {%- endunless -%}
+    {%- liquid
+      # Headings are often the first large text: preload their face too, once, when it is not the body face.
+      assign heading_font_url = settings.type_heading_font | font_url
+      assign body_font_url = settings.type_body_font | font_url
+    -%}
+    {%- unless settings.type_heading_font.system? or heading_font_url == body_font_url -%}
+      {{- heading_font_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' -}}
+    {%- endunless -%}
 
     {%- render 'css-variables' -%}
     {{ 'base.css' | asset_url | stylesheet_tag: preload: true }}
